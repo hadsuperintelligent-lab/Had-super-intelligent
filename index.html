@@ -2,8 +2,152 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HAD SUPER INTELLIGENT">
+    <meta name="application-name" content="HAD SUPER INTELLIGENT">
+    <meta name="theme-color" content="#070b14">
     <title>HAD SUPER INTELLIGENT</title>
+    <link rel="manifest" href="/manifest.json">
+    <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="faviconIcon" rel="icon" type="image/png" sizes="512x512" href="">
+    <script>
+        // Synchronously generate a crisp 512x512 high-DPI custom neural starburst app logo
+        (function generateCustomAppIcon() {
+            try {
+                const size = 512;
+                const canvas = document.createElement("canvas");
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return;
+
+                const cx = size / 2;
+                const cy = size / 2;
+
+                // 1. Deep cosmic obsidian background with radial cyan/indigo nebula glow
+                ctx.fillStyle = "#070b14";
+                ctx.fillRect(0, 0, size, size);
+
+                const nebula = ctx.createRadialGradient(cx, cy, 18, cx, cy, 250);
+                nebula.addColorStop(0, "rgba(56, 189, 248, 0.34)");
+                nebula.addColorStop(0.42, "rgba(99, 102, 241, 0.20)");
+                nebula.addColorStop(0.75, "rgba(15, 23, 42, 0.65)");
+                nebula.addColorStop(1, "rgba(7, 11, 20, 0)");
+                ctx.fillStyle = nebula;
+                ctx.fillRect(0, 0, size, size);
+
+                // 2. Outer precision metallic-cyan orbital ring & precision tick marks
+                const ringGrad = ctx.createLinearGradient(80, 80, 432, 432);
+                ringGrad.addColorStop(0, "#38bdf8");
+                ringGrad.addColorStop(0.5, "#818cf8");
+                ringGrad.addColorStop(1, "#38bdf8");
+
+                ctx.save();
+                ctx.strokeStyle = ringGrad;
+                ctx.lineWidth = 6;
+                ctx.shadowColor = "rgba(56, 189, 248, 0.5)";
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 186, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                // Subtle inner orbital ring
+                ctx.save();
+                ctx.strokeStyle = "rgba(129, 140, 248, 0.32)";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 152, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                // Precision degree tick marks around orbital ring
+                ctx.save();
+                for (let i = 0; i < 24; i++) {
+                    const angle = (i * Math.PI) / 12;
+                    const isMajor = i % 3 === 0;
+                    const r1 = isMajor ? 168 : 174;
+                    const r2 = 182;
+                    ctx.strokeStyle = isMajor ? "rgba(125, 211, 252, 0.85)" : "rgba(148, 163, 184, 0.35)";
+                    ctx.lineWidth = isMajor ? 3 : 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+                    ctx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // 3. Central 8-point radiant neural starburst emblem
+                ctx.save();
+                const starGrad = ctx.createLinearGradient(cx - 120, cy - 120, cx + 120, cy + 120);
+                starGrad.addColorStop(0, "#e0f2fe");
+                starGrad.addColorStop(0.45, "#38bdf8");
+                starGrad.addColorStop(1, "#818cf8");
+
+                ctx.fillStyle = starGrad;
+                ctx.shadowColor = "rgba(56, 189, 248, 0.75)";
+                ctx.shadowBlur = 24;
+
+                const points = 8;
+                const outerPrimary = 132;
+                const outerSecondary = 94;
+                const innerValley = 24;
+
+                ctx.beginPath();
+                for (let i = 0; i < points * 2; i++) {
+                    const angle = (i * Math.PI) / points - Math.PI / 2;
+                    const isTip = i % 2 === 0;
+                    const radius = isTip ? ((i / 2) % 2 === 0 ? outerPrimary : outerSecondary) : innerValley;
+                    const x = cx + Math.cos(angle) * radius;
+                    const y = cy + Math.sin(angle) * radius;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                // 4. Geometric neural nodes at cardinal & diagonal tips
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i * Math.PI) / 4 - Math.PI / 2;
+                    const nodeDist = i % 2 === 0 ? 132 : 94;
+                    const nx = cx + Math.cos(angle) * nodeDist;
+                    const ny = cy + Math.sin(angle) * nodeDist;
+
+                    ctx.beginPath();
+                    ctx.fillStyle = "#f8fafc";
+                    ctx.arc(nx, ny, i % 2 === 0 ? 5.5 : 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 5. Glowing white-cyan core
+                const coreGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34);
+                coreGlow.addColorStop(0, "#ffffff");
+                coreGlow.addColorStop(0.45, "#7dd3fc");
+                coreGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
+                ctx.fillStyle = coreGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                const pngDataUrl = canvas.toDataURL("image/png");
+                const appleLink = document.getElementById("appleTouchIcon");
+                const favLink = document.getElementById("faviconIcon");
+                if (appleLink) appleLink.href = pngDataUrl;
+                if (favLink) favLink.href = pngDataUrl;
+            } catch (e) {
+                // Silent fallback if canvas is restricted
+            }
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -41,11 +185,11 @@
         }
 
         .top-safe {
-            padding-top: max(0.65rem, env(safe-area-inset-top, 0px));
+            padding-top: max(0.65rem, env(safe-area-inset-top));
         }
 
         .bottom-safe {
-            padding-bottom: max(4.25rem, env(safe-area-inset-bottom, 0px));
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
         }
 
         .no-scrollbar::-webkit-scrollbar {
@@ -1799,7 +1943,12 @@
                 const provider = new GoogleAuthProvider();
                 const feedback = document.getElementById("authFeedbackBox");
                 feedback.classList.add("hidden");
+                const isStandalonePWA = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
                 try {
+                    if (isStandalonePWA) {
+                        await signInWithRedirect(auth, provider);
+                        return;
+                    }
                     await signInWithPopup(auth, provider);
                     authModal.classList.add("hidden");
                     showToast("Signed in with Google");
