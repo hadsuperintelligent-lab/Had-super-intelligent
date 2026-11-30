@@ -13,6 +13,14 @@
     <link rel="manifest" href="/manifest.json">
     <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="faviconIcon" rel="icon" type="image/png" sizes="512x512" href="">
+    <!-- Client-Side PDF.js & Mammoth.js Document Parsers -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
     <script>
         // Synchronously generate a crisp 512x512 custom neural-medical starburst app icon for iOS Home Screen & favicon
         (function generateCustomAppIcon() {
@@ -319,18 +327,22 @@
                 </div>
 
                 <!-- Live Academic Telemetry Row -->
-                <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-white/15 text-center">
+                <div class="grid grid-cols-4 gap-1.5 sm:gap-2 mt-4 pt-3.5 border-t border-white/15 text-center">
                     <div class="p-2 rounded-2xl bg-black/20">
-                        <div id="dashLevelBadge" class="text-xs sm:text-sm font-extrabold text-sky-200">300 Level</div>
-                        <div class="text-[10px] text-sky-100/75">Academic Level</div>
+                        <div id="dashLevelBadge" class="text-xs sm:text-sm font-extrabold text-sky-200 truncate">300 Level</div>
+                        <div class="text-[9px] sm:text-[10px] text-sky-100/75">Level</div>
                     </div>
                     <div class="p-2 rounded-2xl bg-black/20">
                         <div id="dashSessionsCount" class="text-xs sm:text-sm font-extrabold text-emerald-300">1</div>
-                        <div class="text-[10px] text-sky-100/75">Study Sessions</div>
+                        <div class="text-[9px] sm:text-[10px] text-sky-100/75">Chats</div>
                     </div>
                     <div class="p-2 rounded-2xl bg-black/20">
-                        <div id="dashCoursesCount" class="text-xs sm:text-sm font-extrabold text-amber-300">16 Courses</div>
-                        <div class="text-[10px] text-sky-100/75">PBH Curriculum</div>
+                        <div id="dashDocsCount" class="text-xs sm:text-sm font-extrabold text-amber-300">0</div>
+                        <div class="text-[9px] sm:text-[10px] text-sky-100/75">Handouts</div>
+                    </div>
+                    <div class="p-2 rounded-2xl bg-black/20">
+                        <div id="dashBookmarksCount" class="text-xs sm:text-sm font-extrabold text-purple-200">0</div>
+                        <div class="text-[9px] sm:text-[10px] text-sky-100/75">Saved Books</div>
                     </div>
                 </div>
             </div>
@@ -345,7 +357,19 @@
                     <button type="button" data-nav="tutor" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-left shadow-xs active:scale-[0.99] transition">
                         <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 flex items-center justify-center font-bold mb-2">✦</div>
                         <div class="text-xs font-extrabold text-slate-900 dark:text-white">AI Academic Lecturer</div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">16 Public Health courses & notes</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">16 Public Health courses & handouts</div>
+                    </button>
+
+                    <button type="button" data-nav="documents" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-cyan-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center font-bold mb-2">📄</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">My Documents & PDFs</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Page-cited Q&A, flashcards & MCQs</div>
+                    </button>
+
+                    <button type="button" data-nav="library" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-blue-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-300 flex items-center justify-center font-bold mb-2">▤</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">Digital Library</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">14 open-access textbooks & manuals</div>
                     </button>
 
                     <button type="button" data-nav="research" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left shadow-xs active:scale-[0.99] transition">
@@ -375,7 +399,13 @@
                     <button type="button" data-nav="cbt" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left shadow-xs active:scale-[0.99] transition">
                         <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center font-bold mb-2">❖</div>
                         <div class="text-xs font-extrabold text-slate-900 dark:text-white">CBT Exam Centre</div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Practice MCQs & revision</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Practice MCQs & handout tests</div>
+                    </button>
+
+                    <button type="button" data-nav="progress" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-rose-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 flex items-center justify-center font-bold mb-2">▲</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">Academic Progress</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Telemetry, books & handouts</div>
                     </button>
                 </div>
             </div>
@@ -414,17 +444,37 @@
 
     <!-- SECTION 2: HAD SUPER INTELLIGENT TUTOR (AI ACADEMIC LECTURER) -->
     <section id="view-tutor" class="app-section hidden flex-1 flex flex-col min-h-0">
-        <!-- Course & Academic Depth Selector Ribbon -->
-        <div class="shrink-0 bg-white/80 dark:bg-surface/80 border-b border-slate-200 dark:border-slate-800/80 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <select id="tutorSubjectSelect" aria-label="Public Health Subject" class="bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 focus:outline-none max-w-[54vw] truncate"></select>
-            <select id="tutorLevelSelect" aria-label="Teaching Depth" class="bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none shrink-0">
-                <option value="Beginner (Foundation)">Beginner</option>
-                <option value="Intermediate (Undergraduate)" selected>Intermediate</option>
-                <option value="Advanced (Research & Clinical)">Advanced</option>
-            </select>
-            <button id="tutorNewSessionBtn" type="button" class="ml-auto px-2.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold shrink-0">
-                + New
-            </button>
+        <!-- Course, Academic Depth & Strict Handout Mode Selector Ribbon -->
+        <div class="shrink-0 bg-white/85 dark:bg-surface/85 border-b border-slate-200 dark:border-slate-800/80 px-3 py-2 space-y-1.5">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <select id="tutorSubjectSelect" aria-label="Public Health Subject" class="bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 focus:outline-none max-w-[50vw] truncate"></select>
+                <select id="tutorLevelSelect" aria-label="Teaching Depth" class="bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none shrink-0">
+                    <option value="Beginner (Foundation)">Beginner</option>
+                    <option value="Intermediate (Undergraduate)" selected>Intermediate</option>
+                    <option value="Advanced (Research & Clinical)">Advanced</option>
+                </select>
+                <button id="tutorNewSessionBtn" type="button" class="ml-auto px-2.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold shrink-0">
+                    + New
+                </button>
+            </div>
+            <!-- Strict Handout Grounding Bar -->
+            <div class="flex items-center gap-2">
+                <select id="tutorStrictDocSelect" aria-label="Strict Handout Mode Document" class="flex-1 bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 focus:outline-none truncate">
+                    <option value="">Open Curriculum Mode (All Knowledge)</option>
+                </select>
+                <button id="tutorUploadHandoutShortcut" type="button" class="px-2.5 py-1 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-700 dark:text-cyan-300 text-[11px] font-bold shrink-0">
+                    + PDF/Doc
+                </button>
+            </div>
+        </div>
+
+        <!-- Active Strict Handout Banner -->
+        <div id="strictHandoutActiveBanner" class="hidden shrink-0 bg-cyan-500/15 border-b border-cyan-500/30 px-3 py-1.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+                <span id="strictHandoutBannerText" class="text-[11px] font-bold text-cyan-800 dark:text-cyan-200 truncate">Strict Handout Mode Active</span>
+            </div>
+            <button id="clearStrictHandoutBtn" type="button" class="text-[11px] font-extrabold text-cyan-700 dark:text-cyan-300 underline shrink-0">Exit</button>
         </div>
 
         <!-- Messages Viewport -->
@@ -633,45 +683,194 @@
     <!-- SECTION 7: CBT EXAMINATION CENTRE -->
     <section id="view-cbt" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
         <div class="max-w-3xl mx-auto space-y-4">
-            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase">AI-Generated Practice Assessments</span>
-                <h2 class="text-lg font-extrabold mt-2">CBT Examination Preparation Centre</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Select any Public Health course below to launch a 10-question practice test with instant grading and detailed explanations. (Note: Questions are AI-generated study practice items, not leaked university exams.)
-                </p>
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase">AI-Generated Practice Assessments</span>
+                    <h2 class="text-lg font-extrabold mt-2">CBT Examination Preparation Centre</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Generate interactive practice MCQs from your uploaded lecture handouts or choose any Public Health course below. (Questions are AI-generated study practice items, not verified university exams.)
+                    </p>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs font-bold text-amber-800 dark:text-amber-200">Have a PDF or DOCX lecture note? Generate interactive MCQs directly from its pages.</div>
+                    <button type="button" data-nav="documents" class="nav-jump px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold shrink-0">
+                        Generate From My PDF →
+                    </button>
+                </div>
             </div>
 
             <div id="cbtSubjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
     </section>
 
-    <!-- SECTION 8: DIGITAL ACADEMIC LIBRARY -->
+    <!-- SECTION 8: DIGITAL ACADEMIC LIBRARY (FULL STAGE 2 IMPLEMENTATION) -->
     <section id="view-library" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
         <div class="max-w-3xl mx-auto space-y-4">
-            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
-                <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold uppercase">Verified Open-Access Resources</span>
-                <h2 class="text-lg font-extrabold mt-2">Digital Public Health Library</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Curated open-access textbooks and manuals from WHO, CDC, and university open-textbook initiatives. Tap any book to study its chapters with HAD Super Intelligent.
-                </p>
+            <!-- Library Header & Quick PDF Upload CTA -->
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold uppercase">14 Verified Open-Access Textbooks</span>
+                        <h2 class="text-lg font-extrabold mt-1.5">Digital Academic Library</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            Legally open-access Public Health, Epidemiology, Biostatistics, and Clinical Science resources with bookmarking & reading progress sync.
+                        </p>
+                    </div>
+                    <button id="libraryUploadPdfBtn" type="button" class="px-3 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold shrink-0 shadow-sm active:scale-95 transition">
+                        + Upload My PDF
+                    </button>
+                </div>
+
+                <!-- Search, Level & Bookmark Filter Controls -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="librarySearchInput" type="search" placeholder="Search title, author, subject..." class="sm:col-span-2 bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-sky-500">
+                    <div class="flex gap-1.5">
+                        <select id="libraryLevelFilter" aria-label="Filter by Reading Level" class="flex-1 bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none">
+                            <option value="All">All Levels</option>
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                        <button id="libraryBookmarkOnlyBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">
+                            ★ Saved
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 12 Category Filter Pills -->
+                <div id="libraryCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
             </div>
 
-            <div id="libraryBooksList" class="space-y-2.5"></div>
+            <!-- Library Books Feed -->
+            <div id="libraryBooksList" class="space-y-3"></div>
         </div>
     </section>
 
-    <!-- SECTION 9: MY DOCUMENTS -->
+    <!-- SECTION 9: MY DOCUMENTS — AI DOCUMENT & PDF ANALYSIS ENGINE (FULL STAGE 2 IMPLEMENTATION) -->
     <section id="view-documents" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
         <div class="max-w-3xl mx-auto space-y-4">
-            <div class="p-5 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center space-y-3">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-300 flex items-center justify-center text-2xl font-bold">📄</div>
-                <h2 class="text-lg font-extrabold">My Lecture Notes & Slide Analyzer</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                    Capture a photo of any lecture slide, textbook diagram, biostatistics table, or handwritten note right now for instant step-by-step explanation. Full multi-page PDF & DOCX page-indexed analysis arrives in Stage 2.
-                </p>
-                <button id="docsQuickSlideBtn" type="button" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold shadow-lg active:scale-98 transition">
-                    Upload Slide or Diagram Photo Now
-                </button>
+            <!-- Upload Handout Card -->
+            <div class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold uppercase">Page-Indexed Document Intelligence</span>
+                        <h2 class="text-lg font-extrabold mt-1.5">My Documents & PDF Analysis</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            Upload PDF lecture handouts, Word documents (.docx), or text notes. Extracts every page so HAD Super Intelligent can cite <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-obsidian text-cyan-600 dark:text-cyan-300">[Page X]</code>, build flashcards, and generate practice MCQs.
+                        </p>
+                    </div>
+                </div>
+
+                <input id="handoutDocFileInput" type="file" accept=".pdf,.docx,.txt,.md,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" class="hidden">
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="selectHandoutUploadBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold shadow-md active:scale-98 transition flex items-center gap-2">
+                        <span>+ Upload PDF / DOCX / Lecture Notes</span>
+                    </button>
+                    <button id="docsQuickSlideBtn" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-surfaceLight border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                        Analyze Diagram Photo
+                    </button>
+                </div>
+
+                <!-- Live Extraction Progress Bar -->
+                <div id="docExtractionProgressBox" class="hidden p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300">
+                        <span id="docExtractionStatusText">Extracting document pages...</span>
+                        <span id="docExtractionPercentText">0%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-obsidian overflow-hidden">
+                        <div id="docExtractionBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Documents Strip -->
+            <div>
+                <div class="flex items-center justify-between mb-2 px-0.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Uploaded Handouts & Papers</h3>
+                    <span id="savedDocsCounterBadge" class="text-[11px] font-bold text-cyan-600 dark:text-cyan-400">0 Documents</span>
+                </div>
+                <div id="savedDocumentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- Interactive Document Studio (Shown When a Document Is Selected) -->
+            <div id="documentStudioPanel" class="hidden rounded-3xl bg-white dark:bg-surface border border-cyan-500/40 shadow-lg overflow-hidden">
+                <!-- Studio Header -->
+                <div class="p-4 bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 text-white space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span id="studioFileTypeBadge" class="px-2 py-0.5 rounded bg-sky-500/25 text-sky-200 text-[10px] font-extrabold uppercase">PDF</span>
+                                <span id="studioMetaStats" class="text-[11px] text-slate-300">0 Pages • 0 Words</span>
+                                <span id="studioStorageBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Indexed</span>
+                            </div>
+                            <h3 id="studioDocTitle" class="text-base font-extrabold mt-1 truncate">Document Title</h3>
+                        </div>
+                        <button id="closeDocumentStudioBtn" type="button" class="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0">✕</button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button id="openInStrictTutorBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition">
+                            ✦ Open in AI Tutor (Strict Handout Mode)
+                        </button>
+                    </div>
+
+                    <!-- Studio Sub-Tabs -->
+                    <div class="grid grid-cols-3 gap-1.5 pt-1">
+                        <button type="button" data-studio-tab="qa" class="studio-tab-btn py-2 rounded-xl bg-white text-slate-900 text-xs font-extrabold">Ask Document</button>
+                        <button type="button" data-studio-tab="generators" class="studio-tab-btn py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold">Study Tools</button>
+                        <button type="button" data-studio-tab="reader" class="studio-tab-btn py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold">Page Reader</button>
+                    </div>
+                </div>
+
+                <!-- Sub-Tab 1: Ask Document (Page-Cited Q&A) -->
+                <div id="studioTab-qa" class="studio-tab-panel p-4 space-y-3">
+                    <div id="docQaMessages" class="space-y-3 max-h-96 overflow-y-auto custom-scroll">
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                            Ask any question about this uploaded document. Every answer cites the exact <strong class="text-cyan-600 dark:text-cyan-300">[Page X]</strong> where the information appears.
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-2xl p-1.5">
+                        <input id="docQaInput" type="text" placeholder="Ask a question about this handout..." class="flex-1 bg-transparent px-2.5 py-2 text-sm focus:outline-none">
+                        <button id="docQaSendBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-extrabold shrink-0">Ask</button>
+                    </div>
+                </div>
+
+                <!-- Sub-Tab 2: AI Study Generators (Summary, Notes, Flashcards, CBT MCQs) -->
+                <div id="studioTab-generators" class="studio-tab-panel hidden p-4 space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-gen-type="summary" class="doc-gen-btn p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-left hover:border-sky-400 transition">
+                            <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300">✦ Summarize Document</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">Key takeaways with [Page X] citations</div>
+                        </button>
+                        <button type="button" data-gen-type="notes" class="doc-gen-btn p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-left hover:border-emerald-400 transition">
+                            <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">◈ Revision Notes</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">Structured exam lecture notes</div>
+                        </button>
+                        <button type="button" data-gen-type="flashcards" class="doc-gen-btn p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-left hover:border-indigo-400 transition">
+                            <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">⊞ Interactive Flashcards</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">Flippable study cards with page refs</div>
+                        </button>
+                        <button type="button" data-gen-type="cbt" class="doc-gen-btn p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-left hover:border-amber-400 transition">
+                            <div class="text-xs font-extrabold text-amber-700 dark:text-amber-300">❖ Practice CBT MCQs</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">Clickable quiz with instant grading</div>
+                        </button>
+                    </div>
+
+                    <div id="docGeneratorOutput" class="space-y-3">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-center">
+                            Tap any study generator above to transform this document into summaries, revision notes, flippable flashcards, or interactive CBT questions.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-Tab 3: Page Reader -->
+                <div id="studioTab-reader" class="studio-tab-panel hidden p-4 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input id="pageReaderSearchInput" type="search" placeholder="Filter pages by keyword..." class="flex-1 bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div id="pageReaderList" class="space-y-2.5 max-h-[28rem] overflow-y-auto custom-scroll"></div>
+                </div>
             </div>
         </div>
     </section>
@@ -681,7 +880,7 @@
         <div class="max-w-3xl mx-auto space-y-4">
             <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
                 <h2 class="text-lg font-extrabold">My Academic Progress & Telemetry</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live tracking of your study sessions, explored courses, and academic milestones.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live tracking of your study sessions, uploaded documents, library books, and academic milestones.</p>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
@@ -689,18 +888,23 @@
                         <div class="text-[11px] text-slate-500">Study Sessions</div>
                     </div>
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
-                        <div id="progTotalMessages" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-300">0</div>
-                        <div class="text-[11px] text-slate-500">Questions Asked</div>
+                        <div id="progTotalDocs" class="text-lg font-extrabold text-cyan-600 dark:text-cyan-300">0</div>
+                        <div class="text-[11px] text-slate-500">Uploaded Handouts</div>
                     </div>
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
-                        <div id="progProjectsCount" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-300">1</div>
-                        <div class="text-[11px] text-slate-500">Course Folders</div>
+                        <div id="progBooksTracked" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-300">0</div>
+                        <div class="text-[11px] text-slate-500">Library Books Saved</div>
                     </div>
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
                         <div id="progLevelStat" class="text-sm font-extrabold text-amber-600 dark:text-amber-300">300 Level</div>
                         <div class="text-[11px] text-slate-500">Current Standing</div>
                     </div>
                 </div>
+            </div>
+
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Library Reading Progress</h3>
+                <div id="progressLibraryList" class="space-y-2"></div>
             </div>
 
             <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
@@ -959,6 +1163,12 @@
             orderBy,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            getStorage,
+            ref,
+            uploadBytes,
+            getDownloadURL
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         // Preserved Existing Firebase Project Configuration
         const firebaseConfig = {
@@ -974,6 +1184,7 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+        const storage = getStorage(app);
 
         // 12-Section Platform Navigation
         const NAV_SECTIONS = [
@@ -1029,42 +1240,164 @@
             "14. Practical Datasets: Prevalence & Vaccination Coverage"
         ];
 
-        // Curated Open-Access Academic Library
+        // 12 Digital Library Categories
+        const LIBRARY_CATEGORIES = [
+            "All",
+            "Public Health Textbooks",
+            "Epidemiology Books",
+            "Biostatistics Books",
+            "Research Methodology Books",
+            "Environmental Health Resources",
+            "Community Health Resources",
+            "Anatomy & Physiology Resources",
+            "Microbiology Resources",
+            "Nutrition Resources",
+            "Health Promotion Resources",
+            "English Language Learning Books",
+            "Excel & Data Analysis Tutorials"
+        ];
+
+        // 14 Verified Open-Access Academic Textbooks & WHO/CDC/OpenStax Resources
         const OPEN_ACCESS_BOOKS = [
             {
+                id: "book_cdc_epi_3e",
                 title: "Principles of Epidemiology in Public Health Practice (3rd Ed.)",
-                author: "Centers for Disease Control and Prevention (CDC)",
-                subject: "Epidemiology",
-                level: "Beginner to Intermediate",
-                desc: "Comprehensive self-study manual covering frequency measures, morbidity/mortality rates, surveillance, and outbreak investigation."
-            },
-            {
-                title: "Epidemiology for the Uninitiated",
-                author: "D. Coggon, Geoffrey Rose, D.J.P. Barker (BMJ Open Access)",
-                subject: "Epidemiology",
+                author: "Richard C. Dicker, F. Coronado, D. Koo & R. Gibson Parrish",
+                publisher: "Centers for Disease Control and Prevention (CDC Self-Study SS1978)",
+                category: "Epidemiology Books",
                 level: "Beginner",
-                desc: "Classic accessible introduction to case-control studies, cohort studies, randomized controlled trials, and bias."
+                url: "https://stacks.cdc.gov/view/cdc/13178",
+                desc: "Gold-standard self-study manual covering frequency measures, morbidity/mortality rates, surveillance, and field outbreak investigation."
             },
             {
-                title: "OpenIntro Statistics & Biostatistics Foundations",
-                author: "Diez, Çetinkaya-Rundel & Barr (Open-Access Creative Commons)",
-                subject: "Biostatistics",
-                level: "Beginner to Advanced",
-                desc: "Probability distributions, hypothesis testing, confidence intervals, chi-square tests, and regression for health sciences."
+                id: "book_bmj_epi_uninitiated",
+                title: "Epidemiology for the Uninitiated (4th Ed.)",
+                author: "D. Coggon, Geoffrey Rose & D.J.P. Barker",
+                publisher: "BMJ Open Access / University of Southampton",
+                category: "Epidemiology Books",
+                level: "Beginner",
+                url: "https://www.bmj.com/about-bmj/resources-readers/publications/epidemiology-uninitiated",
+                desc: "Clear, approachable introduction to case-control studies, cohort studies, randomized controlled trials, bias, and confounding."
             },
             {
-                title: "WHO Field Epidemiology & IDSR Technical Guidelines",
-                author: "World Health Organization (WHO Regional Office for Africa)",
-                subject: "Disease Prevention and Control",
-                level: "Intermediate to Advanced",
-                desc: "Integrated Disease Surveillance and Response protocols used across Nigerian Primary Health Care and State Ministries of Health."
+                id: "book_openintro_stats",
+                title: "OpenIntro Statistics (4th Ed.)",
+                author: "David Diez, Mine Çetinkaya-Rundel & Christopher Barr",
+                publisher: "OpenIntro Project (Creative Commons Open Access)",
+                category: "Biostatistics Books",
+                level: "Intermediate",
+                url: "https://www.openintro.org/book/os/",
+                desc: "Comprehensive open-access textbook covering probability, distributions, hypothesis testing, chi-square tests, and regression."
             },
             {
-                title: "Anatomy and Physiology (OpenStax Peer-Reviewed)",
-                author: "J. Gordon Betts et al. (OpenStax Rice University)",
-                subject: "Human Anatomy and Physiology",
-                level: "Beginner (100L–200L)",
-                desc: "Peer-reviewed open textbook covering cellular organization, body systems, homeostasis, and clinical correlations."
+                id: "book_social_science_research",
+                title: "Social Science Research: Principles, Methods, and Practices",
+                author: "Anol Bhattacherjee, PhD",
+                publisher: "University of South Florida / Open Textbook Library",
+                category: "Research Methodology Books",
+                level: "Intermediate",
+                url: "https://open.umn.edu/opentextbooks/textbooks/social-science-research-principles-methods-and-practices",
+                desc: "Step-by-step guide to research design, sampling, questionnaire construction, measurement reliability, and quantitative/qualitative analysis."
+            },
+            {
+                id: "book_who_env_health",
+                title: "Compendium of WHO and Other UN Guidance on Health and Environment",
+                author: "World Health Organization (WHO Department of Environment, Climate Change and Health)",
+                publisher: "World Health Organization (Open Access)",
+                category: "Environmental Health Resources",
+                level: "Intermediate",
+                url: "https://www.who.int/tools/compendium-on-health-and-environment",
+                desc: "Authoritative WHO guidance on water sanitation and hygiene (WASH), air quality, vector control, and chemical safety."
+            },
+            {
+                id: "book_who_phc_chw",
+                title: "WHO Guideline on Health Policy and System Support to Optimize Community Health Worker Programmes",
+                author: "World Health Organization (WHO)",
+                publisher: "World Health Organization Institutional Repository (IRIS)",
+                category: "Community Health Resources",
+                level: "Intermediate",
+                url: "https://iris.who.int/handle/10665/275474",
+                desc: "Evidence-based framework for primary health care delivery, community mobilization, and frontline health worker supervision."
+            },
+            {
+                id: "book_openstax_ap2e",
+                title: "Anatomy and Physiology 2e",
+                author: "J. Gordon Betts, Kelly A. Young, James A. Wise et al.",
+                publisher: "OpenStax (Rice University • CC BY 4.0)",
+                category: "Anatomy & Physiology Resources",
+                level: "Beginner",
+                url: "https://openstax.org/details/books/anatomy-and-physiology-2e",
+                desc: "Peer-reviewed open textbook covering human body systems, homeostasis, cellular physiology, and clinical correlations."
+            },
+            {
+                id: "book_openstax_microbiology",
+                title: "Microbiology",
+                author: "Nina Parker, Mark Schneegurt, Anh-Hue Thi Tu et al.",
+                publisher: "OpenStax / American Society for Microbiology (CC BY 4.0)",
+                category: "Microbiology Resources",
+                level: "Intermediate",
+                url: "https://openstax.org/details/books/microbiology",
+                desc: "Complete coverage of bacteriology, virology, parasitology, immunology, antimicrobial resistance, and infectious diseases."
+            },
+            {
+                id: "book_human_nutrition",
+                title: "Human Nutrition (2020 Edition)",
+                author: "Marie Kainoa Fialkowski Revilla, Alan Titchenal et al.",
+                publisher: "University of Hawaiʻi at Mānoa (Open Educational Resource)",
+                category: "Nutrition Resources",
+                level: "Beginner",
+                url: "https://pressbooks.oer.hawaii.edu/humannutrition2/",
+                desc: "Covers macronutrients, micronutrients, maternal and infant nutrition, malnutrition assessment, and public health nutrition policy."
+            },
+            {
+                id: "book_who_health_promotion",
+                title: "Health Promotion Glossary of Terms & Ottawa Charter Framework",
+                author: "World Health Organization (WHO Health Promotion Unit)",
+                publisher: "World Health Organization (Open Access)",
+                category: "Health Promotion Resources",
+                level: "Beginner",
+                url: "https://www.who.int/publications/i/item/9789240038349",
+                desc: "Core definitions and strategies for behavior change communication, health literacy, advocacy, and community empowerment."
+            },
+            {
+                id: "book_public_health_foundations",
+                title: "Epidemiology & Public Health Foundations (10 Essential Services)",
+                author: "Centers for Disease Control and Prevention (CDC Public Health Professionals Gateway)",
+                publisher: "CDC Open Educational Portal",
+                category: "Public Health Textbooks",
+                level: "Beginner",
+                url: "https://www.cdc.gov/public-health-gateway/php/about/index.html",
+                desc: "Foundational overview of population health assessment, policy development, health equity, and essential public health functions."
+            },
+            {
+                id: "book_who_idsr_africa",
+                title: "Technical Guidelines for Integrated Disease Surveillance and Response (IDSR) in the African Region (3rd Ed.)",
+                author: "World Health Organization Regional Office for Africa & CDC",
+                publisher: "WHO AFRO (Open Access)",
+                category: "Public Health Textbooks",
+                level: "Advanced",
+                url: "https://www.afro.who.int/publications/technical-guidelines-integrated-disease-surveillance-and-response-african-region-third",
+                desc: "Standard operational manual used across Nigeria for priority disease detection, reporting, laboratory confirmation, and outbreak response."
+            },
+            {
+                id: "book_academic_writing_oer",
+                title: "Writing for Success & Academic Communication Essentials",
+                author: "University of Minnesota Libraries Publishing",
+                publisher: "Open Textbook Library (CC BY-NC-SA)",
+                category: "English Language Learning Books",
+                level: "Beginner",
+                url: "https://open.umn.edu/opentextbooks/textbooks/writing-for-success",
+                desc: "Structured guide to English grammar, sentence mechanics, paragraph clarity, critical reading, and academic research writing."
+            },
+            {
+                id: "book_cdc_epi_data_excel",
+                title: "Creating an Epidemiologic Line Listing & Epi Curve in Excel",
+                author: "Centers for Disease Control and Prevention (CDC)",
+                publisher: "CDC Quick-Learn Training Resource (Open Access)",
+                category: "Excel & Data Analysis Tutorials",
+                level: "Beginner",
+                url: "https://www.cdc.gov/training/quicklearns/epicurve/index.html",
+                desc: "Practical step-by-step tutorial on organizing outbreak case data, calculating attack rates, and building epidemic curves in spreadsheets."
             }
         ];
 
@@ -1084,17 +1417,28 @@
             },
             activeSubject: localStorage.getItem("had_subject") || "Introduction to Public Health",
             teachingLevel: localStorage.getItem("had_teach_level") || "Intermediate (Undergraduate)",
+            strictDocId: "",
             sessions: [],
             currentSessionId: null,
             folders: ["General"],
             selectedFolder: "All",
+            documents: [],
+            activeDocId: null,
+            activeStudioTab: "qa",
+            libraryProgress: {},
+            libraryCategory: "All",
+            libraryLevel: "All",
+            librarySearch: "",
+            libraryBookmarkedOnly: false,
             isGenerating: false,
             abortController: null,
             pendingImage: null,
             voiceName: localStorage.getItem("had_voice") || "",
             autoSpeak: localStorage.getItem("had_autospeak") === "true",
             unsubChats: null,
-            unsubProjects: null
+            unsubProjects: null,
+            unsubDocs: null,
+            unsubLibrary: null
         };
 
         // Toast Helper
@@ -1155,11 +1499,18 @@
                 }
                 const savedChats = JSON.parse(localStorage.getItem("had_chats") || "[]");
                 const savedFolders = JSON.parse(localStorage.getItem("had_projects") || '["General"]');
+                const savedDocs = JSON.parse(localStorage.getItem("had_documents") || "[]");
+                const savedLib = JSON.parse(localStorage.getItem("had_library_progress") || "{}");
+
                 state.sessions = Array.isArray(savedChats) ? savedChats : [];
                 state.folders = Array.isArray(savedFolders) && savedFolders.length ? savedFolders : ["General"];
+                state.documents = Array.isArray(savedDocs) ? savedDocs : [];
+                state.libraryProgress = savedLib && typeof savedLib === "object" ? savedLib : {};
             } catch (e) {
                 state.sessions = [];
                 state.folders = ["General"];
+                state.documents = [];
+                state.libraryProgress = {};
             }
 
             if (state.sessions.length === 0) {
@@ -1187,6 +1538,8 @@
                 }));
                 localStorage.setItem("had_chats", JSON.stringify(cleanSessions));
                 localStorage.setItem("had_projects", JSON.stringify(state.folders));
+                localStorage.setItem("had_documents", JSON.stringify(state.documents));
+                localStorage.setItem("had_library_progress", JSON.stringify(state.libraryProgress));
             } catch (e) {}
         }
 
@@ -1246,6 +1599,37 @@
             }, { merge: true });
         }
 
+        async function syncDocumentCloud(docObj) {
+            if (!state.user || !docObj) return;
+            // Safely cap per-page text so Firestore document size stays well under 1MB
+            const safePages = (docObj.pages || []).slice(0, 120).map(p => ({
+                pageNumber: p.pageNumber,
+                text: String(p.text || "").slice(0, 5000)
+            }));
+            await setDoc(doc(db, "users", state.user.uid, "documents", docObj.id), {
+                id: docObj.id,
+                title: docObj.title,
+                fileName: docObj.fileName,
+                fileType: docObj.fileType,
+                pageCount: docObj.pageCount,
+                wordCount: docObj.wordCount,
+                storageUrl: docObj.storageUrl || "",
+                uploadedAt: docObj.uploadedAt || Date.now(),
+                pages: safePages
+            }, { merge: true });
+        }
+
+        async function syncLibraryProgressCloud(bookId, entry) {
+            if (!state.user || !bookId) return;
+            await setDoc(doc(db, "users", state.user.uid, "libraryProgress", bookId), {
+                bookId,
+                bookmarked: !!entry.bookmarked,
+                progressPercent: Number(entry.progressPercent || 0),
+                status: entry.status || "In Progress",
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+        }
+
         // Section Navigation Controller
         function switchSection(sectionId) {
             state.activeSection = sectionId;
@@ -1258,465 +1642,534 @@
 
             renderMainNavDrawer();
             if (sectionId === "progress") renderProgressSection();
-            if (sectionId === "tutor") scrollToBottom();
-        }
-
-        // Launch Any Topic/Course Directly in the AI Academic Lecturer
-        function launchInTutor(subject, promptText, autoSend = true) {
-            if (subject && PUBLIC_HEALTH_SUBJECTS.includes(subject)) {
-                state.activeSubject = subject;
-                localStorage.setItem("had_subject", subject);
-                document.getElementById("tutorSubjectSelect").value = subject;
-                document.getElementById("tutorActiveCourseBadge").textContent = subject;
-            } else if (subject) {
-                document.getElementById("tutorActiveCourseBadge").textContent = subject;
-            }
-
-            createChatSession(true, subject || state.activeSubject);
-            switchSection("tutor");
-
-            if (promptText) {
-                if (autoSend) {
-                    sendMessage(promptText, false, subject);
-                } else {
-                    const input = document.getElementById("messageInput");
-                    input.value = promptText;
-                    input.focus();
-                }
+            if (sectionId === "library") renderLibraryBooks();
+            if (sectionId === "documents") renderDocumentsList();
+            if (sectionId === "tutor") {
+                populateTutorStrictDocSelect();
+                scrollToBottom();
             }
         }
-
-        // Build Pedagogical System Prompt for /api/chat
+        // Build Pedagogical System Prompt for /api/chat (Supports Strict Handout Mode)
         function buildLecturerInstructions(overrideDiscipline = null) {
             const discipline = overrideDiscipline || state.activeSubject;
             const studentName = state.profile.fullName ? `Student Name: ${state.profile.fullName}. ` : "";
-            return [
+            const strictDoc = state.strictDocId ? state.documents.find(d => d.id === state.strictDocId) : null;
+
+            const baseInstructions = [
                 `You are HAD Super Intelligent, a distinguished, patient, and supportive Public Health university lecturer and academic mentor.`,
                 `${studentName}University: ${state.profile.university}. Department: ${state.profile.department} (${state.profile.courseOfStudy}, ${state.profile.academicLevel}).`,
                 `Current Subject/Module: ${discipline}. Teaching Depth: ${state.teachingLevel}.`,
                 `Pedagogical Rules: Explain complex biomedical, epidemiological, and statistical concepts step-by-step in clear, accessible language without sacrificing scientific accuracy.`,
                 `Include practical Nigerian Public Health context (e.g., Primary Health Care, NCDC, Bauchi/Northern Nigeria realities) alongside global WHO standards where relevant.`,
-                `Academic Integrity Rule: NEVER invent or fabricate research findings, author names, journal titles, publication years, or DOI numbers. Clearly distinguish verified scientific principles from examples or suggestions.`
-            ].join(" ");
+                `Academic Integrity Rule: NEVER invent or fabricate research findings, author names, journal titles, publication years, or DOI numbers.`
+            ];
+
+            if (strictDoc) {
+                const excerpt = buildDocumentPageExcerpt(strictDoc, 16000);
+                baseInstructions.push(
+                    `STRICT HANDOUT MODE ACTIVE: The student has selected their uploaded handout titled "${strictDoc.title}" (${strictDoc.pageCount} pages).`,
+                    `You MUST answer strictly and exclusively using the extracted handout text below. Cite the exact page number like [Page 1] or [Page 3] for every fact or definition you explain.`,
+                    `If the answer is not covered in the uploaded handout, state clearly: "This topic is not covered in your uploaded handout '${strictDoc.title}'." Do not fabricate details.`,
+                    `--- UPLOADED HANDOUT PAGES ---\n${excerpt}`
+                );
+            }
+
+            return baseInstructions.join(" ");
         }
 
-        // Rich Markdown Renderer
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
-
-        function formatInlineMarkdown(text) {
-            return escapeHtml(text)
-                .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-                .replace(/\*(.+?)\*/g, "<em>$1</em>")
-                .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-        }
-
-        function renderMarkdown(rawText) {
-            const codeBlocks = [];
-            const withoutCode = String(rawText || "").replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
-                const idx = codeBlocks.length;
-                codeBlocks.push({ lang: lang || "code", code: code.trim() });
-                return `@@CODE_${idx}@@`;
-            });
-
-            const lines = withoutCode.split("\n");
-            let html = "";
-            let listType = null;
-            let tableRows = [];
-
-            const flushList = () => {
-                if (listType) {
-                    html += `</${listType}>`;
-                    listType = null;
-                }
-            };
-
-            const flushTable = () => {
-                if (tableRows.length > 0) {
-                    html += "<table>";
-                    tableRows.forEach((row, rIdx) => {
-                        const cells = row.split("|").map(c => c.trim()).filter((_, i, arr) => !(i === 0 && arr[0] === "") && !(i === arr.length - 1 && arr[arr.length - 1] === ""));
-                        if (rIdx === 1 && cells.every(c => /^[-:]+$/.test(c))) return;
-                        const tag = rIdx === 0 ? "th" : "td";
-                        html += "<tr>" + cells.map(c => `<${tag}>${formatInlineMarkdown(c)}</${tag}>`).join("") + "</tr>";
+        function buildDocumentPageExcerpt(docObj, maxChars = 18000, focusQuery = "") {
+            if (!docObj || !Array.isArray(docObj.pages)) return "";
+            let orderedPages = [...docObj.pages];
+            if (focusQuery) {
+                const keywords = focusQuery.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+                if (keywords.length > 0) {
+                    orderedPages.sort((a, b) => {
+                        const score = (txt) => keywords.reduce((acc, kw) => acc + (txt.toLowerCase().includes(kw) ? 1 : 0), 0);
+                        return score(b.text || "") - score(a.text || "");
                     });
-                    html += "</table>";
-                    tableRows = [];
-                }
-            };
-
-            for (const line of lines) {
-                const trimmed = line.trim();
-                if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
-                    flushList();
-                    tableRows.push(trimmed);
-                    continue;
-                } else {
-                    flushTable();
-                }
-
-                if (!trimmed) {
-                    flushList();
-                    continue;
-                }
-
-                if (trimmed.startsWith("@@CODE_") && trimmed.endsWith("@@")) {
-                    flushList();
-                    html += trimmed;
-                    continue;
-                }
-
-                if (trimmed.startsWith("### ")) {
-                    flushList();
-                    html += `<h3>${formatInlineMarkdown(trimmed.slice(4))}</h3>`;
-                } else if (trimmed.startsWith("## ")) {
-                    flushList();
-                    html += `<h2>${formatInlineMarkdown(trimmed.slice(3))}</h2>`;
-                } else if (trimmed.startsWith("# ")) {
-                    flushList();
-                    html += `<h1>${formatInlineMarkdown(trimmed.slice(2))}</h1>`;
-                } else if (trimmed.startsWith("> ")) {
-                    flushList();
-                    html += `<blockquote>${formatInlineMarkdown(trimmed.slice(2))}</blockquote>`;
-                } else if (/^[-*•]\s+/.test(trimmed)) {
-                    if (listType !== "ul") {
-                        flushList();
-                        html += "<ul>";
-                        listType = "ul";
-                    }
-                    html += `<li>${formatInlineMarkdown(trimmed.replace(/^[-*•]\s+/, ""))}</li>`;
-                } else if (/^\d+\.\s+/.test(trimmed)) {
-                    if (listType !== "ol") {
-                        flushList();
-                        html += "<ol>";
-                        listType = "ol";
-                    }
-                    html += `<li>${formatInlineMarkdown(trimmed.replace(/^\d+\.\s+/, ""))}</li>`;
-                } else {
-                    flushList();
-                    html += `<p>${formatInlineMarkdown(trimmed)}</p>`;
                 }
             }
-
-            flushList();
-            flushTable();
-
-            codeBlocks.forEach((blk, idx) => {
-                const encoded = encodeURIComponent(blk.code);
-                const blockHtml = `
-                    <div class="my-2.5 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700/80 bg-slate-900 text-slate-100">
-                        <div class="px-3 py-1.5 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
-                            <span class="text-[10px] font-mono uppercase text-sky-300">${escapeHtml(blk.lang)}</span>
-                            <button type="button" data-code="${encoded}" class="copy-code-btn text-[11px] font-semibold text-slate-200 hover:text-sky-300 px-2 py-0.5 rounded bg-slate-700">Copy</button>
-                        </div>
-                        <pre class="p-3 text-xs font-mono overflow-x-auto custom-scroll"><code>${escapeHtml(blk.code)}</code></pre>
-                    </div>
-                `;
-                html = html.replace(`@@CODE_${idx}@@`, blockHtml);
-            });
-
-            return html || `<p>${escapeHtml(rawText)}</p>`;
-        }
-
-        // Render Chat Messages
-        function renderMessages() {
-            const list = document.getElementById("messagesList");
-            const emptyState = document.getElementById("tutorEmptyState");
-            const session = getCurrentSession();
-            list.innerHTML = "";
-
-            if (!session.messages || session.messages.length === 0) {
-                emptyState.classList.remove("hidden");
-                return;
+            let combined = "";
+            for (const p of orderedPages) {
+                const block = `[Page ${p.pageNumber}]\n${p.text || ""}\n\n`;
+                if (combined.length + block.length > maxChars) break;
+                combined += block;
             }
-            emptyState.classList.add("hidden");
-
-            session.messages.forEach((msg, index) => {
-                appendMessageBubble(msg, index === session.messages.length - 1);
-            });
-            scrollToBottom();
+            return combined.trim();
+        }
+            // Digital Library Open-Access Books (Rendered Dynamically with Search/Filters)
+            renderLibraryCategoryPills();
+            renderLibraryBooks();
+            populateTutorStrictDocSelect();
+            renderDocumentsList();
         }
 
-        function appendMessageBubble(msg, isLast = true) {
-            const list = document.getElementById("messagesList");
-            document.getElementById("tutorEmptyState").classList.add("hidden");
-
-            const wrapper = document.createElement("div");
-            const timeStr = new Date(msg.timestamp || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-            if (msg.role === "user") {
-                wrapper.className = "flex flex-col items-end";
-                wrapper.innerHTML = `
-                    <div class="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-3 bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md">
-                        ${msg.imagePreview ? `<img src="${msg.imagePreview}" alt="Attached slide" class="max-h-48 rounded-xl mb-2 border border-white/20">` : ""}
-                        <p class="text-[15px] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</p>
-                    </div>
-                    <span class="text-[10px] text-slate-400 mt-1 px-1">${timeStr}</span>
-                `;
-            } else {
-                const encoded = encodeURIComponent(msg.text || "");
-                wrapper.className = "flex flex-col items-start";
-                wrapper.innerHTML = `
-                    <div class="max-w-[95%] sm:max-w-[88%] rounded-2xl rounded-tl-sm p-4 bg-white dark:bg-surface border ${msg.isError ? "border-amber-500/40" : "border-slate-200 dark:border-slate-800/90"} shadow-md">
-                        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800/70">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full ${msg.isError ? "bg-amber-400" : "bg-sky-500"}"></span>
-                                <span class="text-[11px] font-extrabold tracking-wide text-sky-700 dark:text-sky-300">HAD SUPER INTELLIGENT</span>
-                            </div>
-                            <span class="text-[10px] text-slate-400">${timeStr}</span>
-                        </div>
-                        <div class="ai-prose break-words">${renderMarkdown(msg.text)}</div>
-                        <div class="flex items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-100 dark:border-slate-800/60 flex-wrap">
-                            ${msg.isError ? `<button type="button" class="retry-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-200 text-[11px] font-bold">Retry</button>` : ""}
-                            <button type="button" data-speak="${encoded}" class="read-aloud-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surfaceLight text-slate-700 dark:text-slate-300 text-[11px] font-semibold">Read Aloud</button>
-                            <button type="button" data-copy="${encoded}" class="copy-reply-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surfaceLight text-slate-700 dark:text-slate-300 text-[11px] font-semibold">Copy</button>
-                            ${!msg.isError && isLast ? `<button type="button" class="regenerate-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surfaceLight text-slate-700 dark:text-slate-300 text-[11px] font-semibold">Regenerate</button>` : ""}
-                        </div>
-                    </div>
-                `;
-            }
-
-            list.appendChild(wrapper);
-            scrollToBottom();
-        }
-
-        function scrollToBottom() {
-            const viewport = document.getElementById("chatViewport");
-            if (viewport) viewport.scrollTop = viewport.scrollHeight;
-        }
-
-        function showThinkingIndicator() {
-            removeThinkingIndicator();
-            const list = document.getElementById("messagesList");
-            const el = document.createElement("div");
-            el.id = "aiThinkingBubble";
-            el.className = "flex items-start";
-            el.innerHTML = `
-                <div class="rounded-2xl rounded-tl-sm px-4 py-3 bg-white dark:bg-surface border border-sky-500/35 flex items-center gap-3 shadow-sm">
-                    <div class="flex items-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-sky-500 dot-1"></span>
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 dot-2"></span>
-                        <span class="w-2 h-2 rounded-full bg-indigo-500 dot-3"></span>
-                    </div>
-                    <span class="text-xs font-semibold text-sky-700 dark:text-sky-300">Preparing academic explanation...</span>
-                </div>
-            `;
-            list.appendChild(el);
-            scrollToBottom();
-        }
-
-        function removeThinkingIndicator() {
-            const el = document.getElementById("aiThinkingBubble");
-            if (el) el.remove();
-        }
-
-        function setGeneratingUI(active) {
-            state.isGenerating = active;
-            const sendIcon = document.getElementById("sendIcon");
-            const stopIcon = document.getElementById("stopIcon");
-            if (active) {
-                sendIcon.classList.add("hidden");
-                stopIcon.classList.remove("hidden");
-            } else {
-                sendIcon.classList.remove("hidden");
-                stopIcon.classList.add("hidden");
-            }
-        }
-
-        // Secure Backend AI Proxy Request (/api/chat)
-        async function requestAIResponse(messagesPayload, imagePayload, disciplineOverride = null) {
-            state.abortController = new AbortController();
-            const timeoutId = setTimeout(() => {
-                if (state.abortController) state.abortController.abort();
-            }, 30000);
-
-            try {
-                const response = await fetch("/api/chat", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    signal: state.abortController.signal,
-                    body: JSON.stringify({
-                        messages: messagesPayload,
-                        mode: disciplineOverride || state.activeSubject,
-                        customInstructions: buildLecturerInstructions(disciplineOverride),
-                        image: imagePayload || null
-                    })
-                });
-
-                if (!response.ok) throw new Error("Server unavailable");
-                const data = await response.json();
-                const replyText = data.reply || data.text || data.message || data?.choices?.[0]?.message?.content;
-                if (!replyText) throw new Error("Empty reply");
-                return replyText;
-            } finally {
-                clearTimeout(timeoutId);
-                state.abortController = null;
-            }
-        }
-
-        async function sendMessage(overrideText = null, isRegenerate = false, disciplineOverride = null) {
-            if (state.isGenerating) {
-                if (state.abortController) state.abortController.abort();
-                return;
-            }
-
-            const session = getCurrentSession();
-            const inputEl = document.getElementById("messageInput");
-            let currentImage = null;
-
-            if (!isRegenerate) {
-                const text = overrideText !== null ? overrideText.trim() : inputEl.value.trim();
-                const attached = state.pendingImage;
-                if (!text && !attached) return;
-
-                const finalPrompt = text || "Explain this lecture slide or diagram step by step for a Public Health student.";
-                if (session.messages.length === 0) {
-                    session.title = finalPrompt.length > 38 ? finalPrompt.slice(0, 38) + "..." : finalPrompt;
-                }
-
-                currentImage = attached ? { mimeType: attached.mimeType, data: attached.base64 } : null;
-
-                const userMsg = {
-                    role: "user",
-                    text: finalPrompt,
-                    timestamp: Date.now(),
-                    imagePreview: attached ? attached.previewUrl : null
-                };
-
-                session.messages.push(userMsg);
-                session.updatedAt = Date.now();
-                clearPhotoAttachment();
-
-                if (overrideText === null) {
-                    inputEl.value = "";
-                    inputEl.style.height = "auto";
-                }
-
-                saveLocalState();
-                renderSessionsDrawer();
-                updateDashboardTelemetry();
-                appendMessageBubble(userMsg, true);
-                syncSessionCloud(session).catch(() => {});
-            } else {
-                while (session.messages.length > 0 && session.messages[session.messages.length - 1].role !== "user") {
-                    session.messages.pop();
-                }
-                renderMessages();
-            }
-
-            const cleanHistory = session.messages
-                .filter(m => !m.isError)
-                .map(m => ({ role: m.role, content: m.text }));
-
-            setGeneratingUI(true);
-            showThinkingIndicator();
-
-            try {
-                const reply = await requestAIResponse(cleanHistory, currentImage, disciplineOverride || session.subject);
-                const aiMsg = {
-                    role: "assistant",
-                    text: reply,
-                    timestamp: Date.now(),
-                    isError: false
-                };
-                session.messages.push(aiMsg);
-                session.updatedAt = Date.now();
-                saveLocalState();
-                renderMessages();
-                updateDashboardTelemetry();
-                syncSessionCloud(session).catch(() => {});
-
-                if (state.autoSpeak) speakText(reply);
-            } catch (err) {
-                const errMsg = {
-                    role: "assistant",
-                    text: "HAD Super Intelligent is connecting to its academic server. Please ensure your internet connection is active and tap Retry.",
-                    timestamp: Date.now(),
-                    isError: true
-                };
-                session.messages.push(errMsg);
-                session.updatedAt = Date.now();
-                saveLocalState();
-                renderMessages();
-            } finally {
-                removeThinkingIndicator();
-                setGeneratingUI(false);
-            }
-        }
-
-        // Render Dynamic Lists & Dashboards
-        function renderMainNavDrawer() {
-            const list = document.getElementById("twelveSectionNavList");
-            list.innerHTML = NAV_SECTIONS.map(item => {
-                const active = state.activeSection === item.id;
+        // ===================================================================
+        // SECTION 8: DIGITAL ACADEMIC LIBRARY LOGIC
+        // ===================================================================
+        function renderLibraryCategoryPills() {
+            const box = document.getElementById("libraryCategoryPills");
+            if (!box) return;
+            box.innerHTML = LIBRARY_CATEGORIES.map(cat => {
+                const active = state.libraryCategory === cat;
                 return `
-                    <button type="button" data-nav-id="${item.id}" class="nav-drawer-item w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center gap-2.5 transition ${active ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/35" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-surfaceLight"}">
-                        <span class="w-5 text-center">${item.icon}</span>
-                        <span class="truncate">${escapeHtml(item.label)}</span>
+                    <button type="button" data-lib-cat="${escapeHtml(cat)}" class="lib-cat-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${active ? "bg-sky-500 text-white border-sky-500" : "bg-slate-100 dark:bg-obsidian border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"}">
+                        ${escapeHtml(cat)}
                     </button>
                 `;
             }).join("");
         }
 
-        function populateStaticModules() {
-            // 16 Public Health Subject Options
-            const subjSelect = document.getElementById("tutorSubjectSelect");
-            subjSelect.innerHTML = PUBLIC_HEALTH_SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-            subjSelect.value = state.activeSubject;
-            document.getElementById("tutorActiveCourseBadge").textContent = state.activeSubject;
+        function renderLibraryBooks() {
+            const listEl = document.getElementById("libraryBooksList");
+            if (!listEl) return;
 
-            // 14 Excel Lessons
-            const excelGrid = document.getElementById("excelCurriculumGrid");
-            excelGrid.innerHTML = EXCEL_LESSONS.map(lesson => `
-                <button type="button" data-subject="Microsoft Excel & Health Data" data-prompt="Teach me Excel Module: '${escapeHtml(lesson)}' from beginner basics with step-by-step formulas and a practical Public Health dataset example." class="launch-lecture-btn p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-teal-400 text-left flex items-center justify-between gap-2 transition">
-                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(lesson)}</span>
-                    <span class="text-teal-500 font-bold text-xs shrink-0">Start →</span>
-                </button>
-            `).join("");
+            const q = state.librarySearch.trim().toLowerCase();
+            const filtered = OPEN_ACCESS_BOOKS.filter(book => {
+                const prog = state.libraryProgress[book.id] || { bookmarked: false, progressPercent: 0 };
+                if (state.libraryCategory !== "All" && book.category !== state.libraryCategory) return false;
+                if (state.libraryLevel !== "All" && book.level !== state.libraryLevel) return false;
+                if (state.libraryBookmarkedOnly && !prog.bookmarked) return false;
+                if (q) {
+                    const hay = `${book.title} ${book.author} ${book.category} ${book.publisher} ${book.desc}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
 
-            // 16 CBT Subject Launchers
-            const cbtGrid = document.getElementById("cbtSubjectsGrid");
-            cbtGrid.innerHTML = PUBLIC_HEALTH_SUBJECTS.map(subj => `
-                <button type="button" data-subject="${escapeHtml(subj)}" data-prompt="Generate a 10-question Computer-Based Test (CBT) practice exam for '${escapeHtml(subj)}' tailored to university Public Health students. Present each MCQ with options A-D, followed by the Answer Key and clear explanations at the bottom." class="launch-lecture-btn p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left flex items-center justify-between gap-2 transition">
-                    <div>
-                        <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(subj)}</div>
-                        <div class="text-[10px] text-slate-500">10 Practice MCQs + Explanations</div>
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-6 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center space-y-2">
+                        <div class="text-sm font-extrabold">No Matching Textbooks Found</div>
+                        <p class="text-xs text-slate-500">Clear your search or category filter to view all 14 open-access Public Health textbooks.</p>
                     </div>
-                    <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold shrink-0">Start CBT</span>
-                </button>
-            `).join("");
+                `;
+                return;
+            }
 
-            // Digital Library Open-Access Books
-            const libList = document.getElementById("libraryBooksList");
-            libList.innerHTML = OPEN_ACCESS_BOOKS.map(book => `
-                <div class="p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold">${escapeHtml(book.subject)} • ${escapeHtml(book.level)}</span>
-                            <h3 class="text-sm font-extrabold mt-1">${escapeHtml(book.title)}</h3>
-                            <div class="text-[11px] text-slate-500">${escapeHtml(book.author)}</div>
+            listEl.innerHTML = filtered.map(book => {
+                const prog = state.libraryProgress[book.id] || { bookmarked: false, progressPercent: 0 };
+                const pct = Number(prog.progressPercent || 0);
+                return `
+                    <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold">${escapeHtml(book.category)}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${escapeHtml(book.level)}</span>
+                                </div>
+                                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">${escapeHtml(book.title)}</h3>
+                                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(book.author)} • <span class="text-slate-400">${escapeHtml(book.publisher)}</span></div>
+                            </div>
+                            <button type="button" data-bookmark-book="${escapeHtml(book.id)}" title="Bookmark Resource" class="lib-bookmark-btn w-9 h-9 rounded-xl border flex items-center justify-center text-sm shrink-0 transition ${prog.bookmarked ? "bg-amber-500/20 border-amber-400 text-amber-500" : "bg-slate-100 dark:bg-obsidian border-slate-200 dark:border-slate-800 text-slate-400"}">
+                                ${prog.bookmarked ? "★" : "☆"}
+                            </button>
+                        </div>
+
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(book.desc)}</p>
+
+                        <!-- Reading Progress Tracker -->
+                        <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-bold">
+                                <span class="text-slate-500 dark:text-slate-400">Reading Progress</span>
+                                <span class="text-sky-600 dark:text-sky-300">${pct}% ${pct === 100 ? "(Completed)" : ""}</span>
+                            </div>
+                            <input type="range" min="0" max="100" step="5" value="${pct}" data-progress-book="${escapeHtml(book.id)}" class="lib-progress-slider w-full accent-sky-500 cursor-pointer h-1.5">
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 pt-0.5">
+                            <a href="${escapeHtml(book.url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-surfaceLight text-white text-xs font-bold inline-flex items-center gap-1.5">
+                                <span>Open Verified Resource</span>
+                                <span>↗</span>
+                            </a>
+                            <button type="button" data-subject="Introduction to Public Health" data-prompt="Provide a structured chapter-by-chapter study guide, key definitions, and practice questions based on the verified open-access textbook '${escapeHtml(book.title)}' by ${escapeHtml(book.author)}." class="launch-lecture-btn px-3.5 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold">
+                                Study With AI Lecturer →
+                            </button>
                         </div>
                     </div>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(book.desc)}</p>
-                    <button type="button" data-subject="${escapeHtml(book.subject)}" data-prompt="Provide a structured chapter-by-chapter study guide and key concepts based on the verified open-access resource '${escapeHtml(book.title)}' by ${escapeHtml(book.author)}." class="launch-lecture-btn px-3.5 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold">
-                        Study Concepts with AI Lecturer →
-                    </button>
+                `;
+            }).join("");
+        }
+
+        // ===================================================================
+        // SECTION 9: MY DOCUMENTS — PDF & DOCX ANALYSIS ENGINE
+        // ===================================================================
+        function populateTutorStrictDocSelect() {
+            const sel = document.getElementById("tutorStrictDocSelect");
+            if (!sel) return;
+            sel.innerHTML = `<option value="">Open Curriculum Mode (All Knowledge)</option>` +
+                state.documents.map(d => `<option value="${escapeHtml(d.id)}">Handout: ${escapeHtml(d.title)} (${d.pageCount}p)</option>`).join("");
+            sel.value = state.strictDocId || "";
+            updateStrictHandoutBanner();
+        }
+
+        function updateStrictHandoutBanner() {
+            const banner = document.getElementById("strictHandoutActiveBanner");
+            const textEl = document.getElementById("strictHandoutBannerText");
+            const docObj = state.documents.find(d => d.id === state.strictDocId);
+            if (docObj) {
+                banner.classList.remove("hidden");
+                textEl.textContent = `Strict Handout Mode: Answering strictly from "${docObj.title}" (${docObj.pageCount} pages)`;
+            } else {
+                state.strictDocId = "";
+                banner.classList.add("hidden");
+            }
+        }
+
+        function renderDocumentsList() {
+            const listEl = document.getElementById("savedDocumentsList");
+            const badge = document.getElementById("savedDocsCounterBadge");
+            if (!listEl) return;
+
+            badge.textContent = `${state.documents.length} Document${state.documents.length === 1 ? "" : "s"}`;
+
+            if (state.documents.length === 0) {
+                listEl.innerHTML = `
+                    <div class="sm:col-span-2 p-5 rounded-3xl bg-white dark:bg-surface border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1.5">
+                        <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">No Lecture Handouts Uploaded Yet</div>
+                        <p class="text-[11px] text-slate-500">Tap "+ Upload PDF / DOCX / Lecture Notes" above to extract pages, generate flashcards, and ask page-cited questions.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = state.documents.map(d => {
+                const isSelected = d.id === state.activeDocId;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-white dark:bg-surface border ${isSelected ? "border-cyan-500 ring-1 ring-cyan-500/40" : "border-slate-200 dark:border-slate-800"} flex items-center justify-between gap-2 shadow-xs">
+                        <button type="button" data-open-doc="${escapeHtml(d.id)}" class="open-doc-card flex-1 text-left min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[10px] font-extrabold uppercase">${escapeHtml(d.fileType || "DOC")}</span>
+                                <span class="text-[10px] text-slate-400">${d.pageCount} pages • ${d.wordCount} words</span>
+                            </div>
+                            <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate mt-1">${escapeHtml(d.title)}</div>
+                        </button>
+                        <button type="button" data-del-doc="${escapeHtml(d.id)}" title="Delete Document" class="del-doc-btn w-8 h-8 rounded-xl text-slate-400 hover:text-red-500 flex items-center justify-center shrink-0">✕</button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function processUploadedHandoutFile(file) {
+            if (!file) return;
+            const progBox = document.getElementById("docExtractionProgressBox");
+            const statusText = document.getElementById("docExtractionStatusText");
+            const pctText = document.getElementById("docExtractionPercentText");
+            const barEl = document.getElementById("docExtractionBar");
+
+            const setProg = (msg, pct) => {
+                progBox.classList.remove("hidden");
+                statusText.textContent = msg;
+                pctText.textContent = `${pct}%`;
+                barEl.style.width = `${pct}%`;
+            };
+
+            try {
+                setProg("Reading file...", 10);
+                const ext = (file.name.split(".").pop() || "txt").toLowerCase();
+                let pages = [];
+
+                if (ext === "pdf" && window.pdfjsLib) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    const totalPages = pdf.numPages;
+
+                    for (let p = 1; p <= totalPages; p++) {
+                        setProg(`Extracting page ${p} of ${totalPages}...`, Math.round((p / totalPages) * 75) + 10);
+                        const page = await pdf.getPage(p);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join(" ").replace(/\s+/g, " ").trim();
+                        pages.push({ pageNumber: p, text: pageText || "[No selectable text on this page]" });
+                    }
+                } else if (ext === "docx" && window.mammoth) {
+                    setProg("Extracting Word document...", 45);
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await window.mammoth.extractRawText({ arrayBuffer });
+                    const rawText = (result.value || "").trim();
+                    const words = rawText.split(/\s+/).filter(Boolean);
+                    const wordsPerPage = 450;
+                    for (let i = 0; i < Math.max(1, Math.ceil(words.length / wordsPerPage)); i++) {
+                        const slice = words.slice(i * wordsPerPage, (i + 1) * wordsPerPage).join(" ");
+                        pages.push({ pageNumber: i + 1, text: slice || "[Empty section]" });
+                    }
+                } else {
+                    setProg("Reading text notes...", 50);
+                    const rawText = await file.text();
+                    const words = rawText.split(/\s+/).filter(Boolean);
+                    const wordsPerPage = 450;
+                    for (let i = 0; i < Math.max(1, Math.ceil(words.length / wordsPerPage)); i++) {
+                        const slice = words.slice(i * wordsPerPage, (i + 1) * wordsPerPage).join(" ");
+                        pages.push({ pageNumber: i + 1, text: slice || "[Empty note]" });
+                    }
+                }
+
+                const totalWords = pages.reduce((acc, p) => acc + (p.text ? p.text.split(/\s+/).filter(Boolean).length : 0), 0);
+                const docId = "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+                let storageUrl = "";
+
+                // Upload original file to Firebase Storage when signed in (with graceful fallback)
+                if (state.user) {
+                    setProg("Syncing handout to cloud storage...", 90);
+                    try {
+                        const storageRef = ref(storage, `users/${state.user.uid}/documents/${docId}/${file.name}`);
+                        await uploadBytes(storageRef, file);
+                        storageUrl = await getDownloadURL(storageRef);
+                    } catch (storageErr) {
+                        // Graceful fallback if Storage rules are restricted
+                    }
+                }
+
+                const docObj = {
+                    id: docId,
+                    title: file.name.replace(/\.[^/.]+$/, ""),
+                    fileName: file.name,
+                    fileType: ext.toUpperCase(),
+                    pageCount: pages.length,
+                    wordCount: totalWords,
+                    pages,
+                    storageUrl,
+                    uploadedAt: Date.now()
+                };
+
+                state.documents.unshift(docObj);
+                saveLocalState();
+                populateTutorStrictDocSelect();
+                renderDocumentsList();
+                updateDashboardTelemetry();
+
+                if (state.user) {
+                    syncDocumentCloud(docObj).catch(() => {});
+                }
+
+                setProg("Extraction complete!", 100);
+                setTimeout(() => progBox.classList.add("hidden"), 1200);
+                openDocumentStudio(docId);
+                showToast(`Indexed ${pages.length} page${pages.length === 1 ? "" : "s"}`);
+            } catch (err) {
+                progBox.classList.add("hidden");
+                showToast("Could not read file. Try a valid PDF, DOCX, or TXT.");
+            }
+        }
+
+        function openDocumentStudio(docId) {
+            const docObj = state.documents.find(d => d.id === docId);
+            if (!docObj) return;
+            state.activeDocId = docId;
+
+            const panel = document.getElementById("documentStudioPanel");
+            panel.classList.remove("hidden");
+            document.getElementById("studioFileTypeBadge").textContent = docObj.fileType || "DOC";
+            document.getElementById("studioMetaStats").textContent = `${docObj.pageCount} Pages • ${docObj.wordCount} Words`;
+            document.getElementById("studioStorageBadge").textContent = docObj.storageUrl ? "Cloud Stored" : "Page Indexed";
+            document.getElementById("studioDocTitle").textContent = docObj.title;
+
+            renderDocumentsList();
+            renderPageReader(docObj, "");
+            switchStudioTab("qa");
+            panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function switchStudioTab(tabName) {
+            state.activeStudioTab = tabName;
+            document.querySelectorAll(".studio-tab-btn").forEach(btn => {
+                const active = btn.dataset.studioTab === tabName;
+                btn.className = active
+                    ? "studio-tab-btn py-2 rounded-xl bg-white text-slate-900 text-xs font-extrabold"
+                    : "studio-tab-btn py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold";
+            });
+            document.querySelectorAll(".studio-tab-panel").forEach(p => p.classList.add("hidden"));
+            const target = document.getElementById("studioTab-" + tabName);
+            if (target) target.classList.remove("hidden");
+        }
+
+        function renderPageReader(docObj, keyword = "") {
+            const listEl = document.getElementById("pageReaderList");
+            if (!listEl || !docObj) return;
+            const q = keyword.trim().toLowerCase();
+            const matching = (docObj.pages || []).filter(p => !q || (p.text || "").toLowerCase().includes(q));
+
+            if (matching.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">No pages match "${escapeHtml(keyword)}".</div>`;
+                return;
+            }
+
+            listEl.innerHTML = matching.map(p => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[11px] font-extrabold">Page ${p.pageNumber}</span>
+                        <button type="button" data-explain-page="${p.pageNumber}" class="explain-page-btn px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-bold">
+                            Explain This Page →
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">${escapeHtml(p.text)}</p>
                 </div>
             `).join("");
+        }
+
+        async function askActiveDocument(questionText) {
+            const docObj = state.documents.find(d => d.id === state.activeDocId);
+            if (!docObj || !questionText.trim()) return;
+
+            const box = document.getElementById("docQaMessages");
+            const userDiv = document.createElement("div");
+            userDiv.className = "p-3 rounded-2xl bg-sky-500 text-white text-xs font-semibold ml-8";
+            userDiv.textContent = questionText;
+            box.appendChild(userDiv);
+
+            const loadDiv = document.createElement("div");
+            loadDiv.className = "p-3 rounded-2xl bg-slate-100 dark:bg-obsidian border border-cyan-500/35 text-xs text-cyan-700 dark:text-cyan-300 font-semibold mr-8";
+            loadDiv.textContent = "Searching pages & citing references...";
+            box.appendChild(loadDiv);
+            box.scrollTop = box.scrollHeight;
+
+            const excerpt = buildDocumentPageExcerpt(docObj, 18000, questionText);
+            const strictInstructions = [
+                `You are HAD Super Intelligent Document Analyst. Answer the student's question STRICTLY from the extracted pages of "${docObj.title}" below.`,
+                `For EVERY point you state, include the exact page citation in brackets like [Page 1] or [Page 4].`,
+                `If the answer is not found in the document text, explicitly say so and never invent information.`,
+                `--- DOCUMENT PAGES ---\n${excerpt}`
+            ].join(" ");
+
+            try {
+                const reply = await requestAIResponse([{ role: "user", content: questionText }], null, "Document Analysis");
+                // Re-call with strict document instructions via custom payload
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        messages: [{ role: "user", content: questionText }],
+                        mode: "Document Analysis",
+                        customInstructions: strictInstructions,
+                        image: null
+                    })
+                });
+                const data = response.ok ? await response.json() : { reply };
+                const finalReply = data.reply || reply;
+                loadDiv.className = "p-3.5 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 mr-4 ai-prose";
+                loadDiv.innerHTML = renderMarkdown(finalReply);
+            } catch (err) {
+                loadDiv.textContent = "Unable to reach the AI server right now. Check your connection and try again.";
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function runDocumentStudyGenerator(genType) {
+            const docObj = state.documents.find(d => d.id === state.activeDocId);
+            if (!docObj) return;
+
+            const outEl = document.getElementById("docGeneratorOutput");
+            outEl.innerHTML = `
+                <div class="p-5 rounded-2xl bg-slate-50 dark:bg-obsidian border border-sky-500/35 text-center text-xs font-bold text-sky-700 dark:text-sky-300">
+                    Analyzing "${escapeHtml(docObj.title)}" (${docObj.pageCount} pages)...
+                </div>
+            `;
+
+            const excerpt = buildDocumentPageExcerpt(docObj, 18000);
+            let prompt = "";
+            let sys = `You are HAD Super Intelligent Academic Study Generator analyzing "${docObj.title}". Use ONLY the provided pages and cite [Page X] accurately.\n\n${excerpt}`;
+
+            if (genType === "summary") {
+                prompt = "Provide a comprehensive academic summary of this document organized by key themes, citing exact [Page X] numbers for each takeaway.";
+            } else if (genType === "notes") {
+                prompt = "Create structured university revision notes with clear headings, key definitions, formulas/mechanisms, and [Page X] citations.";
+            } else if (genType === "flashcards") {
+                prompt = `Generate 8 study flashcards strictly from this document. Return ONLY a valid JSON array with no markdown fences, formatted exactly like: [{"front":"Question or term","back":"Clear answer","page":"Page 1"}]`;
+            } else if (genType === "cbt") {
+                prompt = `Generate 6 multiple-choice practice questions strictly from this document. Return ONLY a valid JSON array with no markdown fences, formatted exactly like: [{"question":"Question stem","options":["Option A","Option B","Option C","Option D"],"answerIndex":0,"explanation":"Why this is correct","page":"Page 2"}]`;
+            }
+
+            try {
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        messages: [{ role: "user", content: prompt }],
+                        mode: "Document Study Generator",
+                        customInstructions: sys,
+                        image: null
+                    })
+                });
+                if (!response.ok) throw new Error("Request failed");
+                const data = await response.json();
+                const raw = (data.reply || data.text || "").trim();
+
+                if (genType === "flashcards") {
+                    const jsonMatch = raw.match(/\[[\s\S]*\]/);
+                    const cards = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
+                    if (!Array.isArray(cards) || cards.length === 0) throw new Error("Parse fallback");
+
+                    outEl.innerHTML = `
+                        <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">Tap any flashcard below to flip between Question & Answer:</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${cards.map((c, idx) => `
+                                <button type="button" class="flashcard-flip-btn p-4 rounded-2xl bg-slate-50 dark:bg-obsidian border border-indigo-500/35 text-left space-y-2 transition hover:border-indigo-400" data-flipped="false">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[10px] font-extrabold uppercase text-indigo-600 dark:text-indigo-300">Card ${idx + 1} • ${escapeHtml(c.page || "Handout")}</span>
+                                        <span class="card-side-label px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Front</span>
+                                    </div>
+                                    <div class="card-front-text text-xs font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(c.front)}</div>
+                                    <div class="card-back-text hidden text-xs text-emerald-700 dark:text-emerald-300 font-semibold leading-relaxed">${escapeHtml(c.back)}</div>
+                                </button>
+                            `).join("")}
+                        </div>
+                    `;
+                } else if (genType === "cbt") {
+                    const jsonMatch = raw.match(/\[[\s\S]*\]/);
+                    const mcqs = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
+                    if (!Array.isArray(mcqs) || mcqs.length === 0) throw new Error("Parse fallback");
+
+                    outEl.innerHTML = `
+                        <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-[11px] font-bold text-amber-800 dark:text-amber-200">
+                            AI-Generated Practice Questions based on your uploaded material — not verified university exam questions.
+                        </div>
+                        <div class="space-y-3">
+                            ${mcqs.map((q, qIdx) => `
+                                <div class="cbt-mcq-card p-3.5 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 space-y-2" data-correct="${Number(q.answerIndex || 0)}">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[10px] font-extrabold text-amber-600 dark:text-amber-300">Question ${qIdx + 1} • ${escapeHtml(q.page || "Handout")}</span>
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(q.question)}</div>
+                                    <div class="space-y-1.5">
+                                        ${(q.options || []).map((opt, oIdx) => `
+                                            <button type="button" data-opt-idx="${oIdx}" class="cbt-opt-btn w-full p-2.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-700 text-left text-xs font-semibold hover:border-sky-400 transition">
+                                                ${String.fromCharCode(65 + oIdx)}. ${escapeHtml(opt)}
+                                            </button>
+                                        `).join("")}
+                                    </div>
+                                    <div class="cbt-exp-box hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-800 dark:text-emerald-200">
+                                        <strong>Explanation (${escapeHtml(q.page || "Handout")}):</strong> ${escapeHtml(q.explanation || "")}
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    `;
+                } else {
+                    outEl.innerHTML = `
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 ai-prose">
+                            ${renderMarkdown(raw)}
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                outEl.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200">
+                        Could not generate study output right now. Ensure your internet connection is active and try again.
+                    </div>
+                `;
+            }
         }
 
         function updateDashboardTelemetry() {
             const p = state.profile;
             const greetingName = p.fullName ? p.fullName : "Public Health Scholar";
+            const bookmarkedTotal = Object.values(state.libraryProgress || {}).filter(v => v && v.bookmarked).length;
+
             document.getElementById("dashWelcomeTitle").textContent = `Welcome, ${greetingName}`;
             document.getElementById("dashUniversityLine").textContent = `${p.university} • ${p.department}`;
             document.getElementById("dashLevelBadge").textContent = p.academicLevel;
             document.getElementById("dashSessionsCount").textContent = String(state.sessions.length);
+            document.getElementById("dashDocsCount").textContent = String(state.documents.length);
+            document.getElementById("dashBookmarksCount").textContent = String(bookmarkedTotal);
 
             // Sync Settings Form Inputs
             document.getElementById("profFullName").value = p.fullName || "";
@@ -1728,11 +2181,26 @@
         }
 
         function renderProgressSection() {
-            const totalMsgs = state.sessions.reduce((acc, s) => acc + (s.messages || []).filter(m => m.role === "user").length, 0);
+            const trackedBooks = Object.entries(state.libraryProgress || {}).filter(([_, v]) => v && (v.bookmarked || v.progressPercent > 0));
             document.getElementById("progTotalSessions").textContent = String(state.sessions.length);
-            document.getElementById("progTotalMessages").textContent = String(totalMsgs);
-            document.getElementById("progProjectsCount").textContent = String(state.folders.length);
+            document.getElementById("progTotalDocs").textContent = String(state.documents.length);
+            document.getElementById("progBooksTracked").textContent = String(trackedBooks.length);
             document.getElementById("progLevelStat").textContent = state.profile.academicLevel;
+
+            const libProgEl = document.getElementById("progressLibraryList");
+            libProgEl.innerHTML = trackedBooks.map(([bookId, val]) => {
+                const book = OPEN_ACCESS_BOOKS.find(b => b.id === bookId);
+                if (!book) return "";
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold truncate">${val.bookmarked ? "★ " : ""}${escapeHtml(book.title)}</div>
+                            <div class="text-[10px] text-slate-500">${escapeHtml(book.category)}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-extrabold shrink-0">${val.progressPercent || 0}%</span>
+                    </div>
+                `;
+            }).join("") || `<div class="text-xs text-slate-500">Bookmark or track reading progress in the Digital Library to see it here.</div>`;
 
             const recentEl = document.getElementById("progressRecentList");
             recentEl.innerHTML = state.sessions.slice(0, 8).map(s => `
@@ -1870,6 +2338,8 @@
         function attachUserCloudSync(user) {
             if (state.unsubChats) state.unsubChats();
             if (state.unsubProjects) state.unsubProjects();
+            if (state.unsubDocs) state.unsubDocs();
+            if (state.unsubLibrary) state.unsubLibrary();
 
             const userRef = doc(db, "users", user.uid);
             setDoc(userRef, {
@@ -1934,6 +2404,32 @@
                 state.folders = Array.from(set);
                 saveLocalState();
                 renderSessionsDrawer();
+            }, () => {});
+
+            // Listen to user's uploaded documents (users/{uid}/documents)
+            const docsQuery = query(collection(db, "users", user.uid, "documents"), orderBy("uploadedAt", "desc"));
+            state.unsubDocs = onSnapshot(docsQuery, (snapshot) => {
+                const docsList = [];
+                snapshot.forEach(d => docsList.push(d.data()));
+                if (docsList.length > 0) {
+                    state.documents = docsList;
+                    saveLocalState();
+                    populateTutorStrictDocSelect();
+                    renderDocumentsList();
+                    updateDashboardTelemetry();
+                }
+            }, () => {});
+
+            // Listen to user's library reading progress (users/{uid}/libraryProgress)
+            state.unsubLibrary = onSnapshot(collection(db, "users", user.uid, "libraryProgress"), (snapshot) => {
+                const progMap = { ...state.libraryProgress };
+                snapshot.forEach(d => {
+                    progMap[d.id] = d.data();
+                });
+                state.libraryProgress = progMap;
+                saveLocalState();
+                renderLibraryBooks();
+                updateDashboardTelemetry();
             }, () => {});
         }
 
@@ -2057,8 +2553,211 @@
                 showToast("New study session started");
             });
 
-            document.querySelectorAll(".tutor-prompt-chip").forEach(chip => {
-                chip.addEventListener("click", () => sendMessage(chip.dataset.quick, false));
+            // Strict Handout Mode Selector in AI Tutor
+            document.getElementById("tutorStrictDocSelect").addEventListener("change", (e) => {
+                state.strictDocId = e.target.value;
+                updateStrictHandoutBanner();
+                if (state.strictDocId) {
+                    showToast("Strict Handout Mode enabled");
+                }
+            });
+
+            document.getElementById("clearStrictHandoutBtn").addEventListener("click", () => {
+                state.strictDocId = "";
+                document.getElementById("tutorStrictDocSelect").value = "";
+                updateStrictHandoutBanner();
+            });
+
+            document.getElementById("tutorUploadHandoutShortcut").addEventListener("click", () => {
+                switchSection("documents");
+                document.getElementById("handoutDocFileInput").click();
+            });
+
+            // Digital Academic Library Events
+            document.getElementById("libraryUploadPdfBtn").addEventListener("click", () => {
+                switchSection("documents");
+                document.getElementById("handoutDocFileInput").click();
+            });
+
+            document.getElementById("librarySearchInput").addEventListener("input", (e) => {
+                state.librarySearch = e.target.value;
+                renderLibraryBooks();
+            });
+
+            document.getElementById("libraryLevelFilter").addEventListener("change", (e) => {
+                state.libraryLevel = e.target.value;
+                renderLibraryBooks();
+            });
+
+            document.getElementById("libraryBookmarkOnlyBtn").addEventListener("click", (e) => {
+                state.libraryBookmarkedOnly = !state.libraryBookmarkedOnly;
+                e.currentTarget.className = state.libraryBookmarkedOnly
+                    ? "px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-600 dark:text-amber-300 text-xs font-extrabold shrink-0"
+                    : "px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0";
+                renderLibraryBooks();
+            });
+
+            document.getElementById("libraryCategoryPills").addEventListener("click", (e) => {
+                const pill = e.target.closest(".lib-cat-pill");
+                if (!pill) return;
+                state.libraryCategory = pill.dataset.libCat;
+                renderLibraryCategoryPills();
+                renderLibraryBooks();
+            });
+
+            document.getElementById("libraryBooksList").addEventListener("click", (e) => {
+                const bmBtn = e.target.closest(".lib-bookmark-btn");
+                if (bmBtn) {
+                    const bookId = bmBtn.dataset.bookmarkBook;
+                    const existing = state.libraryProgress[bookId] || { bookmarked: false, progressPercent: 0 };
+                    const updated = {
+                        ...existing,
+                        bookmarked: !existing.bookmarked,
+                        status: existing.progressPercent === 100 ? "Completed" : "Bookmarked"
+                    };
+                    state.libraryProgress[bookId] = updated;
+                    saveLocalState();
+                    renderLibraryBooks();
+                    updateDashboardTelemetry();
+                    syncLibraryProgressCloud(bookId, updated).catch(() => {});
+                    showToast(updated.bookmarked ? "Bookmarked to your library" : "Removed bookmark");
+                }
+            });
+
+            document.getElementById("libraryBooksList").addEventListener("input", (e) => {
+                const slider = e.target.closest(".lib-progress-slider");
+                if (!slider) return;
+                const bookId = slider.dataset.progressBook;
+                const pct = Number(slider.value || 0);
+                const existing = state.libraryProgress[bookId] || { bookmarked: false, progressPercent: 0 };
+                const updated = {
+                    ...existing,
+                    progressPercent: pct,
+                    status: pct === 100 ? "Completed" : pct > 0 ? "In Progress" : "Not Started"
+                };
+                state.libraryProgress[bookId] = updated;
+                saveLocalState();
+                renderLibraryBooks();
+                syncLibraryProgressCloud(bookId, updated).catch(() => {});
+            });
+
+            // Section 9: My Documents & PDF Analysis Studio Events
+            document.getElementById("selectHandoutUploadBtn").addEventListener("click", () => {
+                document.getElementById("handoutDocFileInput").click();
+            });
+
+            document.getElementById("handoutDocFileInput").addEventListener("change", (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) processUploadedHandoutFile(file);
+            });
+
+            document.getElementById("savedDocumentsList").addEventListener("click", (e) => {
+                const delBtn = e.target.closest(".del-doc-btn");
+                if (delBtn) {
+                    const id = delBtn.dataset.delDoc;
+                    state.documents = state.documents.filter(d => d.id !== id);
+                    if (state.activeDocId === id) {
+                        state.activeDocId = null;
+                        document.getElementById("documentStudioPanel").classList.add("hidden");
+                    }
+                    if (state.strictDocId === id) {
+                        state.strictDocId = "";
+                        updateStrictHandoutBanner();
+                    }
+                    saveLocalState();
+                    populateTutorStrictDocSelect();
+                    renderDocumentsList();
+                    updateDashboardTelemetry();
+                    if (state.user) deleteDoc(doc(db, "users", state.user.uid, "documents", id)).catch(() => {});
+                    showToast("Document removed");
+                    return;
+                }
+                const openBtn = e.target.closest(".open-doc-card");
+                if (openBtn) {
+                    openDocumentStudio(openBtn.dataset.openDoc);
+                }
+            });
+
+            document.getElementById("closeDocumentStudioBtn").addEventListener("click", () => {
+                document.getElementById("documentStudioPanel").classList.add("hidden");
+            });
+
+            document.getElementById("openInStrictTutorBtn").addEventListener("click", () => {
+                if (!state.activeDocId) return;
+                state.strictDocId = state.activeDocId;
+                populateTutorStrictDocSelect();
+                createChatSession(true, "Handout Study Session");
+                switchSection("tutor");
+                showToast("Strict Handout Mode activated");
+            });
+
+            document.querySelectorAll(".studio-tab-btn").forEach(btn => {
+                btn.addEventListener("click", () => switchStudioTab(btn.dataset.studioTab));
+            });
+
+            document.getElementById("docQaSendBtn").addEventListener("click", () => {
+                const inp = document.getElementById("docQaInput");
+                const q = inp.value.trim();
+                if (!q) return;
+                inp.value = "";
+                askActiveDocument(q);
+            });
+
+            document.getElementById("docQaInput").addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    document.getElementById("docQaSendBtn").click();
+                }
+            });
+
+            document.querySelectorAll(".doc-gen-btn").forEach(btn => {
+                btn.addEventListener("click", () => runDocumentStudyGenerator(btn.dataset.genType));
+            });
+
+            // Interactive Flashcards & CBT MCQ Click Handlers inside Document Studio
+            document.getElementById("docGeneratorOutput").addEventListener("click", (e) => {
+                const cardBtn = e.target.closest(".flashcard-flip-btn");
+                if (cardBtn) {
+                    const flipped = cardBtn.dataset.flipped === "true";
+                    cardBtn.dataset.flipped = String(!flipped);
+                    cardBtn.querySelector(".card-front-text").classList.toggle("hidden", !flipped);
+                    cardBtn.querySelector(".card-back-text").classList.toggle("hidden", flipped);
+                    cardBtn.querySelector(".card-side-label").textContent = !flipped ? "Answer" : "Front";
+                    return;
+                }
+
+                const optBtn = e.target.closest(".cbt-opt-btn");
+                if (optBtn) {
+                    const card = optBtn.closest(".cbt-mcq-card");
+                    if (!card) return;
+                    const chosen = Number(optBtn.dataset.optIdx);
+                    const correct = Number(card.dataset.correct);
+                    card.querySelectorAll(".cbt-opt-btn").forEach((b, idx) => {
+                        b.disabled = true;
+                        if (idx === correct) {
+                            b.className = "cbt-opt-btn w-full p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-800 dark:text-emerald-200 text-left text-xs font-extrabold";
+                        } else if (idx === chosen) {
+                            b.className = "cbt-opt-btn w-full p-2.5 rounded-xl bg-red-500/20 border border-red-500 text-red-800 dark:text-red-200 text-left text-xs font-bold";
+                        }
+                    });
+                    card.querySelector(".cbt-exp-box")?.classList.remove("hidden");
+                }
+            });
+
+            document.getElementById("pageReaderSearchInput").addEventListener("input", (e) => {
+                const docObj = state.documents.find(d => d.id === state.activeDocId);
+                if (docObj) renderPageReader(docObj, e.target.value);
+            });
+
+            document.getElementById("pageReaderList").addEventListener("click", (e) => {
+                const expBtn = e.target.closest(".explain-page-btn");
+                if (!expBtn) return;
+                const pageNum = Number(expBtn.dataset.explainPage);
+                const docObj = state.documents.find(d => d.id === state.activeDocId);
+                if (!docObj) return;
+                switchStudioTab("qa");
+                askActiveDocument(`Explain everything covered on Page ${pageNum} of this document step by step in simple language, citing [Page ${pageNum}].`);
             });
 
             document.querySelectorAll(".pedagogy-chip").forEach(chip => {
@@ -2271,15 +2970,8 @@
                 } else {
                     if (state.unsubChats) state.unsubChats();
                     if (state.unsubProjects) state.unsubProjects();
+                    if (state.unsubDocs) state.unsubDocs();
+                    if (state.unsubLibrary) state.unsubLibrary();
                 }
             });
         }
-
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", bootstrap);
-        } else {
-            bootstrap();
-        }
-    </script>
-</body>
-</html>
