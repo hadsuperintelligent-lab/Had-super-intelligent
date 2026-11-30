@@ -6,15 +6,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="HAD SUPER INTELLIGENT">
-    <meta name="application-name" content="HAD SUPER INTELLIGENT">
+    <meta name="apple-mobile-web-app-title" content="HAD Super Intelligent">
+    <meta name="application-name" content="HAD Super Intelligent">
     <meta name="theme-color" content="#070b14">
-    <title>HAD SUPER INTELLIGENT</title>
+    <title>HAD Super Intelligent • Public Health Academic Platform</title>
     <link rel="manifest" href="/manifest.json">
     <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="faviconIcon" rel="icon" type="image/png" sizes="512x512" href="">
     <script>
-        // Synchronously generate a crisp 512x512 high-DPI custom neural starburst app logo
+        // Synchronously generate a crisp 512x512 custom neural-medical starburst app icon for iOS Home Screen & favicon
         (function generateCustomAppIcon() {
             try {
                 const size = 512;
@@ -27,23 +27,21 @@
                 const cx = size / 2;
                 const cy = size / 2;
 
-                // 1. Deep cosmic obsidian background with radial cyan/indigo nebula glow
                 ctx.fillStyle = "#070b14";
                 ctx.fillRect(0, 0, size, size);
 
                 const nebula = ctx.createRadialGradient(cx, cy, 18, cx, cy, 250);
-                nebula.addColorStop(0, "rgba(56, 189, 248, 0.34)");
-                nebula.addColorStop(0.42, "rgba(99, 102, 241, 0.20)");
-                nebula.addColorStop(0.75, "rgba(15, 23, 42, 0.65)");
+                nebula.addColorStop(0, "rgba(14, 165, 233, 0.36)");
+                nebula.addColorStop(0.45, "rgba(16, 185, 129, 0.22)");
+                nebula.addColorStop(0.78, "rgba(15, 23, 42, 0.65)");
                 nebula.addColorStop(1, "rgba(7, 11, 20, 0)");
                 ctx.fillStyle = nebula;
                 ctx.fillRect(0, 0, size, size);
 
-                // 2. Outer precision metallic-cyan orbital ring & precision tick marks
                 const ringGrad = ctx.createLinearGradient(80, 80, 432, 432);
                 ringGrad.addColorStop(0, "#38bdf8");
-                ringGrad.addColorStop(0.5, "#818cf8");
-                ringGrad.addColorStop(1, "#38bdf8");
+                ringGrad.addColorStop(0.5, "#34d399");
+                ringGrad.addColorStop(1, "#818cf8");
 
                 ctx.save();
                 ctx.strokeStyle = ringGrad;
@@ -55,45 +53,28 @@
                 ctx.stroke();
                 ctx.restore();
 
-                // Subtle inner orbital ring
                 ctx.save();
-                ctx.strokeStyle = "rgba(129, 140, 248, 0.32)";
+                ctx.strokeStyle = "rgba(52, 211, 153, 0.35)";
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(cx, cy, 152, 0, Math.PI * 2);
+                ctx.arc(cx, cy, 150, 0, Math.PI * 2);
                 ctx.stroke();
                 ctx.restore();
 
-                // Precision degree tick marks around orbital ring
-                ctx.save();
-                for (let i = 0; i < 24; i++) {
-                    const angle = (i * Math.PI) / 12;
-                    const isMajor = i % 3 === 0;
-                    const r1 = isMajor ? 168 : 174;
-                    const r2 = 182;
-                    ctx.strokeStyle = isMajor ? "rgba(125, 211, 252, 0.85)" : "rgba(148, 163, 184, 0.35)";
-                    ctx.lineWidth = isMajor ? 3 : 1.5;
-                    ctx.beginPath();
-                    ctx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
-                    ctx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
-                    ctx.stroke();
-                }
-                ctx.restore();
-
-                // 3. Central 8-point radiant neural starburst emblem
+                // 8-point neural starburst emblem
                 ctx.save();
                 const starGrad = ctx.createLinearGradient(cx - 120, cy - 120, cx + 120, cy + 120);
                 starGrad.addColorStop(0, "#e0f2fe");
-                starGrad.addColorStop(0.45, "#38bdf8");
-                starGrad.addColorStop(1, "#818cf8");
+                starGrad.addColorStop(0.5, "#38bdf8");
+                starGrad.addColorStop(1, "#34d399");
 
                 ctx.fillStyle = starGrad;
                 ctx.shadowColor = "rgba(56, 189, 248, 0.75)";
-                ctx.shadowBlur = 24;
+                ctx.shadowBlur = 22;
 
                 const points = 8;
                 const outerPrimary = 132;
-                const outerSecondary = 94;
+                const outerSecondary = 92;
                 const innerValley = 24;
 
                 ctx.beginPath();
@@ -110,33 +91,14 @@
                 ctx.fill();
                 ctx.restore();
 
-                // 4. Geometric neural nodes at cardinal & diagonal tips
-                for (let i = 0; i < 8; i++) {
-                    const angle = (i * Math.PI) / 4 - Math.PI / 2;
-                    const nodeDist = i % 2 === 0 ? 132 : 94;
-                    const nx = cx + Math.cos(angle) * nodeDist;
-                    const ny = cy + Math.sin(angle) * nodeDist;
-
-                    ctx.beginPath();
-                    ctx.fillStyle = "#f8fafc";
-                    ctx.arc(nx, ny, i % 2 === 0 ? 5.5 : 4, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // 5. Glowing white-cyan core
-                const coreGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34);
-                coreGlow.addColorStop(0, "#ffffff");
-                coreGlow.addColorStop(0.45, "#7dd3fc");
-                coreGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
-                ctx.fillStyle = coreGlow;
-                ctx.beginPath();
-                ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-                ctx.fill();
+                // Subtle medical precision cross in the core
+                ctx.fillStyle = "#070b14";
+                ctx.fillRect(cx - 5, cy - 18, 10, 36);
+                ctx.fillRect(cx - 18, cy - 5, 36, 10);
 
                 ctx.fillStyle = "#ffffff";
-                ctx.beginPath();
-                ctx.arc(cx, cy, 11, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.fillRect(cx - 3, cy - 14, 6, 28);
+                ctx.fillRect(cx - 14, cy - 3, 28, 6);
 
                 const pngDataUrl = canvas.toDataURL("image/png");
                 const appleLink = document.getElementById("appleTouchIcon");
@@ -144,7 +106,7 @@
                 if (appleLink) appleLink.href = pngDataUrl;
                 if (favLink) favLink.href = pngDataUrl;
             } catch (e) {
-                // Silent fallback if canvas is restricted
+                // Silent fallback
             }
         })();
     </script>
@@ -179,8 +141,6 @@
             width: 100%;
             height: 100dvh;
             overflow: hidden;
-            background-color: #070b14;
-            color: #f8fafc;
             font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
         }
 
@@ -205,7 +165,7 @@
             height: 4px;
         }
         .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(56, 189, 248, 0.25);
+            background: rgba(14, 165, 233, 0.3);
             border-radius: 9999px;
         }
 
@@ -217,37 +177,26 @@
         .dot-2 { animation: pulseDot 1.2s infinite ease-in-out 0.2s; }
         .dot-3 { animation: pulseDot 1.2s infinite ease-in-out 0.4s; }
 
-        @keyframes orbBreathe {
-            0%, 100% { transform: scale(0.95); box-shadow: 0 0 40px rgba(56, 189, 248, 0.35), inset 0 0 25px rgba(99, 102, 241, 0.45); }
-            50% { transform: scale(1.06); box-shadow: 0 0 75px rgba(56, 189, 248, 0.65), inset 0 0 40px rgba(129, 140, 248, 0.7); }
-        }
-        .voice-orb-active {
-            animation: orbBreathe 2.6s infinite ease-in-out;
-        }
-
-        /* Rich AI Markdown Styling */
+        /* Rich Academic Markdown Styling (Adapts to Light & Dark Mode) */
         .ai-prose p {
             margin-bottom: 0.65rem;
-            line-height: 1.6;
+            line-height: 1.62;
             font-size: 0.94rem;
-            color: #e2e8f0;
         }
-        .ai-prose p:last-child {
-            margin-bottom: 0;
-        }
+        .ai-prose p:last-child { margin-bottom: 0; }
         .ai-prose h1, .ai-prose h2, .ai-prose h3 {
-            color: #f8fafc;
             font-weight: 700;
             margin: 0.85rem 0 0.4rem 0;
             line-height: 1.3;
         }
         .ai-prose h1 { font-size: 1.15rem; }
-        .ai-prose h2 { font-size: 1.05rem; }
-        .ai-prose h3 { font-size: 0.98rem; color: #7dd3fc; }
+        .ai-prose h2 { font-size: 1.04rem; }
+        .ai-prose h3 { font-size: 0.97rem; color: #0284c7; }
+        html.dark .ai-prose h3 { color: #38bdf8; }
+
         .ai-prose ul, .ai-prose ol {
             margin: 0.5rem 0 0.75rem 1.25rem;
             font-size: 0.94rem;
-            color: #e2e8f0;
         }
         .ai-prose ul { list-style-type: disc; }
         .ai-prose ol { list-style-type: decimal; }
@@ -256,20 +205,19 @@
             line-height: 1.55;
         }
         .ai-prose strong {
-            color: #38bdf8;
+            color: #0369a1;
             font-weight: 600;
         }
-        .ai-prose em {
-            color: #cbd5e1;
-            font-style: italic;
+        html.dark .ai-prose strong {
+            color: #38bdf8;
         }
+        .ai-prose em { font-style: italic; }
         .ai-prose blockquote {
-            border-left: 3px solid #38bdf8;
-            background: rgba(15, 23, 42, 0.7);
+            border-left: 3px solid #0ea5e9;
+            background: rgba(14, 165, 233, 0.08);
             padding: 0.5rem 0.85rem;
             margin: 0.6rem 0;
             border-radius: 0 0.65rem 0.65rem 0;
-            color: #cbd5e1;
             font-size: 0.9rem;
         }
         .ai-prose table {
@@ -281,429 +229,704 @@
             display: block;
         }
         .ai-prose th, .ai-prose td {
-            border: 1px solid #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.3);
             padding: 0.45rem 0.65rem;
             text-align: left;
         }
         .ai-prose th {
-            background: #162036;
-            color: #7dd3fc;
+            background: rgba(14, 165, 233, 0.14);
             font-weight: 600;
         }
         .ai-prose code.inline-code {
-            background: rgba(30, 41, 59, 0.95);
-            color: #67e8f9;
+            background: rgba(14, 165, 233, 0.14);
+            color: #0369a1;
             padding: 0.12rem 0.38rem;
             border-radius: 0.35rem;
             font-size: 0.84rem;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         }
+        html.dark .ai-prose code.inline-code {
+            background: rgba(30, 41, 59, 0.95);
+            color: #67e8f9;
+        }
     </style>
 </head>
-<body class="bg-obsidian text-slate-100 flex flex-col select-none">
+<body class="bg-slate-50 dark:bg-obsidian text-slate-900 dark:text-slate-100 flex flex-col select-none transition-colors duration-200">
 
-    <!-- Top Header Bar -->
-    <header class="top-safe shrink-0 bg-surface/90 backdrop-blur-xl border-b border-slate-800/80 px-3 pb-2.5 flex items-center justify-between gap-2 z-20">
-        <!-- Left Sidebar Toggle -->
-        <button id="openLeftSidebarBtn" type="button" aria-label="Open Chats & Workspace" class="w-10 h-10 shrink-0 rounded-xl bg-surfaceLight/90 border border-slate-700/60 flex items-center justify-center text-slate-200 active:scale-95 transition">
+    <!-- Top Academic Platform Header -->
+    <header class="top-safe shrink-0 bg-white/90 dark:bg-surface/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 px-3 pb-2.5 flex items-center justify-between gap-2 z-20">
+        <!-- Left Platform Menu Button -->
+        <button id="openNavDrawerBtn" type="button" aria-label="Open 12-Section Platform Menu" class="w-10 h-10 shrink-0 rounded-xl bg-slate-100 dark:bg-surfaceLight/90 border border-slate-200 dark:border-slate-700/60 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h12M4 18h16"/>
             </svg>
         </button>
 
-        <!-- Center Brand Identity & Minimal Status -->
-        <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-sky-400/25 via-indigo-500/25 to-violet-600/30 border border-sky-400/45 shadow-[0_0_20px_rgba(56,189,248,0.28)] flex items-center justify-center">
-                <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- Center Brand & Active Section Title -->
+        <button id="headerBrandHomeBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left">
+            <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-sky-500/20 via-emerald-500/20 to-indigo-600/25 border border-sky-400/45 shadow-[0_0_20px_rgba(14,165,233,0.22)] flex items-center justify-center">
+                <svg class="w-5 h-5 text-sky-600 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
                     <circle cx="12" cy="12" r="3.2"/>
                 </svg>
             </div>
             <div class="min-w-0">
-                <h1 class="text-[12px] sm:text-sm font-extrabold tracking-tight text-white truncate">HAD SUPER INTELLIGENT</h1>
+                <h1 class="text-[12px] sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">HAD SUPER INTELLIGENT</h1>
                 <div class="flex items-center gap-1.5">
-                    <span id="headerStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                    <span id="headerStatusText" class="text-[10px] font-medium text-slate-400 truncate">Online</span>
+                    <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                    <span id="headerSectionSubtitle" class="text-[10px] font-semibold text-sky-600 dark:text-sky-400 truncate">Home Dashboard</span>
                 </div>
             </div>
-        </div>
+        </button>
 
-        <!-- Right Controls: New Chat & AI Studio Sidebar -->
+        <!-- Right Quick Actions: Theme Toggle, Tutor Shortcut, History Drawer -->
         <div class="flex items-center gap-1.5 shrink-0">
-            <button id="headerNewChatBtn" type="button" title="New Chat" class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300 active:scale-95 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
+            <button id="headerThemeBtn" type="button" title="Toggle Light / Dark Theme" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-surfaceLight/90 border border-slate-200 dark:border-slate-700/60 flex items-center justify-center text-slate-700 dark:text-amber-300 active:scale-95 transition">
+                <span id="headerThemeIcon" class="text-sm">☀</span>
             </button>
-            <button id="openRightSidebarBtn" type="button" title="AI Studio" class="h-10 px-2.5 sm:px-3 rounded-xl bg-surfaceLight/90 border border-slate-700/60 flex items-center gap-1.5 text-slate-200 active:scale-95 transition">
-                <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            <button id="headerTutorBtn" type="button" title="Open AI Academic Lecturer" class="h-9 px-2.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+                <span>✦</span>
+                <span class="hidden sm:inline">AI Tutor</span>
+            </button>
+            <button id="openSessionsDrawerBtn" type="button" title="Study Sessions & Folders" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-surfaceLight/90 border border-slate-200 dark:border-slate-700/60 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
-                <span class="hidden sm:inline text-xs font-semibold">AI Studio</span>
             </button>
         </div>
     </header>
 
-    <!-- Main Chat Viewport -->
-    <main id="chatViewport" class="flex-1 overflow-y-auto custom-scroll px-3 py-4 select-text">
-        <!-- Welcome Screen -->
-        <div id="welcomeScreen" class="max-w-xl mx-auto my-4 flex flex-col items-center text-center">
-            <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-sky-400/20 via-indigo-500/25 to-violet-600/30 border border-sky-400/40 shadow-[0_0_35px_rgba(56,189,248,0.25)] flex items-center justify-center mb-4">
-                <svg class="w-8 h-8 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
-                    <circle cx="12" cy="12" r="3.5"/>
-                </svg>
-            </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-1.5">How can I help you today?</h2>
-            <p class="text-xs sm:text-sm text-slate-400 max-w-md mb-6">
-                Ask anything, brainstorm ideas, write clean code, analyze photos, or start a hands-free voice conversation.
-            </p>
+    <!-- =================================================================== -->
+    <!-- MAIN SECTION VIEWS (12-SECTION PUBLIC HEALTH ECOSYSTEM)             -->
+    <!-- =================================================================== -->
 
-            <!-- 4 Interactive Starter Cards -->
-            <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
-                <button type="button" data-starter="Brainstorm 5 bold, original product ideas with clear target audiences and launch steps." class="starter-card p-3.5 rounded-2xl bg-surface/90 hover:bg-surfaceLight border border-slate-800 hover:border-sky-500/40 transition active:scale-[0.99]">
-                    <div class="text-xs font-bold text-sky-300 mb-1">✦ Brainstorm a Big Idea</div>
-                    <div class="text-[11px] text-slate-400">Generate creative strategies & concepts</div>
-                </button>
-                <button type="button" data-starter="Write clean, well-structured, production-ready code with clear explanations." class="starter-card p-3.5 rounded-2xl bg-surface/90 hover:bg-surfaceLight border border-slate-800 hover:border-indigo-500/40 transition active:scale-[0.99]">
-                    <div class="text-xs font-bold text-indigo-300 mb-1">⌘ Write Clean Code</div>
-                    <div class="text-[11px] text-slate-400">Build features, scripts & architectures</div>
-                </button>
-                <button type="button" data-action="photo" class="starter-card p-3.5 rounded-2xl bg-surface/90 hover:bg-surfaceLight border border-slate-800 hover:border-emerald-500/40 transition active:scale-[0.99]">
-                    <div class="text-xs font-bold text-emerald-300 mb-1">◉ Analyze a Photo</div>
-                    <div class="text-[11px] text-slate-400">Upload an image or snap with your camera</div>
-                </button>
-                <button type="button" data-starter="Help me organize my goals into a clear, step-by-step action plan with priorities." class="starter-card p-3.5 rounded-2xl bg-surface/90 hover:bg-surfaceLight border border-slate-800 hover:border-violet-500/40 transition active:scale-[0.99]">
-                    <div class="text-xs font-bold text-violet-300 mb-1">◈ Summarize & Plan</div>
-                    <div class="text-[11px] text-slate-400">Turn complex notes into clear milestones</div>
-                </button>
-            </div>
-        </div>
-
-        <!-- Chat Messages Thread -->
-        <div id="messagesList" class="max-w-2xl mx-auto space-y-4 pb-3"></div>
-    </main>
-
-    <!-- Bottom Composer Bar -->
-    <footer class="bottom-safe shrink-0 bg-surface/95 backdrop-blur-xl border-t border-slate-800/80 px-3 pt-2.5 z-20">
-        <div class="max-w-2xl mx-auto">
-            <!-- Active Mode Indicator Pill -->
-            <div class="flex items-center justify-between px-1 pb-2">
-                <button id="composerModeBadge" type="button" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sky-300 bg-sky-500/10 border border-sky-400/30 px-2.5 py-0.5 rounded-full active:scale-95 transition">
-                    <span>✦</span>
-                    <span id="composerModeLabel">Smart Assistant</span>
-                </button>
-                <button id="quickLiveVoiceBtn" type="button" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-sky-300 transition">
-                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-                    <span>Live Voice</span>
-                </button>
-            </div>
-
-            <!-- Image Attachment Thumbnail Preview -->
-            <div id="imageAttachmentBar" class="hidden mb-2 p-2 rounded-2xl bg-surfaceLight border border-sky-500/35 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <img id="attachmentThumb" src="" alt="Attached photo" class="w-11 h-11 rounded-xl object-cover border border-slate-700">
-                    <div class="min-w-0">
-                        <div class="text-xs font-semibold text-sky-300 truncate">Photo Attached</div>
-                        <div id="attachmentName" class="text-[10px] text-slate-400 truncate">Ready to analyze</div>
+    <!-- SECTION 1: HOME DASHBOARD -->
+    <section id="view-home" class="app-section flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <!-- Personalized Student Academic Banner -->
+            <div class="rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-sky-600 via-indigo-700 to-slate-900 text-white shadow-xl border border-sky-400/30">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider mb-2">
+                            <span>✦ Public Health Academic Companion</span>
+                        </div>
+                        <h2 id="dashWelcomeTitle" class="text-lg sm:text-xl font-extrabold tracking-tight">Welcome, Public Health Scholar</h2>
+                        <p id="dashUniversityLine" class="text-xs text-sky-100/90 mt-0.5">Abubakar Tafawa Balewa University (ATBU), Bauchi • Public Health</p>
                     </div>
-                </div>
-                <button id="removeAttachmentBtn" type="button" aria-label="Remove attachment" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center active:scale-95">
-                    ✕
-                </button>
-            </div>
-
-            <!-- Input Bar -->
-            <div class="flex items-end gap-1.5 bg-obsidian border border-slate-700/80 focus-within:border-sky-400/70 rounded-2xl p-1.5 shadow-inner">
-                <input id="photoFileInput" type="file" accept="image/*" class="hidden">
-                <button id="uploadPhotoBtn" type="button" title="Attach Photo" class="w-10 h-10 shrink-0 rounded-xl bg-surfaceLight/85 hover:bg-slate-800 text-slate-300 flex items-center justify-center active:scale-95 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="18" height="18" rx="3"/>
-                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"/>
-                    </svg>
-                </button>
-
-                <button id="dictateMicBtn" type="button" title="Voice Dictation" class="w-10 h-10 shrink-0 rounded-xl bg-surfaceLight/85 hover:bg-slate-800 text-slate-300 flex items-center justify-center active:scale-95 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/>
-                    </svg>
-                </button>
-
-                <textarea id="messageInput" rows="1" placeholder="Message HAD SUPER INTELLIGENT..." class="flex-1 bg-transparent text-slate-100 placeholder-slate-500 text-[16px] leading-snug py-2 px-1.5 resize-none max-h-32 focus:outline-none select-text"></textarea>
-
-                <button id="sendOrStopBtn" type="button" title="Send Message" class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-sky-500/25 active:scale-95 transition">
-                    <svg id="sendIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                    <svg id="stopIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
-                        <rect x="6" y="6" width="12" height="12" rx="2"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- LEFT SIDEBAR: Chats & Workspace -->
-    <div id="leftSidebarDrawer" class="fixed inset-0 z-40 hidden">
-        <div id="leftSidebarBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
-        <aside class="relative w-80 max-w-[86vw] h-full bg-surface border-r border-slate-800 flex flex-col top-safe pb-6 px-3.5 z-10">
-            <!-- Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                <span class="text-xs font-extrabold tracking-wider text-sky-300 uppercase">Chats & Workspace</span>
-                <button id="closeLeftSidebarBtn" type="button" class="w-8 h-8 rounded-lg bg-surfaceLight text-slate-300 flex items-center justify-center">✕</button>
-            </div>
-
-            <!-- New Chat Button -->
-            <button id="leftNewChatBtn" type="button" class="mt-3 w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-indigo-600/25 border border-sky-400/40 text-sky-200 text-xs font-bold flex items-center justify-center gap-2 active:scale-98 transition">
-                <span>+ New Chat</span>
-            </button>
-
-            <!-- Real-Time Search Bar -->
-            <div class="mt-2.5 relative">
-                <input id="chatSearchInput" type="search" placeholder="Search conversations..." class="w-full bg-obsidian border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400/60">
-                <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
-                </svg>
-            </div>
-
-            <!-- Projects Section -->
-            <div class="mt-3.5">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Projects</span>
-                    <button id="openCreateProjectBtn" type="button" class="text-[11px] font-semibold text-sky-400 hover:underline">+ New Project</button>
-                </div>
-                <div id="projectFilterPills" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto custom-scroll"></div>
-            </div>
-
-            <!-- Pinned & Recent Chats List -->
-            <div class="mt-3.5 flex-1 overflow-y-auto custom-scroll space-y-3 pr-1">
-                <div id="pinnedChatsSection" class="hidden">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">Pinned</div>
-                    <div id="pinnedChatsList" class="space-y-1.5"></div>
-                </div>
-
-                <div>
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Recent Chats</div>
-                    <div id="recentChatsList" class="space-y-1.5"></div>
-                </div>
-            </div>
-
-            <!-- Bottom User Profile Card -->
-            <div class="mt-3 pt-3 border-t border-slate-800">
-                <div id="signedOutCard">
-                    <button id="openAuthModalBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-surfaceLight hover:bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold flex items-center justify-center gap-2 active:scale-98 transition">
-                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        <span>Sign In / Sync</span>
+                    <button type="button" data-nav="settings" class="nav-jump px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0 backdrop-blur-xs transition">
+                        Edit Profile
                     </button>
                 </div>
 
-                <div id="signedInCard" class="hidden flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-obsidian border border-slate-800">
+                <!-- Live Academic Telemetry Row -->
+                <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-white/15 text-center">
+                    <div class="p-2 rounded-2xl bg-black/20">
+                        <div id="dashLevelBadge" class="text-xs sm:text-sm font-extrabold text-sky-200">300 Level</div>
+                        <div class="text-[10px] text-sky-100/75">Academic Level</div>
+                    </div>
+                    <div class="p-2 rounded-2xl bg-black/20">
+                        <div id="dashSessionsCount" class="text-xs sm:text-sm font-extrabold text-emerald-300">1</div>
+                        <div class="text-[10px] text-sky-100/75">Study Sessions</div>
+                    </div>
+                    <div class="p-2 rounded-2xl bg-black/20">
+                        <div id="dashCoursesCount" class="text-xs sm:text-sm font-extrabold text-amber-300">16 Courses</div>
+                        <div class="text-[10px] text-sky-100/75">PBH Curriculum</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Academic Modules Grid -->
+            <div>
+                <div class="flex items-center justify-between mb-2 px-0.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Academic & Career Academies</h3>
+                    <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">All 12 Modules</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <button type="button" data-nav="tutor" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 flex items-center justify-center font-bold mb-2">✦</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">AI Academic Lecturer</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">16 Public Health courses & notes</div>
+                    </button>
+
+                    <button type="button" data-nav="research" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center font-bold mb-2">◈</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">Research Lab</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Proposals, sample size & APA</div>
+                    </button>
+
+                    <button type="button" data-nav="english" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-bold mb-2">✧</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">English Academy</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Grammar, writing & speaking</div>
+                    </button>
+
+                    <button type="button" data-nav="excel" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-teal-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-300 flex items-center justify-center font-bold mb-2">⊞</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">Excel Learning Centre</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">14 lessons & epi datasets</div>
+                    </button>
+
+                    <button type="button" data-nav="skills" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-violet-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300 flex items-center justify-center font-bold mb-2">⌘</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">Professional Skills</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">SPSS, R, M&E, CV & career</div>
+                    </button>
+
+                    <button type="button" data-nav="cbt" class="nav-jump p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left shadow-xs active:scale-[0.99] transition">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center font-bold mb-2">❖</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">CBT Exam Centre</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Practice MCQs & revision</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 1-Tap Public Health Lecture Starters -->
+            <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 px-0.5">Instant Lecture Launchers</h3>
+                <div class="space-y-2">
+                    <button type="button" data-subject="Epidemiology" data-prompt="Teach me the Epidemiological Triad (Agent, Host, Environment) and Chain of Infection step by step using a practical Nigerian Public Health example such as Cholera or Lassa Fever." class="launch-lecture-btn w-full p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-left flex items-center justify-between gap-3 transition">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900 dark:text-white">Epidemiological Triad & Disease Transmission</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">Epidemiology • Step-by-step lecture with Nigerian examples</div>
+                        </div>
+                        <span class="text-sky-500 font-bold text-sm">→</span>
+                    </button>
+
+                    <button type="button" data-subject="Biostatistics" data-prompt="Explain Sensitivity, Specificity, Positive Predictive Value (PPV), and Negative Predictive Value (NPV) using a 2x2 screening table and a worked malaria rapid diagnostic test (RDT) calculation." class="launch-lecture-btn w-full p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-left flex items-center justify-between gap-3 transition">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900 dark:text-white">Biostatistics: Screening Tests & 2×2 Tables</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">Biostatistics • Worked formulas & interpretation</div>
+                        </div>
+                        <span class="text-sky-500 font-bold text-sm">→</span>
+                    </button>
+
+                    <button type="button" data-subject="Health Policy and Management" data-prompt="Explain the structure of Primary Health Care (PHC) in Nigeria, Ward Health System, and the role of NCDC and NPHCDA in disease control." class="launch-lecture-btn w-full p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-left flex items-center justify-between gap-3 transition">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900 dark:text-white">Primary Health Care (PHC) System in Nigeria</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">Health Policy & Management • National health architecture</div>
+                        </div>
+                        <span class="text-sky-500 font-bold text-sm">→</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: HAD SUPER INTELLIGENT TUTOR (AI ACADEMIC LECTURER) -->
+    <section id="view-tutor" class="app-section hidden flex-1 flex flex-col min-h-0">
+        <!-- Course & Academic Depth Selector Ribbon -->
+        <div class="shrink-0 bg-white/80 dark:bg-surface/80 border-b border-slate-200 dark:border-slate-800/80 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <select id="tutorSubjectSelect" aria-label="Public Health Subject" class="bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 focus:outline-none max-w-[54vw] truncate"></select>
+            <select id="tutorLevelSelect" aria-label="Teaching Depth" class="bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none shrink-0">
+                <option value="Beginner (Foundation)">Beginner</option>
+                <option value="Intermediate (Undergraduate)" selected>Intermediate</option>
+                <option value="Advanced (Research & Clinical)">Advanced</option>
+            </select>
+            <button id="tutorNewSessionBtn" type="button" class="ml-auto px-2.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold shrink-0">
+                + New
+            </button>
+        </div>
+
+        <!-- Messages Viewport -->
+        <div id="chatViewport" class="flex-1 overflow-y-auto custom-scroll px-3 py-3.5 select-text">
+            <!-- Empty Lecture Hall State -->
+            <div id="tutorEmptyState" class="max-w-xl mx-auto my-3 text-center">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] font-bold mb-2">
+                    <span id="tutorActiveCourseBadge">Introduction to Public Health</span>
+                </div>
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white mb-1">Your Personal Public Health Lecturer</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-4">
+                    Ask any question, upload a photo of a lecture slide or diagram, or tap one of the quick study actions below.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
+                    <button type="button" data-quick="Give me a clear, beginner-friendly step-by-step lecture on the core concepts of this course with real Public Health examples." class="tutor-prompt-chip p-3 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-xs font-semibold text-slate-800 dark:text-slate-200 transition">
+                        ✦ Teach Core Concepts Step-by-Step
+                    </button>
+                    <button type="button" data-quick="Create structured university lecture notes and key definitions for exam revision in this course." class="tutor-prompt-chip p-3 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-xs font-semibold text-slate-800 dark:text-slate-200 transition">
+                        ◈ Generate Exam Revision Notes
+                    </button>
+                    <button type="button" data-quick="Explain the most important formulas, rates, or calculations in this subject with worked step-by-step examples." class="tutor-prompt-chip p-3 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-xs font-semibold text-slate-800 dark:text-slate-200 transition">
+                        ⊞ Explain Formulas & Calculations
+                    </button>
+                    <button type="button" data-quick="Give me 5 practice multiple-choice questions with detailed explanations for each answer." class="tutor-prompt-chip p-3 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-xs font-semibold text-slate-800 dark:text-slate-200 transition">
+                        ❖ 5 Practice Questions & Answers
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thread -->
+            <div id="messagesList" class="max-w-2xl mx-auto space-y-4 pb-2"></div>
+        </div>
+
+        <!-- Bottom Composer & Pedagogical Chips -->
+        <div class="bottom-safe shrink-0 bg-white/95 dark:bg-surface/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800/80 px-3 pt-2 z-10">
+            <div class="max-w-2xl mx-auto">
+                <!-- Pedagogical Quick Chips -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2">
+                    <button type="button" data-prefix="Explain step-by-step in simple language: " class="pedagogy-chip shrink-0 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] font-semibold">Step-by-Step</button>
+                    <button type="button" data-prefix="Give Nigerian and global Public Health examples for: " class="pedagogy-chip shrink-0 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">Nigerian Examples</button>
+                    <button type="button" data-prefix="Generate structured lecture summary notes on: " class="pedagogy-chip shrink-0 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">Lecture Notes</button>
+                    <button type="button" data-prefix="Create 5 practice questions with explanations on: " class="pedagogy-chip shrink-0 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">Practice Quiz</button>
+                </div>
+
+                <!-- Image Preview Bar -->
+                <div id="imageAttachmentBar" class="hidden mb-2 p-2 rounded-2xl bg-slate-100 dark:bg-surfaceLight border border-sky-500/35 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div id="userProfileAvatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">U</div>
+                        <img id="attachmentThumb" src="" alt="Slide or diagram" class="w-11 h-11 rounded-xl object-cover border border-slate-300 dark:border-slate-700">
                         <div class="min-w-0">
-                            <div id="userProfileName" class="text-xs font-bold text-white truncate">User</div>
-                            <div id="userProfileEmail" class="text-[10px] text-slate-400 truncate">Synced</div>
+                            <div class="text-xs font-bold text-sky-700 dark:text-sky-300 truncate">Slide / Diagram Attached</div>
+                            <div id="attachmentName" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Ready for step-by-step explanation</div>
                         </div>
                     </div>
-                    <button id="signOutBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-surfaceLight hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-[11px] font-semibold shrink-0 transition">
+                    <button id="removeAttachmentBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">✕</button>
+                </div>
+
+                <!-- Input Row -->
+                <div class="flex items-end gap-1.5 bg-slate-100 dark:bg-obsidian border border-slate-300 dark:border-slate-700/80 focus-within:border-sky-500 rounded-2xl p-1.5">
+                    <input id="photoFileInput" type="file" accept="image/*" class="hidden">
+                    <button id="uploadPhotoBtn" type="button" title="Upload Lecture Slide / Diagram" class="w-10 h-10 shrink-0 rounded-xl bg-white dark:bg-surfaceLight text-slate-700 dark:text-slate-300 flex items-center justify-center active:scale-95 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"/>
+                        </svg>
+                    </button>
+                    <button id="dictateMicBtn" type="button" title="Voice Input" class="w-10 h-10 shrink-0 rounded-xl bg-white dark:bg-surfaceLight text-slate-700 dark:text-slate-300 flex items-center justify-center active:scale-95 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/>
+                        </svg>
+                    </button>
+                    <textarea id="messageInput" rows="1" placeholder="Ask your Public Health lecturer..." class="flex-1 bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-[16px] leading-snug py-2 px-1.5 resize-none max-h-32 focus:outline-none select-text"></textarea>
+                    <button id="sendOrStopBtn" type="button" title="Send" class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-md active:scale-95 transition">
+                        <svg id="sendIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        <svg id="stopIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="6" width="12" height="12" rx="2"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: PUBLIC HEALTH RESEARCH LAB -->
+    <section id="view-research" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold uppercase">Academic Integrity Guarded</span>
+                <h2 class="text-lg font-extrabold mt-2">Public Health Research Laboratory</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Design undergraduate & postgraduate research proposals, define independent/dependent variables, calculate sample sizes, and format APA citations without fabricated references.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" data-subject="Research Methods" data-prompt="Act as my Public Health Research Supervisor. Help me brainstorm 5 feasible undergraduate Public Health research topics relevant to Bauchi State / Nigeria, stating the problem statement, independent variables, and dependent variables for each." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left transition">
+                    <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300">1. Research Topic & Variables Builder</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Identify Public Health problems, PICO & study variables</div>
+                </button>
+                <button type="button" data-subject="Research Methods" data-prompt="Guide me step-by-step on writing Chapter 1 (Background, Statement of Problem, Objectives, Research Questions, Justification) and Chapter 3 (Study Design, Sampling Technique, Sample Size Calculation using Cochran's formula) for a Public Health proposal." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-left transition">
+                    <div class="text-xs font-extrabold text-sky-600 dark:text-sky-300">2. Proposal & Sample Size Calculator</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Cochran/Yamane formulas, study designs & objectives</div>
+                </button>
+                <button type="button" data-subject="Research Methods" data-prompt="Help me design a structured, validated Public Health questionnaire (Socio-demographics, Knowledge, Attitude, and Practice sections) and explain how to code it for SPSS and Excel analysis." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left transition">
+                    <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-300">3. Questionnaire & SPSS Coding Lab</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">KAP survey design, pre-testing & variable coding</div>
+                </button>
+                <button type="button" data-subject="Research Methods" data-prompt="Teach me how to write a critical Literature Review and format citations in APA 7th edition style without inventing sources or DOIs, prioritizing WHO, PubMed, and NCDC reports." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left transition">
+                    <div class="text-xs font-extrabold text-amber-600 dark:text-amber-300">4. Literature Review & APA 7th Referencing</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Ethical synthesis & verified citation formatting</div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: ENGLISH ACADEMY -->
+    <section id="view-english" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold uppercase">Patient Language Coach</span>
+                <h2 class="text-lg font-extrabold mt-2">English Language & Scientific Communication Academy</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Improve grammar, academic writing, Public Health vocabulary, and spoken confidence in a supportive, judgment-free environment.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" data-subject="English & Scientific Communication" data-prompt="Act as a patient, encouraging English teacher. Give me today's Daily English Lesson focused on academic sentence structure, subject-verb agreement, and common mistakes university students make, followed by 3 short practice sentences for me to correct." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left transition">
+                    <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-300">Daily Grammar & Sentence Correction</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Polite explanations of why sentences are right or wrong</div>
+                </button>
+                <button type="button" data-subject="English & Scientific Communication" data-prompt="Teach me 15 essential Public Health and medical communication vocabulary words (e.g., morbidity, mortality, endemic, prophylaxis, etiology, surveillance) with clear pronunciations and example sentences." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-left transition">
+                    <div class="text-xs font-extrabold text-sky-600 dark:text-sky-300">Public Health Vocabulary & Pronunciation</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Master scientific terminology & spoken clarity</div>
+                </button>
+                <button type="button" data-subject="English & Scientific Communication" data-prompt="Teach me how to write clear academic essays, seminar abstracts, and formal health reports with strong paragraph transitions." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left transition">
+                    <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300">Academic Essay & Report Writing</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Structure arguments, abstracts & formal emails</div>
+                </button>
+                <button type="button" data-subject="English & Scientific Communication" data-prompt="Start a slow, friendly English conversation practice with me. Ask me one simple question about my Public Health studies, wait for my reply, and gently help me improve my English phrasing." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left transition">
+                    <div class="text-xs font-extrabold text-amber-600 dark:text-amber-300">1-on-1 Spoken Conversation Practice</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Build speaking confidence at your own pace</div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: PROFESSIONAL SKILLS ACADEMY -->
+    <section id="view-skills" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold uppercase">Beginner • Intermediate • Advanced</span>
+                <h2 class="text-lg font-extrabold mt-2">Professional Skills Development Centre</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Practical digital, data analysis, field Public Health, and career readiness skills for NGOs, hospitals, and public health agencies.
+                </p>
+            </div>
+
+            <div class="space-y-3">
+                <div class="p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-2">Digital & Data Analysis Skills</h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" data-subject="Biostatistics" data-prompt="Teach me SPSS for Public Health data analysis from scratch: Variable View, Data View, descriptive frequencies, and Chi-Square tests." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold hover:border-sky-400 border border-transparent">SPSS Analysis</button>
+                        <button type="button" data-subject="Biostatistics" data-prompt="Introduce me to R Programming for Public Health and epidemiology data cleaning and visualization." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold hover:border-sky-400 border border-transparent">R Programming</button>
+                        <button type="button" data-subject="Biostatistics" data-prompt="Introduce me to Python (pandas & matplotlib) for analyzing Public Health datasets step by step." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold hover:border-sky-400 border border-transparent">Python Data Analysis</button>
+                        <button type="button" data-subject="Health Promotion" data-prompt="Teach me how to design clear scientific PowerPoint presentations and health education posters." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold hover:border-sky-400 border border-transparent">PowerPoint & Data Viz</button>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-300 mb-2">Public Health Field Skills</h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" data-subject="Epidemiology" data-prompt="Teach me the 10 steps of an Outbreak Investigation with a practical Nigerian cholera or measles field scenario." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold">Outbreak Investigation</button>
+                        <button type="button" data-subject="Disease Prevention and Control" data-prompt="Explain Integrated Disease Surveillance and Response (IDSR) in Nigeria and how field data collection works." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold">Disease Surveillance (IDSR)</button>
+                        <button type="button" data-subject="Health Policy and Management" data-prompt="Teach me Monitoring and Evaluation (M&E) fundamentals: inputs, processes, outputs, outcomes, impact, and indicators." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold">Monitoring & Evaluation</button>
+                        <button type="button" data-subject="Community Health" data-prompt="Teach me how to conduct a Community Health Assessment and community sensitization campaign." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold">Community Assessment</button>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-300 mb-2">Career & Leadership Development</h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" data-subject="Introduction to Public Health" data-prompt="Help me write a strong Public Health student/graduate CV and Cover Letter tailored for SIWES internships, WHO, UNICEF, or Nigerian health NGOs." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold">Public Health CV & Cover Letter</button>
+                        <button type="button" data-subject="Introduction to Public Health" data-prompt="Conduct a mock Public Health internship interview with me, asking one question at a time and coaching my answers." class="launch-lecture-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-surfaceLight text-xs font-semibold">Interview Preparation</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: EXCEL LEARNING CENTRE -->
+    <section id="view-excel" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 text-[10px] font-bold uppercase">Zero-to-Mastery Curriculum</span>
+                <h2 class="text-lg font-extrabold mt-2">Microsoft Excel Learning Academy</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Designed for complete beginners on smartphones or computers. Tap any of the 14 structured modules to start an interactive hands-on Public Health Excel lesson.
+                </p>
+            </div>
+
+            <div id="excelCurriculumGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: CBT EXAMINATION CENTRE -->
+    <section id="view-cbt" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase">AI-Generated Practice Assessments</span>
+                <h2 class="text-lg font-extrabold mt-2">CBT Examination Preparation Centre</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Select any Public Health course below to launch a 10-question practice test with instant grading and detailed explanations. (Note: Questions are AI-generated study practice items, not leaked university exams.)
+                </p>
+            </div>
+
+            <div id="cbtSubjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: DIGITAL ACADEMIC LIBRARY -->
+    <section id="view-library" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold uppercase">Verified Open-Access Resources</span>
+                <h2 class="text-lg font-extrabold mt-2">Digital Public Health Library</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Curated open-access textbooks and manuals from WHO, CDC, and university open-textbook initiatives. Tap any book to study its chapters with HAD Super Intelligent.
+                </p>
+            </div>
+
+            <div id="libraryBooksList" class="space-y-2.5"></div>
+        </div>
+    </section>
+
+    <!-- SECTION 9: MY DOCUMENTS -->
+    <section id="view-documents" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-5 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center space-y-3">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-300 flex items-center justify-center text-2xl font-bold">📄</div>
+                <h2 class="text-lg font-extrabold">My Lecture Notes & Slide Analyzer</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+                    Capture a photo of any lecture slide, textbook diagram, biostatistics table, or handwritten note right now for instant step-by-step explanation. Full multi-page PDF & DOCX page-indexed analysis arrives in Stage 2.
+                </p>
+                <button id="docsQuickSlideBtn" type="button" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold shadow-lg active:scale-98 transition">
+                    Upload Slide or Diagram Photo Now
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 10: MY ACADEMIC PROGRESS -->
+    <section id="view-progress" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
+                <h2 class="text-lg font-extrabold">My Academic Progress & Telemetry</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live tracking of your study sessions, explored courses, and academic milestones.</p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
+                        <div id="progTotalSessions" class="text-lg font-extrabold text-sky-600 dark:text-sky-300">0</div>
+                        <div class="text-[11px] text-slate-500">Study Sessions</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
+                        <div id="progTotalMessages" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-300">0</div>
+                        <div class="text-[11px] text-slate-500">Questions Asked</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
+                        <div id="progProjectsCount" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-300">1</div>
+                        <div class="text-[11px] text-slate-500">Course Folders</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
+                        <div id="progLevelStat" class="text-sm font-extrabold text-amber-600 dark:text-amber-300">300 Level</div>
+                        <div class="text-[11px] text-slate-500">Current Standing</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Recent Study Activity</h3>
+                <div id="progressRecentList" class="space-y-2"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 11: PERSONAL ASSISTANT -->
+    <section id="view-assistant" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-4 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold uppercase">Smart Study Planner</span>
+                <h2 class="text-lg font-extrabold mt-2">Personal Academic Assistant</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Build realistic weekly study timetables, break down semester assignments, and organize exam revision schedules around your university lectures.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" data-subject="Personal Academic Planning" data-prompt="Act as my Personal Academic Assistant. Create a balanced, realistic Weekly Study Timetable for a Public Health university student attending morning lectures, allocating focused evening blocks for Epidemiology, Biostatistics, English communication, and Excel skills." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-left transition">
+                    <div class="text-xs font-extrabold text-sky-600 dark:text-sky-300">Generate Weekly Study Timetable</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Balanced daily routine around university lectures</div>
+                </button>
+                <button type="button" data-subject="Personal Academic Planning" data-prompt="Help me break down a university Public Health assignment or seminar presentation into a 7-day step-by-step action checklist with clear daily goals." class="launch-lecture-btn p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left transition">
+                    <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300">Assignment & Seminar Action Plan</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Turn deadlines into manageable daily milestones</div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 12: SETTINGS & STUDENT ACADEMIC PROFILE -->
+    <section id="view-settings" class="app-section hidden flex-1 overflow-y-auto custom-scroll px-3.5 py-4 pb-20 select-text">
+        <div class="max-w-2xl mx-auto space-y-4">
+            <!-- Student Academic Profile Card -->
+            <div class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 space-y-3.5 shadow-xs">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-extrabold">Student Academic Profile</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Personalizes lectures, examples & study plans</p>
+                    </div>
+                    <span id="profileSyncBadge" class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">Local Device</span>
+                </div>
+
+                <div>
+                    <label for="profFullName" class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Full Name</label>
+                    <input id="profFullName" type="text" placeholder="Enter your full name" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="profUniversity" class="text-xs font-semibold text-slate-600 dark:text-slate-300">University / Institution</label>
+                        <button id="setAtbuQuickBtn" type="button" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline">Use ATBU Bauchi</button>
+                    </div>
+                    <input id="profUniversity" type="text" value="Abubakar Tafawa Balewa University (ATBU), Bauchi" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="profDepartment" class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Department</label>
+                        <input id="profDepartment" type="text" value="Public Health" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label for="profCourseOfStudy" class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Course of Study</label>
+                        <input id="profCourseOfStudy" type="text" value="B.Tech. Public Health" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="profAcademicLevel" class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Academic Level</label>
+                        <select id="profAcademicLevel" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+                            <option value="100 Level">100 Level</option>
+                            <option value="200 Level">200 Level</option>
+                            <option value="300 Level" selected>300 Level</option>
+                            <option value="400 Level">400 Level</option>
+                            <option value="500 Level">500 Level</option>
+                            <option value="Postgraduate">Postgraduate (MPH / MSc / PhD)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="profTargetCgpa" class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Target CGPA (Optional)</label>
+                        <input id="profTargetCgpa" type="text" placeholder="e.g., 4.50 / 5.00" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+                    </div>
+                </div>
+
+                <button id="saveAcademicProfileBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold shadow-md active:scale-98 transition">
+                    Save Academic Profile
+                </button>
+            </div>
+
+            <!-- Appearance & Voice Preferences -->
+            <div class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 space-y-3.5 shadow-xs">
+                <h3 class="text-sm font-extrabold">Appearance & Audio Settings</h3>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold">Theme Mode</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Switch between Dark & Light academic mode</div>
+                    </div>
+                    <div class="flex gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
+                        <button id="themeDarkChoiceBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold">Dark</button>
+                        <button id="themeLightChoiceBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold">Light</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="settingsVoiceSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Lecturer Voice</label>
+                    <select id="settingsVoiceSelect" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none"></select>
+                </div>
+
+                <label class="flex items-center justify-between cursor-pointer pt-1">
+                    <span class="text-xs font-semibold">Auto-Speak AI Explanations</span>
+                    <input id="settingsAutoSpeakToggle" type="checkbox" class="w-4 h-4 accent-sky-500 rounded">
+                </label>
+            </div>
+
+            <!-- Student Account & Cloud Sync -->
+            <div class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 space-y-3 shadow-xs">
+                <h3 class="text-sm font-extrabold">Student Account & Cross-Device Sync</h3>
+                <p id="accountStatusDescription" class="text-xs text-slate-500 dark:text-slate-400">
+                    Sign in to back up your academic profile, study sessions, and course notes across your iPhone and computer.
+                </p>
+                <div class="flex gap-2">
+                    <button id="settingsOpenAuthBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-extrabold">
+                        Sign In / Create Account
+                    </button>
+                    <button id="settingsSignOutBtn" type="button" class="hidden py-2.5 px-4 rounded-xl bg-red-500/15 border border-red-500/35 text-red-600 dark:text-red-300 text-xs font-extrabold">
                         Sign Out
                     </button>
                 </div>
             </div>
-        </aside>
-    </div>
+        </div>
+    </section>
 
-    <!-- RIGHT SIDEBAR: AI Studio & Preferences -->
-    <div id="rightSidebarDrawer" class="fixed inset-0 z-40 hidden flex justify-end">
-        <div id="rightSidebarBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
-        <aside class="relative w-80 max-w-[88vw] h-full bg-surface border-l border-slate-800 flex flex-col top-safe pb-6 px-3.5 z-10">
-            <!-- Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
-                <span class="text-xs font-extrabold tracking-wider text-sky-300 uppercase">AI Studio</span>
-                <button id="closeRightSidebarBtn" type="button" class="w-8 h-8 rounded-lg bg-surfaceLight text-slate-300 flex items-center justify-center">✕</button>
-            </div>
-
-            <div class="flex-1 overflow-y-auto custom-scroll space-y-4 py-3.5 pr-1 select-text">
-                <!-- 1. AI Mode Selector Cards -->
+    <!-- =================================================================== -->
+    <!-- LEFT DRAWER: 12-SECTION MAIN NAVIGATION                             -->
+    <!-- =================================================================== -->
+    <div id="mainNavDrawer" class="fixed inset-0 z-40 hidden">
+        <div id="mainNavBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
+        <aside class="relative w-80 max-w-[85vw] h-full bg-white dark:bg-surface border-r border-slate-200 dark:border-slate-800 flex flex-col top-safe pb-6 px-3.5 z-10">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Intelligence Mode</div>
-                    <div id="aiModeCardsList" class="space-y-2"></div>
+                    <div class="text-xs font-extrabold tracking-wider text-sky-600 dark:text-sky-300 uppercase">HAD Super Intelligent</div>
+                    <div class="text-[10px] text-slate-500">Public Health Academic Ecosystem</div>
                 </div>
+                <button id="closeNavDrawerBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-surfaceLight text-slate-600 dark:text-slate-300 flex items-center justify-center">✕</button>
+            </div>
 
-                <!-- 2. Personal Memory & Instructions -->
-                <div class="p-3 rounded-2xl bg-obsidian/90 border border-slate-800 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label for="customInstructionsInput" class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Personal Memory & Instructions</label>
-                    </div>
-                    <textarea id="customInstructionsInput" rows="3" placeholder="Tell HAD SUPER INTELLIGENT how you prefer answers (e.g., concise bullet points, preferred tone, your role)..." class="w-full bg-surface border border-slate-700/80 rounded-xl p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 resize-none"></textarea>
-                    <button id="saveInstructionsBtn" type="button" class="w-full py-2 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold active:scale-98 transition">
-                        Save Memory
-                    </button>
-                </div>
+            <nav id="twelveSectionNavList" class="flex-1 overflow-y-auto custom-scroll py-2.5 space-y-1"></nav>
 
-                <!-- 3. Voice & Audio Controls -->
-                <div class="p-3 rounded-2xl bg-obsidian/90 border border-slate-800 space-y-2.5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Voice & Audio</div>
-
-                    <div>
-                        <label for="studioVoiceSelect" class="text-[11px] text-slate-400 block mb-1">Voice</label>
-                        <select id="studioVoiceSelect" class="w-full bg-surface border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-100 focus:outline-none"></select>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                            <span>Speech Speed</span>
-                            <span id="studioSpeedLabel" class="font-mono text-sky-300">1.0x</span>
-                        </div>
-                        <input id="studioSpeedSlider" type="range" min="0.8" max="1.4" step="0.1" value="1.0" class="w-full accent-sky-400">
-                    </div>
-
-                    <label class="flex items-center justify-between pt-1 cursor-pointer">
-                        <span class="text-xs text-slate-200">Auto-Speak Replies</span>
-                        <input id="studioAutoSpeakToggle" type="checkbox" class="w-4 h-4 accent-sky-400 rounded">
-                    </label>
-
-                    <button id="openLiveVoiceModalBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-sky-500/20 active:scale-98 transition">
-                        <span>◉ Live Voice Mode</span>
-                    </button>
-                </div>
-
-                <!-- 4. Chat Actions -->
-                <div class="p-3 rounded-2xl bg-obsidian/90 border border-slate-800 space-y-2">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chat Actions</div>
-                    <button id="exportMarkdownBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-surfaceLight hover:bg-slate-800 text-slate-200 text-xs font-semibold text-left flex items-center justify-between transition">
-                        <span>Export Chat (.md)</span>
-                        <span class="text-slate-400">↓</span>
-                    </button>
-                    <button id="copyTranscriptBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-surfaceLight hover:bg-slate-800 text-slate-200 text-xs font-semibold text-left flex items-center justify-between transition">
-                        <span>Copy Transcript</span>
-                        <span class="text-slate-400">⧉</span>
-                    </button>
-                    <button id="clearConversationBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 text-xs font-semibold text-left flex items-center justify-between transition">
-                        <span>Clear Conversation</span>
-                        <span>✕</span>
-                    </button>
-                </div>
+            <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800">
+                <button id="navDrawerAccountBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-bold">
+                    <span id="navDrawerUserLabel" class="truncate">Sign In / Sync Account</span>
+                    <span class="text-sky-500">→</span>
+                </button>
             </div>
         </aside>
     </div>
 
-    <!-- Live Voice Mode Full-Screen Overlay -->
-    <div id="liveVoiceOverlay" class="fixed inset-0 z-50 hidden bg-obsidian/95 backdrop-blur-2xl flex flex-col items-center justify-between p-6 top-safe bottom-safe">
-        <div class="w-full flex items-center justify-between">
-            <span class="text-xs font-extrabold tracking-widest uppercase text-sky-300">HAD SUPER INTELLIGENT • LIVE</span>
-            <button id="closeLiveVoiceBtn" type="button" class="w-10 h-10 rounded-full bg-surfaceLight text-slate-200 flex items-center justify-center">✕</button>
-        </div>
-
-        <div class="flex flex-col items-center text-center max-w-sm">
-            <div id="liveVoiceOrb" class="w-36 h-36 rounded-full bg-gradient-to-tr from-sky-400 via-indigo-500 to-violet-600 flex items-center justify-center voice-orb-active mb-8">
-                <div class="w-24 h-24 rounded-full bg-obsidian/70 backdrop-blur-md flex items-center justify-center border border-white/20">
-                    <svg class="w-10 h-10 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/>
-                    </svg>
-                </div>
+    <!-- =================================================================== -->
+    <!-- RIGHT DRAWER: STUDY SESSIONS & COURSE FOLDERS                       -->
+    <!-- =================================================================== -->
+    <div id="sessionsDrawer" class="fixed inset-0 z-40 hidden flex justify-end">
+        <div id="sessionsBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
+        <aside class="relative w-80 max-w-[86vw] h-full bg-white dark:bg-surface border-l border-slate-200 dark:border-slate-800 flex flex-col top-safe pb-6 px-3.5 z-10">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+                <span class="text-xs font-extrabold tracking-wider text-sky-600 dark:text-sky-300 uppercase">Study Sessions & Courses</span>
+                <button id="closeSessionsDrawerBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-surfaceLight text-slate-600 dark:text-slate-300 flex items-center justify-center">✕</button>
             </div>
 
-            <div id="liveVoiceStatus" class="text-base font-bold text-white mb-2">Tap Mic to Speak</div>
-            <p id="liveVoiceTranscript" class="text-xs text-slate-400 min-h-[3rem] leading-relaxed">
-                Speak naturally. HAD SUPER INTELLIGENT will listen, think, and reply aloud.
-            </p>
-        </div>
-
-        <div class="flex items-center gap-4">
-            <button id="liveVoiceListenBtn" type="button" class="px-6 py-3.5 rounded-full bg-sky-500 text-obsidian text-xs font-extrabold shadow-lg shadow-sky-500/30 active:scale-95 transition">
-                Start Listening
+            <button id="drawerNewSessionBtn" type="button" class="mt-3 w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold">
+                + Start New Study Session
             </button>
-            <button id="liveVoiceStopBtn" type="button" class="px-5 py-3.5 rounded-full bg-surfaceLight border border-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition">
-                End Session
-            </button>
-        </div>
+
+            <div class="mt-3 flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Course Folders</span>
+                <button id="newFolderQuickBtn" type="button" class="text-[11px] font-bold text-sky-600 dark:text-sky-400">+ Add Folder</button>
+            </div>
+            <div id="folderPillsContainer" class="mt-1.5 flex flex-wrap gap-1.5 max-h-20 overflow-y-auto custom-scroll"></div>
+
+            <div class="mt-3 flex-1 overflow-y-auto custom-scroll space-y-1.5 pr-1" id="sessionsHistoryList"></div>
+        </aside>
     </div>
 
-    <!-- Create Project Modal -->
-    <div id="createProjectModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-        <div id="createProjectBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
-        <div class="relative w-full max-w-sm bg-surface border border-slate-800 rounded-3xl p-4 space-y-3 z-10">
-            <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-white">New Project</h3>
-                <button id="closeCreateProjectBtn" type="button" class="w-8 h-8 rounded-xl bg-surfaceLight text-slate-300 flex items-center justify-center">✕</button>
-            </div>
-            <input id="projectNameInput" type="text" placeholder="Project name..." class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
-            <div class="flex justify-end gap-2">
-                <button id="cancelCreateProjectBtn" type="button" class="px-3.5 py-2 rounded-xl bg-surfaceLight text-slate-300 text-xs font-semibold">Cancel</button>
-                <button id="confirmCreateProjectBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-obsidian text-xs font-extrabold">Create</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Rename / Assign Project Modal -->
-    <div id="chatManageModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-        <div id="chatManageBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
-        <div class="relative w-full max-w-sm bg-surface border border-slate-800 rounded-3xl p-4 space-y-3 z-10">
-            <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-white">Manage Conversation</h3>
-                <button id="closeChatManageBtn" type="button" class="w-8 h-8 rounded-xl bg-surfaceLight text-slate-300 flex items-center justify-center">✕</button>
-            </div>
-            <div>
-                <label for="renameChatInput" class="text-[11px] text-slate-400 block mb-1">Conversation Title</label>
-                <input id="renameChatInput" type="text" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
-            </div>
-            <div>
-                <label for="assignProjectSelect" class="text-[11px] text-slate-400 block mb-1">Project Folder</label>
-                <select id="assignProjectSelect" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none"></select>
-            </div>
-            <div class="flex items-center justify-between pt-1">
-                <button id="togglePinChatBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold">
-                    Pin Chat
-                </button>
-                <div class="flex gap-2">
-                    <button id="deleteManagedChatBtn" type="button" class="px-3 py-2 rounded-xl bg-red-500/15 text-red-300 text-xs font-bold">Delete</button>
-                    <button id="saveManagedChatBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-obsidian text-xs font-extrabold">Save</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Account Sign-In Modal -->
+    <!-- =================================================================== -->
+    <!-- STUDENT AUTHENTICATION MODAL                                        -->
+    <!-- =================================================================== -->
     <div id="authModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center">
         <div id="authModalBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-xs"></div>
-        <div class="relative w-full sm:max-w-md bg-surface border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 z-10">
+        <div class="relative w-full sm:max-w-md bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 z-10">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-extrabold text-white">HAD SUPER INTELLIGENT</h2>
-                    <p class="text-xs text-slate-400">Sign in to sync your chats & memory across devices</p>
+                    <h2 class="text-base font-extrabold">Student Cloud Sync</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Save your profile, study sessions & progress</p>
                 </div>
-                <button id="closeAuthModalBtn" type="button" class="w-8 h-8 rounded-xl bg-surfaceLight text-slate-300 flex items-center justify-center">✕</button>
+                <button id="closeAuthModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-surfaceLight text-slate-600 dark:text-slate-300 flex items-center justify-center">✕</button>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-obsidian border border-slate-800">
-                <button id="tabSignInBtn" type="button" class="py-2 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">Sign In</button>
-                <button id="tabCreateAccountBtn" type="button" class="py-2 rounded-lg text-slate-400 text-xs font-bold">Create Account</button>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-obsidian border border-slate-200 dark:border-slate-800">
+                <button id="tabSignInBtn" type="button" class="py-2 rounded-lg bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-bold">Sign In</button>
+                <button id="tabCreateAccountBtn" type="button" class="py-2 rounded-lg text-slate-500 text-xs font-bold">Register</button>
             </div>
 
             <form id="authEmailForm" class="space-y-3">
-                <input id="authEmailField" type="email" required placeholder="Email address" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
-                <input id="authPasswordField" type="password" required minlength="6" placeholder="Password (min 6 characters)" class="w-full bg-obsidian border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
-                <button id="authEmailSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-600 text-white text-xs font-extrabold shadow-lg active:scale-98 transition">
+                <input id="authEmailField" type="email" required placeholder="Student email address" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+                <input id="authPasswordField" type="password" required minlength="6" placeholder="Password (min 6 characters)" class="w-full bg-slate-50 dark:bg-obsidian border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+                <button id="authEmailSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold shadow-md">
                     Sign In
                 </button>
             </form>
 
             <div class="relative flex items-center justify-center">
-                <div class="border-t border-slate-800 w-full"></div>
-                <span class="bg-surface px-2 text-[10px] font-mono text-slate-500 uppercase">OR</span>
-                <div class="border-t border-slate-800 w-full"></div>
+                <div class="border-t border-slate-200 dark:border-slate-800 w-full"></div>
+                <span class="bg-white dark:bg-surface px-2 text-[10px] font-mono text-slate-400 uppercase">OR</span>
+                <div class="border-t border-slate-200 dark:border-slate-800 w-full"></div>
             </div>
 
-            <button id="googleAuthBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white text-slate-900 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-98 transition">
+            <button id="googleAuthBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold flex items-center justify-center gap-2">
                 <span>G</span>
                 <span>Continue with Google</span>
             </button>
 
-            <div id="authFeedbackBox" class="hidden text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5"></div>
+            <div id="authFeedbackBox" class="hidden text-xs text-red-600 dark:text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5"></div>
         </div>
     </div>
 
@@ -737,7 +960,7 @@
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Silent Cloud Sync Configuration
+        // Preserved Existing Firebase Project Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyCSdXaDFd-ckfLe2zMd8EFVVRfbBiA-AJM",
             authDomain: "had-super-intelligent-94063.firebaseapp.com",
@@ -752,34 +975,124 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // AI Studio Modes
-        const AI_MODES = [
-            { id: "Smart Assistant", icon: "✦", desc: "Everyday intelligence & clear answers" },
-            { id: "Deep Thinker", icon: "◈", desc: "Step-by-step reasoning & complex problem solving" },
-            { id: "Code Studio", icon: "⌘", desc: "Clean, production-grade code & architecture" },
-            { id: "Creative Writer", icon: "✧", desc: "Stories, scripts, marketing & brainstorming" },
-            { id: "Study Tutor", icon: "❖", desc: "Patient explanations, summaries & practice" }
+        // 12-Section Platform Navigation
+        const NAV_SECTIONS = [
+            { id: "home", label: "1. Home Dashboard", icon: "⌂" },
+            { id: "tutor", label: "2. HAD Super Intelligent Tutor", icon: "✦" },
+            { id: "research", label: "3. Public Health Research Lab", icon: "◈" },
+            { id: "english", label: "4. English Academy", icon: "✧" },
+            { id: "skills", label: "5. Professional Skills Academy", icon: "⌘" },
+            { id: "excel", label: "6. Excel Learning Centre", icon: "⊞" },
+            { id: "cbt", label: "7. CBT Examination Centre", icon: "❖" },
+            { id: "library", label: "8. Digital Library", icon: "▤" },
+            { id: "documents", label: "9. My Documents", icon: "📄" },
+            { id: "progress", label: "10. My Academic Progress", icon: "▲" },
+            { id: "assistant", label: "11. Personal Assistant", icon: "◎" },
+            { id: "settings", label: "12. Settings & Profile", icon: "⚙" }
+        ];
+
+        // All 16 Core Public Health Disciplines
+        const PUBLIC_HEALTH_SUBJECTS = [
+            "Introduction to Public Health",
+            "Epidemiology",
+            "Biostatistics",
+            "Environmental Health",
+            "Health Promotion",
+            "Community Health",
+            "Health Education",
+            "Research Methods",
+            "Human Anatomy and Physiology",
+            "Microbiology",
+            "Nutrition",
+            "Global Health",
+            "Disease Prevention and Control",
+            "Health Policy and Management",
+            "Occupational Health",
+            "Maternal and Child Health"
+        ];
+
+        // 14-Lesson Excel Curriculum
+        const EXCEL_LESSONS = [
+            "1. What Excel Is & Navigating the Interface",
+            "2. Understanding Rows, Columns & Cells",
+            "3. Entering & Formatting Public Health Data",
+            "4. Creating Structured Data Tables",
+            "5. Basic Mathematical Operations (+, -, *, /)",
+            "6. SUM, AVERAGE, COUNT, MIN and MAX",
+            "7. Logical IF Functions & Case Classification",
+            "8. Sorting & Filtering Outbreak Line Lists",
+            "9. Charts & Graphs (Epidemic Curves & Bar Charts)",
+            "10. Data Cleaning (TRIM, Remove Duplicates, Missing Values)",
+            "11. Pivot Tables for Disease Surveillance",
+            "12. Statistical Analysis (SD, Variance, Confidence Intervals)",
+            "13. Public Health Data Management & Confidentiality",
+            "14. Practical Datasets: Prevalence & Vaccination Coverage"
+        ];
+
+        // Curated Open-Access Academic Library
+        const OPEN_ACCESS_BOOKS = [
+            {
+                title: "Principles of Epidemiology in Public Health Practice (3rd Ed.)",
+                author: "Centers for Disease Control and Prevention (CDC)",
+                subject: "Epidemiology",
+                level: "Beginner to Intermediate",
+                desc: "Comprehensive self-study manual covering frequency measures, morbidity/mortality rates, surveillance, and outbreak investigation."
+            },
+            {
+                title: "Epidemiology for the Uninitiated",
+                author: "D. Coggon, Geoffrey Rose, D.J.P. Barker (BMJ Open Access)",
+                subject: "Epidemiology",
+                level: "Beginner",
+                desc: "Classic accessible introduction to case-control studies, cohort studies, randomized controlled trials, and bias."
+            },
+            {
+                title: "OpenIntro Statistics & Biostatistics Foundations",
+                author: "Diez, Çetinkaya-Rundel & Barr (Open-Access Creative Commons)",
+                subject: "Biostatistics",
+                level: "Beginner to Advanced",
+                desc: "Probability distributions, hypothesis testing, confidence intervals, chi-square tests, and regression for health sciences."
+            },
+            {
+                title: "WHO Field Epidemiology & IDSR Technical Guidelines",
+                author: "World Health Organization (WHO Regional Office for Africa)",
+                subject: "Disease Prevention and Control",
+                level: "Intermediate to Advanced",
+                desc: "Integrated Disease Surveillance and Response protocols used across Nigerian Primary Health Care and State Ministries of Health."
+            },
+            {
+                title: "Anatomy and Physiology (OpenStax Peer-Reviewed)",
+                author: "J. Gordon Betts et al. (OpenStax Rice University)",
+                subject: "Human Anatomy and Physiology",
+                level: "Beginner (100L–200L)",
+                desc: "Peer-reviewed open textbook covering cellular organization, body systems, homeostasis, and clinical correlations."
+            }
         ];
 
         // Application State
         const state = {
             user: null,
             isSignUp: false,
-            activeMode: localStorage.getItem("had_mode") || "Smart Assistant",
-            customInstructions: localStorage.getItem("had_instructions") || "",
+            activeSection: "home",
+            theme: localStorage.getItem("had_theme") || "dark",
+            profile: {
+                fullName: "",
+                university: "Abubakar Tafawa Balewa University (ATBU), Bauchi",
+                department: "Public Health",
+                courseOfStudy: "B.Tech. Public Health",
+                academicLevel: "300 Level",
+                targetCgpa: ""
+            },
+            activeSubject: localStorage.getItem("had_subject") || "Introduction to Public Health",
+            teachingLevel: localStorage.getItem("had_teach_level") || "Intermediate (Undergraduate)",
             sessions: [],
             currentSessionId: null,
-            projects: ["General"],
-            selectedProject: "All",
-            searchQuery: "",
-            managedSessionId: null,
+            folders: ["General"],
+            selectedFolder: "All",
             isGenerating: false,
             abortController: null,
             pendingImage: null,
             voiceName: localStorage.getItem("had_voice") || "",
-            speechSpeed: parseFloat(localStorage.getItem("had_speed") || "1.0"),
             autoSpeak: localStorage.getItem("had_autospeak") === "true",
-            liveVoiceActive: false,
             unsubChats: null,
             unsubProjects: null
         };
@@ -791,11 +1104,10 @@
             el.textContent = msg;
             el.classList.remove("hidden");
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
         }
 
-        // Safe Clipboard Helper (iOS & iFrame compatible)
-        function copyToClipboard(text, message = "Copied!") {
+        function copyToClipboard(text, message = "Copied") {
             const ta = document.createElement("textarea");
             ta.value = text;
             ta.style.position = "fixed";
@@ -812,16 +1124,42 @@
             document.body.removeChild(ta);
         }
 
+        // Theme Management
+        function applyTheme(theme) {
+            state.theme = theme === "light" ? "light" : "dark";
+            localStorage.setItem("had_theme", state.theme);
+            const html = document.documentElement;
+            const headerIcon = document.getElementById("headerThemeIcon");
+            const darkBtn = document.getElementById("themeDarkChoiceBtn");
+            const lightBtn = document.getElementById("themeLightChoiceBtn");
+
+            if (state.theme === "dark") {
+                html.classList.add("dark");
+                if (headerIcon) headerIcon.textContent = "☀";
+                if (darkBtn) darkBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white";
+                if (lightBtn) lightBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400";
+            } else {
+                html.classList.remove("dark");
+                if (headerIcon) headerIcon.textContent = "☾";
+                if (lightBtn) lightBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white";
+                if (darkBtn) darkBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600";
+            }
+        }
+
         // Local Persistence
         function loadLocalState() {
             try {
-                const rawChats = JSON.parse(localStorage.getItem("had_chats") || "[]");
-                const rawProjects = JSON.parse(localStorage.getItem("had_projects") || '["General"]');
-                state.sessions = Array.isArray(rawChats) ? rawChats : [];
-                state.projects = Array.isArray(rawProjects) && rawProjects.length ? rawProjects : ["General"];
+                const savedProf = JSON.parse(localStorage.getItem("had_academic_profile") || "null");
+                if (savedProf && typeof savedProf === "object") {
+                    state.profile = { ...state.profile, ...savedProf };
+                }
+                const savedChats = JSON.parse(localStorage.getItem("had_chats") || "[]");
+                const savedFolders = JSON.parse(localStorage.getItem("had_projects") || '["General"]');
+                state.sessions = Array.isArray(savedChats) ? savedChats : [];
+                state.folders = Array.isArray(savedFolders) && savedFolders.length ? savedFolders : ["General"];
             } catch (e) {
                 state.sessions = [];
-                state.projects = ["General"];
+                state.folders = ["General"];
             }
 
             if (state.sessions.length === 0) {
@@ -833,11 +1171,12 @@
 
         function saveLocalState() {
             try {
+                localStorage.setItem("had_academic_profile", JSON.stringify(state.profile));
                 const cleanSessions = state.sessions.map(s => ({
                     id: s.id,
-                    title: s.title || "New Chat",
+                    title: s.title || "Study Session",
                     project: s.project || "General",
-                    pinned: !!s.pinned,
+                    subject: s.subject || state.activeSubject,
                     updatedAt: s.updatedAt || Date.now(),
                     messages: (s.messages || []).map(m => ({
                         role: m.role,
@@ -847,42 +1186,38 @@
                     }))
                 }));
                 localStorage.setItem("had_chats", JSON.stringify(cleanSessions));
-                localStorage.setItem("had_projects", JSON.stringify(state.projects));
-            } catch (e) {
-                // Storage quota guard
-            }
+                localStorage.setItem("had_projects", JSON.stringify(state.folders));
+            } catch (e) {}
         }
 
         function getCurrentSession() {
             let session = state.sessions.find(s => s.id === state.currentSessionId);
-            if (!session) {
-                session = createChatSession(false);
-            }
+            if (!session) session = createChatSession(false);
             return session;
         }
 
-        function createChatSession(syncCloud = true) {
+        function createChatSession(syncCloud = true, subjectOverride = null) {
             const id = "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            const subj = subjectOverride || state.activeSubject;
             const session = {
                 id,
-                title: "New Chat",
-                project: state.selectedProject !== "All" ? state.selectedProject : "General",
-                pinned: false,
+                title: "New Study Session",
+                project: state.selectedFolder !== "All" ? state.selectedFolder : "General",
+                subject: subj,
                 updatedAt: Date.now(),
                 messages: []
             };
             state.sessions.unshift(session);
             state.currentSessionId = id;
             saveLocalState();
-            renderLeftSidebar();
+            renderSessionsDrawer();
             renderMessages();
-            if (syncCloud) {
-                syncSessionCloud(session).catch(() => {});
-            }
+            updateDashboardTelemetry();
+            if (syncCloud) syncSessionCloud(session).catch(() => {});
             return session;
         }
 
-        // Silent Cloud Firestore Sync
+        // Non-Destructive Firestore Sync
         async function syncSessionCloud(session) {
             if (!state.user) return;
             const cleanMsgs = (session.messages || []).map(m => ({
@@ -893,36 +1228,79 @@
             }));
             await setDoc(doc(db, "users", state.user.uid, "chats", session.id), {
                 id: session.id,
-                title: session.title || "New Chat",
+                title: session.title || "Study Session",
                 project: session.project || "General",
-                pinned: !!session.pinned,
+                subject: session.subject || state.activeSubject,
                 updatedAt: session.updatedAt || Date.now(),
                 syncedAt: serverTimestamp(),
                 messages: cleanMsgs
             }, { merge: true });
         }
 
-        async function syncProjectCloud(projectName) {
+        async function syncAcademicProfileCloud() {
             if (!state.user) return;
-            const slug = projectName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-            await setDoc(doc(db, "users", state.user.uid, "projects", slug), {
-                name: projectName,
-                updatedAt: Date.now(),
-                syncedAt: serverTimestamp()
+            await setDoc(doc(db, "users", state.user.uid, "academicProfile", "main"), {
+                ...state.profile,
+                theme: state.theme,
+                updatedAt: serverTimestamp()
             }, { merge: true });
         }
 
-        async function syncPreferencesCloud() {
-            if (!state.user) return;
-            await setDoc(doc(db, "users", state.user.uid), {
-                customInstructions: state.customInstructions,
-                activeMode: state.activeMode,
-                updatedAt: Date.now(),
-                lastSeenAt: serverTimestamp()
-            }, { merge: true });
+        // Section Navigation Controller
+        function switchSection(sectionId) {
+            state.activeSection = sectionId;
+            document.querySelectorAll(".app-section").forEach(sec => sec.classList.add("hidden"));
+            const target = document.getElementById("view-" + sectionId);
+            if (target) target.classList.remove("hidden");
+
+            const navMeta = NAV_SECTIONS.find(n => n.id === sectionId);
+            document.getElementById("headerSectionSubtitle").textContent = navMeta ? navMeta.label.replace(/^\d+\.\s*/, "") : "HAD Super Intelligent";
+
+            renderMainNavDrawer();
+            if (sectionId === "progress") renderProgressSection();
+            if (sectionId === "tutor") scrollToBottom();
         }
 
-        // Rich Markdown Formatter (Headings, Bold, Italic, Lists, Blockquotes, Tables, Code Blocks)
+        // Launch Any Topic/Course Directly in the AI Academic Lecturer
+        function launchInTutor(subject, promptText, autoSend = true) {
+            if (subject && PUBLIC_HEALTH_SUBJECTS.includes(subject)) {
+                state.activeSubject = subject;
+                localStorage.setItem("had_subject", subject);
+                document.getElementById("tutorSubjectSelect").value = subject;
+                document.getElementById("tutorActiveCourseBadge").textContent = subject;
+            } else if (subject) {
+                document.getElementById("tutorActiveCourseBadge").textContent = subject;
+            }
+
+            createChatSession(true, subject || state.activeSubject);
+            switchSection("tutor");
+
+            if (promptText) {
+                if (autoSend) {
+                    sendMessage(promptText, false, subject);
+                } else {
+                    const input = document.getElementById("messageInput");
+                    input.value = promptText;
+                    input.focus();
+                }
+            }
+        }
+
+        // Build Pedagogical System Prompt for /api/chat
+        function buildLecturerInstructions(overrideDiscipline = null) {
+            const discipline = overrideDiscipline || state.activeSubject;
+            const studentName = state.profile.fullName ? `Student Name: ${state.profile.fullName}. ` : "";
+            return [
+                `You are HAD Super Intelligent, a distinguished, patient, and supportive Public Health university lecturer and academic mentor.`,
+                `${studentName}University: ${state.profile.university}. Department: ${state.profile.department} (${state.profile.courseOfStudy}, ${state.profile.academicLevel}).`,
+                `Current Subject/Module: ${discipline}. Teaching Depth: ${state.teachingLevel}.`,
+                `Pedagogical Rules: Explain complex biomedical, epidemiological, and statistical concepts step-by-step in clear, accessible language without sacrificing scientific accuracy.`,
+                `Include practical Nigerian Public Health context (e.g., Primary Health Care, NCDC, Bauchi/Northern Nigeria realities) alongside global WHO standards where relevant.`,
+                `Academic Integrity Rule: NEVER invent or fabricate research findings, author names, journal titles, publication years, or DOI numbers. Clearly distinguish verified scientific principles from examples or suggestions.`
+            ].join(" ");
+        }
+
+        // Rich Markdown Renderer
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, "&amp;")
@@ -974,7 +1352,6 @@
 
             for (const line of lines) {
                 const trimmed = line.trim();
-
                 if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
                     flushList();
                     tableRows.push(trimmed);
@@ -1032,12 +1409,12 @@
             codeBlocks.forEach((blk, idx) => {
                 const encoded = encodeURIComponent(blk.code);
                 const blockHtml = `
-                    <div class="my-2.5 rounded-xl overflow-hidden border border-slate-700/80 bg-obsidian">
-                        <div class="px-3 py-1.5 bg-surfaceLight border-b border-slate-800 flex items-center justify-between">
+                    <div class="my-2.5 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700/80 bg-slate-900 text-slate-100">
+                        <div class="px-3 py-1.5 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
                             <span class="text-[10px] font-mono uppercase text-sky-300">${escapeHtml(blk.lang)}</span>
-                            <button type="button" data-code="${encoded}" class="copy-code-btn text-[11px] font-semibold text-slate-300 hover:text-sky-300 px-2 py-0.5 rounded bg-slate-800">Copy</button>
+                            <button type="button" data-code="${encoded}" class="copy-code-btn text-[11px] font-semibold text-slate-200 hover:text-sky-300 px-2 py-0.5 rounded bg-slate-700">Copy</button>
                         </div>
-                        <pre class="p-3 text-xs font-mono text-slate-200 overflow-x-auto custom-scroll"><code>${escapeHtml(blk.code)}</code></pre>
+                        <pre class="p-3 text-xs font-mono overflow-x-auto custom-scroll"><code>${escapeHtml(blk.code)}</code></pre>
                     </div>
                 `;
                 html = html.replace(`@@CODE_${idx}@@`, blockHtml);
@@ -1049,15 +1426,15 @@
         // Render Chat Messages
         function renderMessages() {
             const list = document.getElementById("messagesList");
-            const welcome = document.getElementById("welcomeScreen");
+            const emptyState = document.getElementById("tutorEmptyState");
             const session = getCurrentSession();
             list.innerHTML = "";
 
             if (!session.messages || session.messages.length === 0) {
-                welcome.classList.remove("hidden");
+                emptyState.classList.remove("hidden");
                 return;
             }
-            welcome.classList.add("hidden");
+            emptyState.classList.add("hidden");
 
             session.messages.forEach((msg, index) => {
                 appendMessageBubble(msg, index === session.messages.length - 1);
@@ -1067,7 +1444,7 @@
 
         function appendMessageBubble(msg, isLast = true) {
             const list = document.getElementById("messagesList");
-            document.getElementById("welcomeScreen").classList.add("hidden");
+            document.getElementById("tutorEmptyState").classList.add("hidden");
 
             const wrapper = document.createElement("div");
             const timeStr = new Date(msg.timestamp || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -1076,29 +1453,29 @@
                 wrapper.className = "flex flex-col items-end";
                 wrapper.innerHTML = `
                     <div class="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-3 bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md">
-                        ${msg.imagePreview ? `<img src="${msg.imagePreview}" alt="Photo" class="max-h-48 rounded-xl mb-2 border border-white/20">` : ""}
+                        ${msg.imagePreview ? `<img src="${msg.imagePreview}" alt="Attached slide" class="max-h-48 rounded-xl mb-2 border border-white/20">` : ""}
                         <p class="text-[15px] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</p>
                     </div>
-                    <span class="text-[10px] text-slate-500 mt-1 px-1">${timeStr}</span>
+                    <span class="text-[10px] text-slate-400 mt-1 px-1">${timeStr}</span>
                 `;
             } else {
                 const encoded = encodeURIComponent(msg.text || "");
                 wrapper.className = "flex flex-col items-start";
                 wrapper.innerHTML = `
-                    <div class="max-w-[94%] sm:max-w-[88%] rounded-2xl rounded-tl-sm p-4 bg-surface border ${msg.isError ? "border-amber-500/40" : "border-slate-800/90"} shadow-lg">
-                        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800/70">
+                    <div class="max-w-[95%] sm:max-w-[88%] rounded-2xl rounded-tl-sm p-4 bg-white dark:bg-surface border ${msg.isError ? "border-amber-500/40" : "border-slate-200 dark:border-slate-800/90"} shadow-md">
+                        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800/70">
                             <div class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full ${msg.isError ? "bg-amber-400" : "bg-sky-400"}"></span>
-                                <span class="text-[11px] font-bold tracking-wide text-sky-300">HAD SUPER INTELLIGENT</span>
+                                <span class="w-2 h-2 rounded-full ${msg.isError ? "bg-amber-400" : "bg-sky-500"}"></span>
+                                <span class="text-[11px] font-extrabold tracking-wide text-sky-700 dark:text-sky-300">HAD SUPER INTELLIGENT</span>
                             </div>
-                            <span class="text-[10px] text-slate-500">${timeStr}</span>
+                            <span class="text-[10px] text-slate-400">${timeStr}</span>
                         </div>
                         <div class="ai-prose break-words">${renderMarkdown(msg.text)}</div>
-                        <div class="flex items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-800/60 flex-wrap">
-                            ${msg.isError ? `<button type="button" class="retry-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold">Retry</button>` : ""}
-                            <button type="button" data-speak="${encoded}" class="read-aloud-btn px-2.5 py-1 rounded-lg bg-surfaceLight text-slate-300 hover:text-sky-300 text-[11px] font-medium">Read Aloud</button>
-                            <button type="button" data-copy="${encoded}" class="copy-reply-btn px-2.5 py-1 rounded-lg bg-surfaceLight text-slate-300 hover:text-emerald-300 text-[11px] font-medium">Copy</button>
-                            ${!msg.isError && isLast ? `<button type="button" class="regenerate-btn px-2.5 py-1 rounded-lg bg-surfaceLight text-slate-300 hover:text-indigo-300 text-[11px] font-medium">Regenerate</button>` : ""}
+                        <div class="flex items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-100 dark:border-slate-800/60 flex-wrap">
+                            ${msg.isError ? `<button type="button" class="retry-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-200 text-[11px] font-bold">Retry</button>` : ""}
+                            <button type="button" data-speak="${encoded}" class="read-aloud-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surfaceLight text-slate-700 dark:text-slate-300 text-[11px] font-semibold">Read Aloud</button>
+                            <button type="button" data-copy="${encoded}" class="copy-reply-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surfaceLight text-slate-700 dark:text-slate-300 text-[11px] font-semibold">Copy</button>
+                            ${!msg.isError && isLast ? `<button type="button" class="regenerate-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surfaceLight text-slate-700 dark:text-slate-300 text-[11px] font-semibold">Regenerate</button>` : ""}
                         </div>
                     </div>
                 `;
@@ -1110,10 +1487,9 @@
 
         function scrollToBottom() {
             const viewport = document.getElementById("chatViewport");
-            viewport.scrollTop = viewport.scrollHeight;
+            if (viewport) viewport.scrollTop = viewport.scrollHeight;
         }
 
-        // Thinking Indicator
         function showThinkingIndicator() {
             removeThinkingIndicator();
             const list = document.getElementById("messagesList");
@@ -1121,13 +1497,13 @@
             el.id = "aiThinkingBubble";
             el.className = "flex items-start";
             el.innerHTML = `
-                <div class="rounded-2xl rounded-tl-sm px-4 py-3 bg-surface border border-sky-500/30 flex items-center gap-3 shadow-md">
+                <div class="rounded-2xl rounded-tl-sm px-4 py-3 bg-white dark:bg-surface border border-sky-500/35 flex items-center gap-3 shadow-sm">
                     <div class="flex items-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 dot-1"></span>
-                        <span class="w-2 h-2 rounded-full bg-indigo-400 dot-2"></span>
-                        <span class="w-2 h-2 rounded-full bg-violet-400 dot-3"></span>
+                        <span class="w-2 h-2 rounded-full bg-sky-500 dot-1"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 dot-2"></span>
+                        <span class="w-2 h-2 rounded-full bg-indigo-500 dot-3"></span>
                     </div>
-                    <span class="text-xs font-medium text-sky-300">Thinking...</span>
+                    <span class="text-xs font-semibold text-sky-700 dark:text-sky-300">Preparing academic explanation...</span>
                 </div>
             `;
             list.appendChild(el);
@@ -1143,20 +1519,17 @@
             state.isGenerating = active;
             const sendIcon = document.getElementById("sendIcon");
             const stopIcon = document.getElementById("stopIcon");
-            const btn = document.getElementById("sendOrStopBtn");
             if (active) {
                 sendIcon.classList.add("hidden");
                 stopIcon.classList.remove("hidden");
-                btn.title = "Stop Generating";
             } else {
                 sendIcon.classList.remove("hidden");
                 stopIcon.classList.add("hidden");
-                btn.title = "Send Message";
             }
         }
 
-        // Clean Backend AI Request via /api/chat
-        async function requestAIResponse(messagesPayload, imagePayload) {
+        // Secure Backend AI Proxy Request (/api/chat)
+        async function requestAIResponse(messagesPayload, imagePayload, disciplineOverride = null) {
             state.abortController = new AbortController();
             const timeoutId = setTimeout(() => {
                 if (state.abortController) state.abortController.abort();
@@ -1169,21 +1542,16 @@
                     signal: state.abortController.signal,
                     body: JSON.stringify({
                         messages: messagesPayload,
-                        mode: state.activeMode,
-                        customInstructions: state.customInstructions,
+                        mode: disciplineOverride || state.activeSubject,
+                        customInstructions: buildLecturerInstructions(disciplineOverride),
                         image: imagePayload || null
                     })
                 });
 
-                if (!response.ok) {
-                    throw new Error("Endpoint unavailable");
-                }
-
+                if (!response.ok) throw new Error("Server unavailable");
                 const data = await response.json();
                 const replyText = data.reply || data.text || data.message || data?.choices?.[0]?.message?.content;
-                if (!replyText) {
-                    throw new Error("Empty reply");
-                }
+                if (!replyText) throw new Error("Empty reply");
                 return replyText;
             } finally {
                 clearTimeout(timeoutId);
@@ -1191,8 +1559,7 @@
             }
         }
 
-        // Send / Regenerate / Retry Flow
-        async function sendMessage(overrideText = null, isRegenerate = false) {
+        async function sendMessage(overrideText = null, isRegenerate = false, disciplineOverride = null) {
             if (state.isGenerating) {
                 if (state.abortController) state.abortController.abort();
                 return;
@@ -1207,9 +1574,9 @@
                 const attached = state.pendingImage;
                 if (!text && !attached) return;
 
-                const finalPrompt = text || "Please analyze this image.";
+                const finalPrompt = text || "Explain this lecture slide or diagram step by step for a Public Health student.";
                 if (session.messages.length === 0) {
-                    session.title = finalPrompt.length > 36 ? finalPrompt.slice(0, 36) + "..." : finalPrompt;
+                    session.title = finalPrompt.length > 38 ? finalPrompt.slice(0, 38) + "..." : finalPrompt;
                 }
 
                 currentImage = attached ? { mimeType: attached.mimeType, data: attached.base64 } : null;
@@ -1231,11 +1598,11 @@
                 }
 
                 saveLocalState();
-                renderLeftSidebar();
+                renderSessionsDrawer();
+                updateDashboardTelemetry();
                 appendMessageBubble(userMsg, true);
                 syncSessionCloud(session).catch(() => {});
             } else {
-                // Remove trailing AI or error message before regenerating
                 while (session.messages.length > 0 && session.messages[session.messages.length - 1].role !== "user") {
                     session.messages.pop();
                 }
@@ -1250,7 +1617,7 @@
             showThinkingIndicator();
 
             try {
-                const reply = await requestAIResponse(cleanHistory, currentImage);
+                const reply = await requestAIResponse(cleanHistory, currentImage, disciplineOverride || session.subject);
                 const aiMsg = {
                     role: "assistant",
                     text: reply,
@@ -1261,20 +1628,14 @@
                 session.updatedAt = Date.now();
                 saveLocalState();
                 renderMessages();
+                updateDashboardTelemetry();
                 syncSessionCloud(session).catch(() => {});
 
-                if (state.autoSpeak || state.liveVoiceActive) {
-                    speakText(reply, () => {
-                        if (state.liveVoiceActive) {
-                            startLiveVoiceTurn();
-                        }
-                    });
-                }
+                if (state.autoSpeak) speakText(reply);
             } catch (err) {
-                const friendlyError = "HAD SUPER INTELLIGENT is connecting to its cloud brain. Make sure your server endpoint is live on Vercel.";
                 const errMsg = {
                     role: "assistant",
-                    text: friendlyError,
+                    text: "HAD Super Intelligent is connecting to its academic server. Please ensure your internet connection is active and tap Retry.",
                     timestamp: Date.now(),
                     isError: true
                 };
@@ -1282,87 +1643,135 @@
                 session.updatedAt = Date.now();
                 saveLocalState();
                 renderMessages();
-                if (state.liveVoiceActive) {
-                    document.getElementById("liveVoiceStatus").textContent = "Cloud endpoint offline";
-                }
             } finally {
                 removeThinkingIndicator();
                 setGeneratingUI(false);
             }
         }
 
-        // Left Sidebar Rendering
-        function renderLeftSidebar() {
-            const pillsContainer = document.getElementById("projectFilterPills");
-            const pinnedSection = document.getElementById("pinnedChatsSection");
-            const pinnedList = document.getElementById("pinnedChatsList");
-            const recentList = document.getElementById("recentChatsList");
-
-            const allProjects = ["All", ...state.projects];
-            pillsContainer.innerHTML = allProjects.map(proj => {
-                const active = state.selectedProject === proj;
+        // Render Dynamic Lists & Dashboards
+        function renderMainNavDrawer() {
+            const list = document.getElementById("twelveSectionNavList");
+            list.innerHTML = NAV_SECTIONS.map(item => {
+                const active = state.activeSection === item.id;
                 return `
-                    <button type="button" data-project="${escapeHtml(proj)}" class="project-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${active ? "bg-sky-500/20 border-sky-400/50 text-sky-200" : "bg-obsidian border-slate-800 text-slate-400"}">
-                        ${escapeHtml(proj)}
+                    <button type="button" data-nav-id="${item.id}" class="nav-drawer-item w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center gap-2.5 transition ${active ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/35" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-surfaceLight"}">
+                        <span class="w-5 text-center">${item.icon}</span>
+                        <span class="truncate">${escapeHtml(item.label)}</span>
                     </button>
                 `;
             }).join("");
-
-            const q = state.searchQuery.toLowerCase();
-            const filtered = state.sessions.filter(s => {
-                const matchesProject = state.selectedProject === "All" || (s.project || "General") === state.selectedProject;
-                const matchesSearch = !q || (s.title || "").toLowerCase().includes(q) || (s.messages || []).some(m => (m.text || "").toLowerCase().includes(q));
-                return matchesProject && matchesSearch;
-            });
-
-            const pinned = filtered.filter(s => s.pinned);
-            const recent = filtered.filter(s => !s.pinned);
-
-            const renderChatRow = (s) => {
-                const isCurrent = s.id === state.currentSessionId;
-                return `
-                    <div class="flex items-center justify-between gap-1.5 p-2.5 rounded-xl border transition ${isCurrent ? "bg-sky-500/15 border-sky-400/45 text-white" : "bg-obsidian/80 border-slate-800/80 text-slate-300"}">
-                        <button type="button" data-open-id="${escapeHtml(s.id)}" class="open-chat-btn flex-1 text-left min-w-0">
-                            <div class="text-xs font-semibold truncate">${escapeHtml(s.title || "New Chat")}</div>
-                            <div class="text-[10px] text-slate-500 truncate">${escapeHtml(s.project || "General")}</div>
-                        </button>
-                        <button type="button" data-manage-id="${escapeHtml(s.id)}" title="Chat Options" class="manage-chat-btn w-7 h-7 rounded-lg text-slate-400 hover:text-sky-300 flex items-center justify-center shrink-0">
-                            •••
-                        </button>
-                    </div>
-                `;
-            };
-
-            if (pinned.length > 0) {
-                pinnedSection.classList.remove("hidden");
-                pinnedList.innerHTML = pinned.map(renderChatRow).join("");
-            } else {
-                pinnedSection.classList.add("hidden");
-                pinnedList.innerHTML = "";
-            }
-
-            recentList.innerHTML = recent.length
-                ? recent.map(renderChatRow).join("")
-                : `<div class="text-xs text-slate-500 py-3 text-center">No conversations found</div>`;
         }
 
-        // Right Sidebar AI Studio Rendering
-        function renderRightSidebar() {
-            const list = document.getElementById("aiModeCardsList");
-            list.innerHTML = AI_MODES.map(m => {
-                const selected = state.activeMode === m.id;
-                return `
-                    <button type="button" data-mode="${escapeHtml(m.id)}" class="ai-mode-card w-full text-left p-3 rounded-2xl border transition ${selected ? "bg-sky-500/15 border-sky-400/50" : "bg-obsidian/90 border-slate-800 hover:border-slate-700"}">
-                        <div class="flex items-center justify-between mb-0.5">
-                            <span class="text-xs font-bold ${selected ? "text-sky-300" : "text-slate-200"}">${m.icon} ${escapeHtml(m.id)}</span>
-                            ${selected ? `<span class="w-2 h-2 rounded-full bg-sky-400"></span>` : ""}
+        function populateStaticModules() {
+            // 16 Public Health Subject Options
+            const subjSelect = document.getElementById("tutorSubjectSelect");
+            subjSelect.innerHTML = PUBLIC_HEALTH_SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+            subjSelect.value = state.activeSubject;
+            document.getElementById("tutorActiveCourseBadge").textContent = state.activeSubject;
+
+            // 14 Excel Lessons
+            const excelGrid = document.getElementById("excelCurriculumGrid");
+            excelGrid.innerHTML = EXCEL_LESSONS.map(lesson => `
+                <button type="button" data-subject="Microsoft Excel & Health Data" data-prompt="Teach me Excel Module: '${escapeHtml(lesson)}' from beginner basics with step-by-step formulas and a practical Public Health dataset example." class="launch-lecture-btn p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-teal-400 text-left flex items-center justify-between gap-2 transition">
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(lesson)}</span>
+                    <span class="text-teal-500 font-bold text-xs shrink-0">Start →</span>
+                </button>
+            `).join("");
+
+            // 16 CBT Subject Launchers
+            const cbtGrid = document.getElementById("cbtSubjectsGrid");
+            cbtGrid.innerHTML = PUBLIC_HEALTH_SUBJECTS.map(subj => `
+                <button type="button" data-subject="${escapeHtml(subj)}" data-prompt="Generate a 10-question Computer-Based Test (CBT) practice exam for '${escapeHtml(subj)}' tailored to university Public Health students. Present each MCQ with options A-D, followed by the Answer Key and clear explanations at the bottom." class="launch-lecture-btn p-3.5 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-left flex items-center justify-between gap-2 transition">
+                    <div>
+                        <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(subj)}</div>
+                        <div class="text-[10px] text-slate-500">10 Practice MCQs + Explanations</div>
+                    </div>
+                    <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold shrink-0">Start CBT</span>
+                </button>
+            `).join("");
+
+            // Digital Library Open-Access Books
+            const libList = document.getElementById("libraryBooksList");
+            libList.innerHTML = OPEN_ACCESS_BOOKS.map(book => `
+                <div class="p-4 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold">${escapeHtml(book.subject)} • ${escapeHtml(book.level)}</span>
+                            <h3 class="text-sm font-extrabold mt-1">${escapeHtml(book.title)}</h3>
+                            <div class="text-[11px] text-slate-500">${escapeHtml(book.author)}</div>
                         </div>
-                        <div class="text-[11px] text-slate-400">${escapeHtml(m.desc)}</div>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(book.desc)}</p>
+                    <button type="button" data-subject="${escapeHtml(book.subject)}" data-prompt="Provide a structured chapter-by-chapter study guide and key concepts based on the verified open-access resource '${escapeHtml(book.title)}' by ${escapeHtml(book.author)}." class="launch-lecture-btn px-3.5 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold">
+                        Study Concepts with AI Lecturer →
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function updateDashboardTelemetry() {
+            const p = state.profile;
+            const greetingName = p.fullName ? p.fullName : "Public Health Scholar";
+            document.getElementById("dashWelcomeTitle").textContent = `Welcome, ${greetingName}`;
+            document.getElementById("dashUniversityLine").textContent = `${p.university} • ${p.department}`;
+            document.getElementById("dashLevelBadge").textContent = p.academicLevel;
+            document.getElementById("dashSessionsCount").textContent = String(state.sessions.length);
+
+            // Sync Settings Form Inputs
+            document.getElementById("profFullName").value = p.fullName || "";
+            document.getElementById("profUniversity").value = p.university || "Abubakar Tafawa Balewa University (ATBU), Bauchi";
+            document.getElementById("profDepartment").value = p.department || "Public Health";
+            document.getElementById("profCourseOfStudy").value = p.courseOfStudy || "B.Tech. Public Health";
+            document.getElementById("profAcademicLevel").value = p.academicLevel || "300 Level";
+            document.getElementById("profTargetCgpa").value = p.targetCgpa || "";
+        }
+
+        function renderProgressSection() {
+            const totalMsgs = state.sessions.reduce((acc, s) => acc + (s.messages || []).filter(m => m.role === "user").length, 0);
+            document.getElementById("progTotalSessions").textContent = String(state.sessions.length);
+            document.getElementById("progTotalMessages").textContent = String(totalMsgs);
+            document.getElementById("progProjectsCount").textContent = String(state.folders.length);
+            document.getElementById("progLevelStat").textContent = state.profile.academicLevel;
+
+            const recentEl = document.getElementById("progressRecentList");
+            recentEl.innerHTML = state.sessions.slice(0, 8).map(s => `
+                <button type="button" data-open-session="${escapeHtml(s.id)}" class="prog-session-btn w-full p-3 rounded-xl bg-slate-50 dark:bg-obsidian border border-slate-200 dark:border-slate-800 text-left flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${escapeHtml(s.title || "Study Session")}</div>
+                        <div class="text-[10px] text-slate-500 truncate">${escapeHtml(s.subject || "Public Health")} • ${(s.messages || []).length} messages</div>
+                    </div>
+                    <span class="text-sky-500 text-xs font-bold shrink-0">Open →</span>
+                </button>
+            `).join("") || `<div class="text-xs text-slate-500">No sessions recorded yet.</div>`;
+        }
+
+        function renderSessionsDrawer() {
+            const folderBox = document.getElementById("folderPillsContainer");
+            const allFolders = ["All", ...state.folders];
+            folderBox.innerHTML = allFolders.map(f => {
+                const active = state.selectedFolder === f;
+                return `
+                    <button type="button" data-folder="${escapeHtml(f)}" class="folder-pill px-2.5 py-1 rounded-lg text-[11px] font-bold border ${active ? "bg-sky-500/20 border-sky-500 text-sky-700 dark:text-sky-300" : "bg-slate-100 dark:bg-obsidian border-slate-200 dark:border-slate-800 text-slate-500"}">
+                        ${escapeHtml(f)}
                     </button>
                 `;
             }).join("");
 
-            document.getElementById("composerModeLabel").textContent = state.activeMode;
+            const filtered = state.sessions.filter(s => state.selectedFolder === "All" || (s.project || "General") === state.selectedFolder);
+            const listEl = document.getElementById("sessionsHistoryList");
+            listEl.innerHTML = filtered.map(s => {
+                const isCurrent = s.id === state.currentSessionId;
+                return `
+                    <div class="flex items-center justify-between gap-1.5 p-2.5 rounded-xl border ${isCurrent ? "bg-sky-500/15 border-sky-500/45" : "bg-slate-50 dark:bg-obsidian border-slate-200 dark:border-slate-800"}">
+                        <button type="button" data-session-id="${escapeHtml(s.id)}" class="select-session-btn flex-1 text-left min-w-0">
+                            <div class="text-xs font-bold truncate">${escapeHtml(s.title || "Study Session")}</div>
+                            <div class="text-[10px] text-slate-500 truncate">${escapeHtml(s.subject || "Public Health")}</div>
+                        </button>
+                        <button type="button" data-del-id="${escapeHtml(s.id)}" title="Delete Session" class="del-session-btn w-7 h-7 rounded-lg text-slate-400 hover:text-red-500 flex items-center justify-center shrink-0">✕</button>
+                    </div>
+                `;
+            }).join("");
         }
 
         // Photo Attachment Helpers
@@ -1378,8 +1787,9 @@
                     mimeType: file.type || "image/jpeg"
                 };
                 document.getElementById("attachmentThumb").src = dataUrl;
-                document.getElementById("attachmentName").textContent = file.name || "Photo ready";
+                document.getElementById("attachmentName").textContent = file.name || "Slide ready";
                 document.getElementById("imageAttachmentBar").classList.remove("hidden");
+                switchSection("tutor");
             };
             reader.readAsDataURL(file);
         }
@@ -1393,34 +1803,20 @@
         // Speech Synthesis & Dictation
         function loadVoices() {
             if (!("speechSynthesis" in window)) return;
-            const select = document.getElementById("studioVoiceSelect");
             const voices = window.speechSynthesis.getVoices();
             if (!voices.length) return;
-            select.innerHTML = voices.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
-            if (state.voiceName) {
-                select.value = state.voiceName;
-            }
+            const sel = document.getElementById("settingsVoiceSelect");
+            sel.innerHTML = voices.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
+            if (state.voiceName) sel.value = state.voiceName;
         }
 
-        function speakText(rawText, onComplete = null) {
-            if (!("speechSynthesis" in window)) {
-                if (onComplete) onComplete();
-                return;
-            }
+        function speakText(rawText) {
+            if (!("speechSynthesis" in window)) return;
             window.speechSynthesis.cancel();
-            const clean = String(rawText || "").replace(/```[\s\S]*?```/g, "Code snippet provided.").replace(/[#*`>_]/g, "");
+            const clean = String(rawText || "").replace(/```[\s\S]*?```/g, "Code example provided.").replace(/[#*`>_]/g, "");
             const utter = new SpeechSynthesisUtterance(clean);
-            const voices = window.speechSynthesis.getVoices();
-            const found = voices.find(v => v.name === state.voiceName);
+            const found = window.speechSynthesis.getVoices().find(v => v.name === state.voiceName);
             if (found) utter.voice = found;
-            utter.rate = state.speechSpeed || 1.0;
-
-            utter.onend = () => {
-                if (onComplete) onComplete();
-            };
-            utter.onerror = () => {
-                if (onComplete) onComplete();
-            };
             window.speechSynthesis.speak(utter);
         }
 
@@ -1432,7 +1828,6 @@
             }
             const rec = new SpeechRec();
             rec.lang = "en-US";
-            rec.interimResults = false;
             showToast("Listening...");
             rec.onresult = (e) => {
                 const spoken = e.results?.[0]?.[0]?.transcript || "";
@@ -1444,94 +1839,35 @@
             rec.start();
         }
 
-        // Hands-Free Live Voice Mode
-        let liveRecognition = null;
-        function startLiveVoiceTurn() {
-            if (!state.liveVoiceActive) return;
-            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const statusEl = document.getElementById("liveVoiceStatus");
-            const transcriptEl = document.getElementById("liveVoiceTranscript");
-
-            if (!SpeechRec) {
-                statusEl.textContent = "Speech recognition unavailable in this browser";
-                return;
-            }
-
-            try {
-                liveRecognition = new SpeechRec();
-                liveRecognition.lang = "en-US";
-                liveRecognition.interimResults = true;
-                statusEl.textContent = "Listening...";
-
-                let finalSpoken = "";
-                liveRecognition.onresult = (event) => {
-                    let interim = "";
-                    for (let i = event.resultIndex; i < event.results.length; i++) {
-                        if (event.results[i].isFinal) {
-                            finalSpoken += event.results[i][0].transcript;
-                        } else {
-                            interim += event.results[i][0].transcript;
-                        }
-                    }
-                    transcriptEl.textContent = finalSpoken || interim || "Listening...";
-                };
-
-                liveRecognition.onend = () => {
-                    if (!state.liveVoiceActive) return;
-                    if (finalSpoken.trim()) {
-                        statusEl.textContent = "Thinking...";
-                        sendMessage(finalSpoken.trim(), false);
-                    } else {
-                        statusEl.textContent = "Tap Start Listening to speak";
-                    }
-                };
-
-                liveRecognition.onerror = () => {
-                    statusEl.textContent = "Tap Start Listening to try again";
-                };
-
-                liveRecognition.start();
-            } catch (e) {
-                statusEl.textContent = "Tap Start Listening";
-            }
-        }
-
-        function closeLiveVoiceOverlay() {
-            state.liveVoiceActive = false;
-            if (liveRecognition) {
-                try { liveRecognition.stop(); } catch (e) {}
-            }
-            if ("speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-            }
-            document.getElementById("liveVoiceOverlay").classList.add("hidden");
-        }
-
-        // Firebase Auth & Silent Firestore Sync
+        // Firebase Auth & Profile Hydration
         function updateAuthUI(user) {
-            const dot = document.getElementById("headerStatusDot");
-            const statusText = document.getElementById("headerStatusText");
-            const signedOutCard = document.getElementById("signedOutCard");
-            const signedInCard = document.getElementById("signedInCard");
+            const dot = document.getElementById("headerSyncDot");
+            const profileBadge = document.getElementById("profileSyncBadge");
+            const navUserLabel = document.getElementById("navDrawerUserLabel");
+            const desc = document.getElementById("accountStatusDescription");
+            const signInBtn = document.getElementById("settingsOpenAuthBtn");
+            const signOutBtn = document.getElementById("settingsSignOutBtn");
 
             if (user) {
-                const firstName = (user.displayName || user.email || "Online").split(/[\s@]/)[0];
                 dot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
-                statusText.textContent = firstName;
-                signedOutCard.classList.add("hidden");
-                signedInCard.classList.remove("hidden");
-                document.getElementById("userProfileAvatar").textContent = firstName[0].toUpperCase();
-                document.getElementById("userProfileName").textContent = user.displayName || firstName;
-                document.getElementById("userProfileEmail").textContent = user.email || "Synced";
+                profileBadge.textContent = "Cloud Synced";
+                profileBadge.className = "px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold";
+                navUserLabel.textContent = user.email || user.displayName || "Student Synced";
+                desc.textContent = `Signed in as ${user.email || "Student"}. Your academic profile and study sessions are synced.`;
+                signInBtn.textContent = "Switch Account";
+                signOutBtn.classList.remove("hidden");
             } else {
                 dot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
-                statusText.textContent = "Online";
-                signedOutCard.classList.remove("hidden");
-                signedInCard.classList.add("hidden");
+                profileBadge.textContent = "Local Device";
+                profileBadge.className = "px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold";
+                navUserLabel.textContent = "Sign In / Sync Account";
+                desc.textContent = "Sign in to back up your academic profile, study sessions, and course notes across devices.";
+                signInBtn.textContent = "Sign In / Create Account";
+                signOutBtn.classList.add("hidden");
             }
         }
 
-        async function attachUserCloudSync(user) {
+        function attachUserCloudSync(user) {
             if (state.unsubChats) state.unsubChats();
             if (state.unsubProjects) state.unsubProjects();
 
@@ -1543,28 +1879,32 @@
                 lastSeenAt: serverTimestamp()
             }, { merge: true }).catch(() => {});
 
-            // Load cloud preferences if available
-            getDoc(userRef).then(snap => {
+            // Hydrate Academic Profile from users/{uid}/academicProfile/main
+            getDoc(doc(db, "users", user.uid, "academicProfile", "main")).then(snap => {
                 if (snap.exists()) {
                     const data = snap.data();
-                    if (typeof data.customInstructions === "string") {
-                        state.customInstructions = data.customInstructions;
-                        localStorage.setItem("had_instructions", state.customInstructions);
-                        document.getElementById("customInstructionsInput").value = state.customInstructions;
+                    state.profile = {
+                        fullName: data.fullName ?? state.profile.fullName,
+                        university: data.university || state.profile.university,
+                        department: data.department || state.profile.department,
+                        courseOfStudy: data.courseOfStudy || state.profile.courseOfStudy,
+                        academicLevel: data.academicLevel || state.profile.academicLevel,
+                        targetCgpa: data.targetCgpa ?? state.profile.targetCgpa
+                    };
+                    if (data.theme === "light" || data.theme === "dark") {
+                        applyTheme(data.theme);
                     }
-                    if (data.activeMode && AI_MODES.some(m => m.id === data.activeMode)) {
-                        state.activeMode = data.activeMode;
-                        localStorage.setItem("had_mode", state.activeMode);
-                        renderRightSidebar();
-                    }
+                    saveLocalState();
+                    updateDashboardTelemetry();
+                } else {
+                    syncAcademicProfileCloud().catch(() => {});
                 }
             }).catch(() => {});
 
-            // Seed initial cloud chat if user has none yet
+            // Seed initial chat if user has none in Firestore yet
             getDocs(collection(db, "users", user.uid, "chats")).then(snap => {
                 if (snap.empty) {
-                    const current = getCurrentSession();
-                    syncSessionCloud(current).catch(() => {});
+                    syncSessionCloud(getCurrentSession()).catch(() => {});
                 }
             }).catch(() => {});
 
@@ -1579,25 +1919,157 @@
                         state.currentSessionId = state.sessions[0].id;
                     }
                     saveLocalState();
-                    renderLeftSidebar();
+                    renderSessionsDrawer();
                     renderMessages();
+                    updateDashboardTelemetry();
                 }
             }, () => {});
 
-            // Listen to user's projects
+            // Listen to user's course folders
             state.unsubProjects = onSnapshot(collection(db, "users", user.uid, "projects"), (snapshot) => {
                 const set = new Set(["General"]);
                 snapshot.forEach(d => {
                     if (d.data()?.name) set.add(d.data().name);
                 });
-                state.projects = Array.from(set);
+                state.folders = Array.from(set);
                 saveLocalState();
-                renderLeftSidebar();
+                renderSessionsDrawer();
             }, () => {});
         }
 
-        // Bind All UI Events
+        // Bind All Events
         function bindEvents() {
+            // Header Controls
+            document.getElementById("headerBrandHomeBtn").addEventListener("click", () => switchSection("home"));
+            document.getElementById("headerTutorBtn").addEventListener("click", () => switchSection("tutor"));
+            document.getElementById("headerThemeBtn").addEventListener("click", () => {
+                applyTheme(state.theme === "dark" ? "light" : "dark");
+                syncAcademicProfileCloud().catch(() => {});
+            });
+
+            // 12-Section Navigation Drawer
+            const navDrawer = document.getElementById("mainNavDrawer");
+            document.getElementById("openNavDrawerBtn").addEventListener("click", () => navDrawer.classList.remove("hidden"));
+            document.getElementById("closeNavDrawerBtn").addEventListener("click", () => navDrawer.classList.add("hidden"));
+            document.getElementById("mainNavBackdrop").addEventListener("click", () => navDrawer.classList.add("hidden"));
+
+            document.getElementById("twelveSectionNavList").addEventListener("click", (e) => {
+                const btn = e.target.closest(".nav-drawer-item");
+                if (!btn) return;
+                switchSection(btn.dataset.navId);
+                navDrawer.classList.add("hidden");
+            });
+
+            document.getElementById("navDrawerAccountBtn").addEventListener("click", () => {
+                navDrawer.classList.add("hidden");
+                document.getElementById("authModal").classList.remove("hidden");
+            });
+
+            // Dashboard & Section Jump Cards
+            document.addEventListener("click", (e) => {
+                const jumpBtn = e.target.closest(".nav-jump");
+                if (jumpBtn && jumpBtn.dataset.nav) {
+                    switchSection(jumpBtn.dataset.nav);
+                    return;
+                }
+                const lectureBtn = e.target.closest(".launch-lecture-btn");
+                if (lectureBtn) {
+                    launchInTutor(lectureBtn.dataset.subject || null, lectureBtn.dataset.prompt || "", true);
+                }
+            });
+
+            // Sessions & Folders Right Drawer
+            const sessionsDrawer = document.getElementById("sessionsDrawer");
+            document.getElementById("openSessionsDrawerBtn").addEventListener("click", () => {
+                renderSessionsDrawer();
+                sessionsDrawer.classList.remove("hidden");
+            });
+            document.getElementById("closeSessionsDrawerBtn").addEventListener("click", () => sessionsDrawer.classList.add("hidden"));
+            document.getElementById("sessionsBackdrop").addEventListener("click", () => sessionsDrawer.classList.add("hidden"));
+
+            document.getElementById("drawerNewSessionBtn").addEventListener("click", () => {
+                createChatSession(true);
+                switchSection("tutor");
+                sessionsDrawer.classList.add("hidden");
+            });
+
+            document.getElementById("newFolderQuickBtn").addEventListener("click", () => {
+                const name = state.activeSubject;
+                if (!state.folders.includes(name)) {
+                    state.folders.push(name);
+                    saveLocalState();
+                    if (state.user) {
+                        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+                        setDoc(doc(db, "users", state.user.uid, "projects", slug), { name, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+                    }
+                }
+                state.selectedFolder = name;
+                renderSessionsDrawer();
+                showToast(`Folder added: ${name}`);
+            });
+
+            document.getElementById("folderPillsContainer").addEventListener("click", (e) => {
+                const pill = e.target.closest(".folder-pill");
+                if (pill) {
+                    state.selectedFolder = pill.dataset.folder;
+                    renderSessionsDrawer();
+                }
+            });
+
+            document.getElementById("sessionsHistoryList").addEventListener("click", (e) => {
+                const delBtn = e.target.closest(".del-session-btn");
+                if (delBtn) {
+                    const id = delBtn.dataset.delId;
+                    state.sessions = state.sessions.filter(s => s.id !== id);
+                    if (state.user) deleteDoc(doc(db, "users", state.user.uid, "chats", id)).catch(() => {});
+                    if (state.sessions.length === 0) createChatSession(true);
+                    else if (state.currentSessionId === id) state.currentSessionId = state.sessions[0].id;
+                    saveLocalState();
+                    renderSessionsDrawer();
+                    renderMessages();
+                    updateDashboardTelemetry();
+                    return;
+                }
+                const selBtn = e.target.closest(".select-session-btn");
+                if (selBtn) {
+                    state.currentSessionId = selBtn.dataset.sessionId;
+                    renderSessionsDrawer();
+                    renderMessages();
+                    switchSection("tutor");
+                    sessionsDrawer.classList.add("hidden");
+                }
+            });
+
+            // Tutor Subject & Depth Controls
+            document.getElementById("tutorSubjectSelect").addEventListener("change", (e) => {
+                state.activeSubject = e.target.value;
+                localStorage.setItem("had_subject", state.activeSubject);
+                document.getElementById("tutorActiveCourseBadge").textContent = state.activeSubject;
+            });
+
+            document.getElementById("tutorLevelSelect").addEventListener("change", (e) => {
+                state.teachingLevel = e.target.value;
+                localStorage.setItem("had_teach_level", state.teachingLevel);
+            });
+
+            document.getElementById("tutorNewSessionBtn").addEventListener("click", () => {
+                createChatSession(true);
+                showToast("New study session started");
+            });
+
+            document.querySelectorAll(".tutor-prompt-chip").forEach(chip => {
+                chip.addEventListener("click", () => sendMessage(chip.dataset.quick, false));
+            });
+
+            document.querySelectorAll(".pedagogy-chip").forEach(chip => {
+                chip.addEventListener("click", () => {
+                    const input = document.getElementById("messageInput");
+                    input.value = chip.dataset.prefix + input.value;
+                    input.focus();
+                });
+            });
+
+            // Composer Input & Attachments
             const input = document.getElementById("messageInput");
             input.addEventListener("input", () => {
                 input.style.height = "auto";
@@ -1611,36 +2083,15 @@
             });
             document.getElementById("sendOrStopBtn").addEventListener("click", () => sendMessage());
 
-            // Welcome starter cards
-            document.querySelectorAll(".starter-card").forEach(card => {
-                card.addEventListener("click", () => {
-                    if (card.dataset.action === "photo") {
-                        document.getElementById("photoFileInput").click();
-                    } else if (card.dataset.starter) {
-                        sendMessage(card.dataset.starter, false);
-                    }
-                });
-            });
-
-            // Photo & Voice Composer Controls
-            document.getElementById("uploadPhotoBtn").addEventListener("click", () => {
-                document.getElementById("photoFileInput").click();
-            });
-            document.getElementById("photoFileInput").addEventListener("change", (e) => {
-                attachPhotoFile(e.target.files?.[0]);
-            });
+            document.getElementById("uploadPhotoBtn").addEventListener("click", () => document.getElementById("photoFileInput").click());
+            document.getElementById("docsQuickSlideBtn").addEventListener("click", () => document.getElementById("photoFileInput").click());
+            document.getElementById("photoFileInput").addEventListener("change", (e) => attachPhotoFile(e.target.files?.[0]));
             document.getElementById("removeAttachmentBtn").addEventListener("click", clearPhotoAttachment);
             document.getElementById("dictateMicBtn").addEventListener("click", startDictation);
 
-            // Delegated Message Actions
+            // Message Bubble Actions
             document.getElementById("messagesList").addEventListener("click", (e) => {
-                const retryBtn = e.target.closest(".retry-btn");
-                if (retryBtn) {
-                    sendMessage(null, true);
-                    return;
-                }
-                const regenBtn = e.target.closest(".regenerate-btn");
-                if (regenBtn) {
+                if (e.target.closest(".retry-btn") || e.target.closest(".regenerate-btn")) {
                     sendMessage(null, true);
                     return;
                 }
@@ -1651,7 +2102,7 @@
                 }
                 const copyBtn = e.target.closest(".copy-reply-btn");
                 if (copyBtn) {
-                    copyToClipboard(decodeURIComponent(copyBtn.dataset.copy || ""), "Response copied");
+                    copyToClipboard(decodeURIComponent(copyBtn.dataset.copy || ""), "Explanation copied");
                     return;
                 }
                 const codeBtn = e.target.closest(".copy-code-btn");
@@ -1660,236 +2111,59 @@
                 }
             });
 
-            // Left Sidebar Drawer Controls
-            const leftDrawer = document.getElementById("leftSidebarDrawer");
-            document.getElementById("openLeftSidebarBtn").addEventListener("click", () => leftDrawer.classList.remove("hidden"));
-            document.getElementById("closeLeftSidebarBtn").addEventListener("click", () => leftDrawer.classList.add("hidden"));
-            document.getElementById("leftSidebarBackdrop").addEventListener("click", () => leftDrawer.classList.add("hidden"));
-
-            document.getElementById("headerNewChatBtn").addEventListener("click", () => createChatSession(true));
-            document.getElementById("leftNewChatBtn").addEventListener("click", () => {
-                createChatSession(true);
-                leftDrawer.classList.add("hidden");
+            // Progress Recent Sessions Click
+            document.getElementById("progressRecentList").addEventListener("click", (e) => {
+                const btn = e.target.closest(".prog-session-btn");
+                if (!btn) return;
+                state.currentSessionId = btn.dataset.openSession;
+                renderMessages();
+                switchSection("tutor");
             });
 
-            document.getElementById("chatSearchInput").addEventListener("input", (e) => {
-                state.searchQuery = e.target.value;
-                renderLeftSidebar();
+            // Settings & Student Academic Profile Form
+            document.getElementById("setAtbuQuickBtn").addEventListener("click", () => {
+                document.getElementById("profUniversity").value = "Abubakar Tafawa Balewa University (ATBU), Bauchi";
+                document.getElementById("profDepartment").value = "Public Health";
+                document.getElementById("profCourseOfStudy").value = "B.Tech. Public Health";
             });
 
-            document.getElementById("projectFilterPills").addEventListener("click", (e) => {
-                const pill = e.target.closest(".project-pill");
-                if (pill) {
-                    state.selectedProject = pill.dataset.project;
-                    renderLeftSidebar();
-                }
-            });
-
-            // Left Sidebar Chat Open & Manage
-            const handleChatListClick = (e) => {
-                const manageBtn = e.target.closest(".manage-chat-btn");
-                if (manageBtn) {
-                    const id = manageBtn.dataset.manageId;
-                    const session = state.sessions.find(s => s.id === id);
-                    if (!session) return;
-                    state.managedSessionId = id;
-                    document.getElementById("renameChatInput").value = session.title || "";
-                    const projSelect = document.getElementById("assignProjectSelect");
-                    projSelect.innerHTML = state.projects.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
-                    projSelect.value = session.project || "General";
-                    document.getElementById("togglePinChatBtn").textContent = session.pinned ? "Unpin Chat" : "Pin Chat";
-                    document.getElementById("chatManageModal").classList.remove("hidden");
-                    return;
-                }
-                const openBtn = e.target.closest(".open-chat-btn");
-                if (openBtn) {
-                    state.currentSessionId = openBtn.dataset.openId;
-                    renderLeftSidebar();
-                    renderMessages();
-                    leftDrawer.classList.add("hidden");
-                }
-            };
-            document.getElementById("pinnedChatsList").addEventListener("click", handleChatListClick);
-            document.getElementById("recentChatsList").addEventListener("click", handleChatListClick);
-
-            // Manage Conversation Modal
-            const manageModal = document.getElementById("chatManageModal");
-            const closeManage = () => manageModal.classList.add("hidden");
-            document.getElementById("closeChatManageBtn").addEventListener("click", closeManage);
-            document.getElementById("chatManageBackdrop").addEventListener("click", closeManage);
-
-            document.getElementById("togglePinChatBtn").addEventListener("click", () => {
-                const session = state.sessions.find(s => s.id === state.managedSessionId);
-                if (!session) return;
-                session.pinned = !session.pinned;
+            document.getElementById("saveAcademicProfileBtn").addEventListener("click", async () => {
+                state.profile = {
+                    fullName: document.getElementById("profFullName").value.trim(),
+                    university: document.getElementById("profUniversity").value.trim() || "Abubakar Tafawa Balewa University (ATBU), Bauchi",
+                    department: document.getElementById("profDepartment").value.trim() || "Public Health",
+                    courseOfStudy: document.getElementById("profCourseOfStudy").value.trim() || "B.Tech. Public Health",
+                    academicLevel: document.getElementById("profAcademicLevel").value,
+                    targetCgpa: document.getElementById("profTargetCgpa").value.trim()
+                };
                 saveLocalState();
-                renderLeftSidebar();
-                syncSessionCloud(session).catch(() => {});
-                closeManage();
-                showToast(session.pinned ? "Chat pinned" : "Chat unpinned");
+                updateDashboardTelemetry();
+                await syncAcademicProfileCloud().catch(() => {});
+                showToast("Student academic profile saved");
             });
 
-            document.getElementById("saveManagedChatBtn").addEventListener("click", () => {
-                const session = state.sessions.find(s => s.id === state.managedSessionId);
-                if (!session) return;
-                const newTitle = document.getElementById("renameChatInput").value.trim();
-                const newProj = document.getElementById("assignProjectSelect").value;
-                if (newTitle) session.title = newTitle;
-                session.project = newProj || "General";
-                saveLocalState();
-                renderLeftSidebar();
-                syncSessionCloud(session).catch(() => {});
-                closeManage();
-                showToast("Conversation updated");
+            document.getElementById("themeDarkChoiceBtn").addEventListener("click", () => {
+                applyTheme("dark");
+                syncAcademicProfileCloud().catch(() => {});
+            });
+            document.getElementById("themeLightChoiceBtn").addEventListener("click", () => {
+                applyTheme("light");
+                syncAcademicProfileCloud().catch(() => {});
             });
 
-            document.getElementById("deleteManagedChatBtn").addEventListener("click", () => {
-                const id = state.managedSessionId;
-                state.sessions = state.sessions.filter(s => s.id !== id);
-                if (state.user) {
-                    deleteDoc(doc(db, "users", state.user.uid, "chats", id)).catch(() => {});
-                }
-                if (state.sessions.length === 0) {
-                    createChatSession(true);
-                } else {
-                    if (state.currentSessionId === id) {
-                        state.currentSessionId = state.sessions[0].id;
-                    }
-                    saveLocalState();
-                    renderLeftSidebar();
-                    renderMessages();
-                }
-                closeManage();
-                showToast("Chat deleted");
-            });
-
-            // Create Project Modal
-            const projectModal = document.getElementById("createProjectModal");
-            const closeProjModal = () => projectModal.classList.add("hidden");
-            document.getElementById("openCreateProjectBtn").addEventListener("click", () => {
-                document.getElementById("projectNameInput").value = "";
-                projectModal.classList.remove("hidden");
-            });
-            document.getElementById("closeCreateProjectBtn").addEventListener("click", closeProjModal);
-            document.getElementById("cancelCreateProjectBtn").addEventListener("click", closeProjModal);
-            document.getElementById("createProjectBackdrop").addEventListener("click", closeProjModal);
-
-            document.getElementById("confirmCreateProjectBtn").addEventListener("click", () => {
-                const name = document.getElementById("projectNameInput").value.trim();
-                if (!name) return;
-                if (!state.projects.includes(name)) {
-                    state.projects.push(name);
-                    saveLocalState();
-                    syncProjectCloud(name).catch(() => {});
-                }
-                state.selectedProject = name;
-                renderLeftSidebar();
-                closeProjModal();
-                showToast(`Project "${name}" created`);
-            });
-
-            // Right Sidebar AI Studio Controls
-            const rightDrawer = document.getElementById("rightSidebarDrawer");
-            const openRightSidebar = () => rightDrawer.classList.remove("hidden");
-            document.getElementById("openRightSidebarBtn").addEventListener("click", openRightSidebar);
-            document.getElementById("composerModeBadge").addEventListener("click", openRightSidebar);
-            document.getElementById("closeRightSidebarBtn").addEventListener("click", () => rightDrawer.classList.add("hidden"));
-            document.getElementById("rightSidebarBackdrop").addEventListener("click", () => rightDrawer.classList.add("hidden"));
-
-            document.getElementById("aiModeCardsList").addEventListener("click", (e) => {
-                const card = e.target.closest(".ai-mode-card");
-                if (!card) return;
-                state.activeMode = card.dataset.mode;
-                localStorage.setItem("had_mode", state.activeMode);
-                renderRightSidebar();
-                syncPreferencesCloud().catch(() => {});
-                showToast(`Mode: ${state.activeMode}`);
-            });
-
-            document.getElementById("saveInstructionsBtn").addEventListener("click", () => {
-                state.customInstructions = document.getElementById("customInstructionsInput").value.trim();
-                localStorage.setItem("had_instructions", state.customInstructions);
-                syncPreferencesCloud().catch(() => {});
-                showToast("Personal memory saved");
-            });
-
-            document.getElementById("studioVoiceSelect").addEventListener("change", (e) => {
+            document.getElementById("settingsVoiceSelect").addEventListener("change", (e) => {
                 state.voiceName = e.target.value;
                 localStorage.setItem("had_voice", state.voiceName);
             });
 
-            document.getElementById("studioSpeedSlider").addEventListener("input", (e) => {
-                state.speechSpeed = parseFloat(e.target.value);
-                document.getElementById("studioSpeedLabel").textContent = state.speechSpeed.toFixed(1) + "x";
-                localStorage.setItem("had_speed", String(state.speechSpeed));
-            });
-
-            document.getElementById("studioAutoSpeakToggle").addEventListener("change", (e) => {
+            document.getElementById("settingsAutoSpeakToggle").addEventListener("change", (e) => {
                 state.autoSpeak = e.target.checked;
                 localStorage.setItem("had_autospeak", String(state.autoSpeak));
             });
 
-            // Live Voice Mode Overlay
-            const openLiveVoice = () => {
-                rightDrawer.classList.add("hidden");
-                state.liveVoiceActive = true;
-                document.getElementById("liveVoiceStatus").textContent = "Listening...";
-                document.getElementById("liveVoiceTranscript").textContent = "Speak naturally...";
-                document.getElementById("liveVoiceOverlay").classList.remove("hidden");
-                startLiveVoiceTurn();
-            };
-            document.getElementById("openLiveVoiceModalBtn").addEventListener("click", openLiveVoice);
-            document.getElementById("quickLiveVoiceBtn").addEventListener("click", openLiveVoice);
-            document.getElementById("liveVoiceListenBtn").addEventListener("click", () => {
-                state.liveVoiceActive = true;
-                startLiveVoiceTurn();
-            });
-            document.getElementById("liveVoiceStopBtn").addEventListener("click", closeLiveVoiceOverlay);
-            document.getElementById("closeLiveVoiceBtn").addEventListener("click", closeLiveVoiceOverlay);
-
-            // Chat Actions (Export .md, Copy Transcript, Clear Conversation)
-            document.getElementById("exportMarkdownBtn").addEventListener("click", () => {
-                const session = getCurrentSession();
-                const md = `# ${session.title}\n\n` + (session.messages || [])
-                    .map(m => `### ${m.role === "user" ? "You" : "HAD SUPER INTELLIGENT"}\n${m.text}`)
-                    .join("\n\n---\n\n");
-                const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = `${(session.title || "chat").replace(/[^a-z0-9]+/gi, "_")}.md`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showToast("Exported chat (.md)");
-            });
-
-            document.getElementById("copyTranscriptBtn").addEventListener("click", () => {
-                const session = getCurrentSession();
-                const transcript = (session.messages || [])
-                    .map(m => `${m.role === "user" ? "You" : "HAD SUPER INTELLIGENT"}:\n${m.text}`)
-                    .join("\n\n");
-                copyToClipboard(transcript || "Empty conversation", "Transcript copied");
-            });
-
-            document.getElementById("clearConversationBtn").addEventListener("click", () => {
-                const session = getCurrentSession();
-                session.messages = [];
-                session.title = "New Chat";
-                session.updatedAt = Date.now();
-                saveLocalState();
-                renderLeftSidebar();
-                renderMessages();
-                syncSessionCloud(session).catch(() => {});
-                rightDrawer.classList.add("hidden");
-                showToast("Conversation cleared");
-            });
-
-            // Auth Modal Controls
+            // Auth Modal
             const authModal = document.getElementById("authModal");
-            document.getElementById("openAuthModalBtn").addEventListener("click", () => {
-                leftDrawer.classList.add("hidden");
+            document.getElementById("settingsOpenAuthBtn").addEventListener("click", () => {
                 document.getElementById("authFeedbackBox").classList.add("hidden");
                 authModal.classList.remove("hidden");
             });
@@ -1902,16 +2176,16 @@
 
             tabSignIn.addEventListener("click", () => {
                 state.isSignUp = false;
-                tabSignIn.className = "py-2 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold";
-                tabCreate.className = "py-2 rounded-lg text-slate-400 text-xs font-bold";
+                tabSignIn.className = "py-2 rounded-lg bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-bold";
+                tabCreate.className = "py-2 rounded-lg text-slate-500 text-xs font-bold";
                 emailSubmit.textContent = "Sign In";
             });
 
             tabCreate.addEventListener("click", () => {
                 state.isSignUp = true;
-                tabCreate.className = "py-2 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold";
-                tabSignIn.className = "py-2 rounded-lg text-slate-400 text-xs font-bold";
-                emailSubmit.textContent = "Create Account";
+                tabCreate.className = "py-2 rounded-lg bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-bold";
+                tabSignIn.className = "py-2 rounded-lg text-slate-500 text-xs font-bold";
+                emailSubmit.textContent = "Create Student Account";
             });
 
             document.getElementById("authEmailForm").addEventListener("submit", async (e) => {
@@ -1925,7 +2199,7 @@
                 try {
                     if (state.isSignUp) {
                         await createUserWithEmailAndPassword(auth, email, pass);
-                        showToast("Account created");
+                        showToast("Student account created");
                     } else {
                         await signInWithEmailAndPassword(auth, email, pass);
                         showToast("Signed in");
@@ -1965,30 +2239,28 @@
                 }
             });
 
-            document.getElementById("signOutBtn").addEventListener("click", async () => {
+            document.getElementById("settingsSignOutBtn").addEventListener("click", async () => {
                 await signOut(auth);
                 showToast("Signed out");
             });
         }
 
-        // Bootstrap Application
+        // Bootstrap Platform
         function bootstrap() {
             loadLocalState();
-            document.getElementById("customInstructionsInput").value = state.customInstructions;
-            document.getElementById("studioSpeedSlider").value = String(state.speechSpeed);
-            document.getElementById("studioSpeedLabel").textContent = state.speechSpeed.toFixed(1) + "x";
-            document.getElementById("studioAutoSpeakToggle").checked = state.autoSpeak;
+            applyTheme(state.theme);
+            populateStaticModules();
+            renderMainNavDrawer();
+            updateDashboardTelemetry();
+            renderMessages();
+            document.getElementById("settingsAutoSpeakToggle").checked = state.autoSpeak;
 
             loadVoices();
             if ("speechSynthesis" in window) {
                 window.speechSynthesis.onvoiceschanged = loadVoices;
             }
 
-            renderLeftSidebar();
-            renderRightSidebar();
-            renderMessages();
             bindEvents();
-
             getRedirectResult(auth).catch(() => {});
 
             onAuthStateChanged(auth, (user) => {
