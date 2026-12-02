@@ -142,7 +142,7 @@
     .btn-accent { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.35); color: var(--accent); }
     .btn-purple { background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.35); color: var(--purple); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); color: #f87171; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
     input, select, textarea {
@@ -194,18 +194,84 @@
     .bnav-btn.active { color: var(--primary); }
     .bnav-icon { font-size: 18px; }
 
-    /* Tutor Chat */
-    .chat-box { display: flex; flex-direction: column; gap: 11px; min-height: 260px; max-height: 52dvh; overflow-y: auto; padding: 4px 2px; }
-    .msg { max-width: 90%; padding: 11px 13px; border-radius: 15px; font-size: 14px; line-height: 1.52; white-space: pre-wrap; word-break: break-word; }
-    .msg.user { align-self: flex-end; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-bottom-right-radius: 4px; }
-    .msg.ai { align-self: flex-start; background: var(--bg-elev); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .msg-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    /* UPGRADED AI CHAT BOX & RICH FORMATTING */
+    .chat-box { display: flex; flex-direction: column; gap: 13px; min-height: 280px; max-height: 55dvh; overflow-y: auto; padding: 4px 2px; }
+    .msg { max-width: 94%; padding: 12px 14px; border-radius: 16px; font-size: 14px; line-height: 1.58; word-break: break-word; }
+    .msg.user {
+      align-self: flex-end; background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+    }
+    .msg.ai {
+      align-self: flex-start; width: 100%;
+      background: linear-gradient(180deg, var(--bg-elev), rgba(17, 29, 53, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-left: 3.5px solid var(--primary);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.25);
+    }
+    html[data-theme="light"] .msg.ai {
+      background: #ffffff;
+      border-color: rgba(5, 150, 105, 0.25);
+    }
+    .ai-msg-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 8px; margin-bottom: 9px;
+      border-bottom: 1px solid var(--border); font-size: 11px;
+    }
+    .ai-msg-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-weight: 800; color: var(--primary); letter-spacing: 0.3px;
+    }
+    .ai-msg-time { color: var(--muted); font-size: 10.5px; }
+
+    /* Clean Rich Elements inside AI Reply */
+    .ai-rich-body p { margin: 0 0 9px; }
+    .ai-rich-body p:last-child { margin-bottom: 0; }
+    .ai-rich-h {
+      font-size: 14.5px; font-weight: 800; color: var(--accent);
+      margin: 12px 0 6px; padding-bottom: 3px;
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.25);
+    }
+    .ai-rich-h:first-child { margin-top: 0; }
+    .ai-rich-ul { margin: 6px 0 10px; padding-left: 18px; }
+    .ai-rich-ul li { margin-bottom: 6px; }
+    .ai-rich-ul li::marker { color: var(--primary); font-weight: 800; }
+    .ai-step-card {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 7px;
+    }
+    .ai-step-num {
+      display: inline-block; background: var(--primary); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+      margin-right: 6px;
+    }
+    .page-cite-pill {
+      display: inline-block; padding: 1px 7px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.16); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+    .ai-code-wrap {
+      background: #050a14; color: #e2e8f0; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; margin: 8px 0; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+    }
+    .ai-inline-code {
+      background: rgba(148, 163, 184, 0.16); padding: 1px 5px; border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+    }
+    .msg-actions {
+      display: flex; gap: 6px; margin-top: 11px; padding-top: 9px;
+      border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
     .composer { display: flex; gap: 7px; align-items: flex-end; margin-top: 10px; }
     .composer textarea { min-height: 44px; max-height: 110px; resize: none; }
 
     /* Canvas / Artifacts Frame */
     .canvas-frame {
-      width: 100%; height: 340px; border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; height: 360px; border: 1px solid var(--border); border-radius: 12px;
       background: #ffffff;
     }
     .code-editor {
@@ -351,7 +417,7 @@
       </div>
     </section>
 
-    <!-- 2. HAD SUPER INTELLIGENT AI WORKSPACE (GEMINI + CHATGPT + CLAUDE FEATURES) -->
+    <!-- 2. HAD SUPER INTELLIGENT AI WORKSPACE -->
     <section class="section" id="sec-tutor">
       <div class="card">
         <div class="card-title">
@@ -362,7 +428,6 @@
           </div>
         </div>
 
-        <!-- Intelligence Engine & Persona Selectors -->
         <div class="grid-2">
           <div>
             <label>Intelligence Engine (Reasoning Mode)</label>
@@ -427,7 +492,7 @@
       </div>
     </section>
 
-    <!-- NEW: INTERACTIVE CANVAS & ARTIFACTS STUDIO (CLAUDE ARTIFACTS / CHATGPT CANVAS) -->
+    <!-- 3. INTERACTIVE CANVAS & ARTIFACTS STUDIO -->
     <section class="section" id="sec-canvas">
       <div class="card">
         <div class="card-title">
@@ -438,7 +503,7 @@
             <button class="btn btn-sm" onclick="downloadCanvasFile()">⬇️ Download HTML</button>
           </div>
         </div>
-        <p class="card-sub">Generate, edit, and preview interactive HTML apps, epidemiological calculators, study flashcards, or formatted academic reports live on your phone.</p>
+        <p class="card-sub">Generate, edit, and preview interactive HTML apps, epidemiological calculators, study flashcards, or clean formatted study sheets live on your phone.</p>
         <div style="display:flex; gap:7px; margin-bottom:10px;">
           <input type="text" id="canvasAiPrompt" placeholder="e.g. Build an interactive BMI & Malnutrition MUAC Screening Calculator" />
           <button class="btn btn-purple" id="generateCanvasBtn" onclick="generateCanvasArtifact()">✨ Generate</button>
@@ -456,7 +521,7 @@
       </div>
     </section>
 
-    <!-- 3. PUBLIC HEALTH RESEARCH LAB -->
+    <!-- 4. PUBLIC HEALTH RESEARCH LAB -->
     <section class="section" id="sec-research">
       <div class="card">
         <div class="card-title"><span>🔬 Public Health Sample Size Calculator</span></div>
@@ -528,11 +593,11 @@
           <button class="btn btn-accent" onclick="runResearchTool('questionnaire')">📝 Draft Questionnaire</button>
           <button class="btn" onclick="runResearchTool('analysis')">📈 SPSS / Excel Analysis Plan</button>
         </div>
-        <div id="researchOutput" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55; white-space:pre-wrap;"></div>
+        <div id="researchOutput" class="ai-rich-body" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55;"></div>
       </div>
     </section>
 
-    <!-- 4. ENGLISH LANGUAGE ACADEMY -->
+    <!-- 5. ENGLISH LANGUAGE ACADEMY -->
     <section class="section" id="sec-english">
       <div class="card">
         <div class="card-title"><span>🗣️ Patient English & Academic Communication Coach</span></div>
@@ -544,7 +609,7 @@
           <button class="btn btn-accent" onclick="runEnglishCoach('academic')">🎓 Upgrade to Academic English</button>
           <button class="btn" onclick="runEnglishCoach('lesson')">📖 Today's Daily English Lesson</button>
         </div>
-        <div id="englishOutput" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55; white-space:pre-wrap;"></div>
+        <div id="englishOutput" class="ai-rich-body" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55;"></div>
       </div>
 
       <div class="card">
@@ -563,7 +628,7 @@
       </div>
     </section>
 
-    <!-- 5. PROFESSIONAL SKILLS ACADEMY -->
+    <!-- 6. PROFESSIONAL SKILLS ACADEMY -->
     <section class="section" id="sec-skills">
       <div class="card">
         <div class="card-title"><span>💼 Public Health & Digital Skills Academy</span></div>
@@ -592,11 +657,11 @@
           <button class="btn btn-primary" onclick="generateCareerDoc('cv')">📋 Generate ATS CV</button>
           <button class="btn btn-accent" onclick="generateCareerDoc('cover')">✉️ Write Cover Letter</button>
         </div>
-        <div id="careerOutput" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55; white-space:pre-wrap;"></div>
+        <div id="careerOutput" class="ai-rich-body" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55;"></div>
       </div>
     </section>
 
-    <!-- 6. EXCEL LEARNING CENTRE -->
+    <!-- 7. EXCEL LEARNING CENTRE -->
     <section class="section" id="sec-excel">
       <div class="card">
         <div class="card-title"><span>📊 Public Health Epidemiology & Excel Sandbox</span></div>
@@ -622,7 +687,7 @@
       </div>
     </section>
 
-    <!-- 7. CBT EXAMINATION CENTRE -->
+    <!-- 8. CBT EXAMINATION CENTRE -->
     <section class="section" id="sec-cbt">
       <div class="card" id="cbtSetupCard">
         <div class="card-title"><span>📝 CBT Examination Centre</span></div>
@@ -702,7 +767,7 @@
       </div>
     </section>
 
-    <!-- 8. DIGITAL ACADEMIC LIBRARY -->
+    <!-- 9. DIGITAL ACADEMIC LIBRARY -->
     <section class="section" id="sec-library">
       <div class="card">
         <div class="card-title"><span>📚 Open-Access Public Health Digital Library</span></div>
@@ -729,7 +794,7 @@
       <div id="libraryGrid"></div>
     </section>
 
-    <!-- 9. MY DOCUMENTS (PDF & HANDOUT ANALYZER) -->
+    <!-- 10. MY DOCUMENTS (PDF & HANDOUT ANALYZER) -->
     <section class="section" id="sec-documents">
       <div class="card">
         <div class="card-title"><span>📄 AI Document & PDF Analysis Studio</span></div>
@@ -755,7 +820,7 @@
           <input type="text" id="docQuestionInput" placeholder="Ask a question about this document (answers cite [Page X])..." />
           <button class="btn btn-primary" onclick="askActiveDocument()">Ask</button>
         </div>
-        <div id="docAnalysisOutput" style="display:none; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55; white-space:pre-wrap; margin-bottom:10px;"></div>
+        <div id="docAnalysisOutput" class="ai-rich-body" style="display:none; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55; margin-bottom:10px;"></div>
         <div id="docFlashcardBox" style="display:none; margin-bottom:10px;"></div>
         <div class="card-title" style="font-size:13.5px; margin-top:8px;"><span>📖 Extracted Pages</span></div>
         <div id="docPagesContainer" style="max-height:240px; overflow-y:auto;"></div>
@@ -767,7 +832,7 @@
       </div>
     </section>
 
-    <!-- 10. MY ACADEMIC PROGRESS -->
+    <!-- 11. MY ACADEMIC PROGRESS -->
     <section class="section" id="sec-progress">
       <div class="card">
         <div class="card-title"><span>📈 Academic Mastery & Performance Analytics</span></div>
@@ -778,7 +843,7 @@
       </div>
     </section>
 
-    <!-- 11. PERSONAL ACADEMIC ASSISTANT -->
+    <!-- 12. PERSONAL ACADEMIC ASSISTANT -->
     <section class="section" id="sec-assistant">
       <div class="card">
         <div class="card-title"><span>🗓️ Personal Academic Assistant & Timetable</span></div>
@@ -797,7 +862,7 @@
           <button class="btn btn-accent" onclick="generateAiStudyPlan()">✨ AI Weekly Study Plan</button>
           <button class="btn" onclick="generateWeeklyReport()">📊 Weekly Progress Report</button>
         </div>
-        <div id="assistantAiOutput" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55; white-space:pre-wrap;"></div>
+        <div id="assistantAiOutput" class="ai-rich-body" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55;"></div>
       </div>
 
       <div class="card">
@@ -806,7 +871,7 @@
       </div>
     </section>
 
-    <!-- 12. SETTINGS, STUDENT PROFILE & CUSTOM AI MEMORY -->
+    <!-- 13. SETTINGS, STUDENT PROFILE & CUSTOM AI MEMORY -->
     <section class="section" id="sec-settings">
       <div class="card">
         <div class="card-title"><span>🎓 Student Academic Profile</span></div>
@@ -889,7 +954,6 @@
 
     <p class="card-sub" id="authModalSub" style="margin-bottom:8px;">Sign in to sync your ATBU academic profile, PDFs, CBT scores, and AI chats.</p>
 
-    <!-- FULL NAME FIELDS SHOWN WHEN "CREATE ACCOUNT" IS SELECTED -->
     <div id="signUpNameFields" style="display:none;">
       <div class="grid-2">
         <div>
@@ -973,6 +1037,116 @@
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+
+  /* ============================================================================
+     RICH AI FORMATTER — REMOVES ALL RAW '*' AND '#' SYMBOLS & STYLES OUTPUT
+  ============================================================================ */
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function stripAsterisksPlain(raw) {
+    return String(raw || "")
+      .replace(/^#{1,6}\s*/gm, "")
+      .replace(/\*{1,3}([^*\n]+?)\*{1,3}/g, "$1")
+      .replace(/^\s*[\*\-]\s+/gm, "• ")
+      .replace(/\*/g, "")
+      .trim();
+  }
+
+  function formatInlineRich(text) {
+    let s = escapeHtml(text);
+    // Bold (***text*** or **text**)
+    s = s.replace(/\*{2,3}(.+?)\*{2,3}/g, "<strong>$1</strong>");
+    // Italic (*text*)
+    s = s.replace(/\*([^*\s][^*]*?)\*/g, "<em>$1</em>");
+    // Inline code (`code`)
+    s = s.replace(/`([^`]+?)`/g, '<code class="ai-inline-code">$1</code>');
+    // Citation pills [Page X]
+    s = s.replace(/\[Page\s*([^\]]+)\]/gi, '<span class="page-cite-pill">📄 Page $1</span>');
+    // Remove any remaining stray asterisks so none ever appear in the UI
+    s = s.replace(/\*/g, "");
+    return s;
+  }
+
+  function formatRichResponse(rawText) {
+    if (!rawText) return "";
+    // Extract fenced code blocks first so code is preserved intact
+    const codeBlocks = [];
+    let processed = String(rawText).replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = codeBlocks.length;
+      codeBlocks.push(`<pre class="ai-code-wrap"><code>${escapeHtml(code.trim())}</code></pre>`);
+      return `@@CODEBLOCK_${idx}@@`;
+    });
+
+    const lines = processed.split(/\r?\n/);
+    let htmlParts = [];
+    let inList = false;
+
+    const closeList = () => {
+      if (inList) {
+        htmlParts.push("</ul>");
+        inList = false;
+      }
+    };
+
+    for (let rawLine of lines) {
+      const line = rawLine.trim();
+
+      if (!line) {
+        closeList();
+        continue;
+      }
+
+      // Placeholder for code block
+      const codeMatch = line.match(/^@@CODEBLOCK_(\d+)@@$/);
+      if (codeMatch) {
+        closeList();
+        htmlParts.push(codeBlocks[Number(codeMatch[1])]);
+        continue;
+      }
+
+      // Headings (#### Title, ### Title, ## Title)
+      const hMatch = line.match(/^#{1,6}\s+(.+)$/);
+      if (hMatch) {
+        closeList();
+        htmlParts.push(`<div class="ai-rich-h">${formatInlineRich(hMatch[1])}</div>`);
+        continue;
+      }
+
+      // Bullet list items (* item or - item)
+      const ulMatch = line.match(/^[\*\-\u2022]\s+(.+)$/);
+      if (ulMatch) {
+        if (!inList) {
+          htmlParts.push('<ul class="ai-rich-ul">');
+          inList = true;
+        }
+        htmlParts.push(`<li>${formatInlineRich(ulMatch[1])}</li>`);
+        continue;
+      }
+
+      // Numbered step items (1. Step text)
+      const stepMatch = line.match(/^(\d+)[\.\)]\s+(.+)$/);
+      if (stepMatch) {
+        closeList();
+        htmlParts.push(
+          `<div class="ai-step-card"><span class="ai-step-num">${stepMatch[1]}</span>${formatInlineRich(stepMatch[2])}</div>`
+        );
+        continue;
+      }
+
+      // Regular paragraph
+      closeList();
+      htmlParts.push(`<p>${formatInlineRich(line)}</p>`);
+    }
+
+    closeList();
+    return htmlParts.join("");
   }
 
   const NAV_SECTIONS = [
@@ -1223,7 +1397,7 @@
     }
     box.innerHTML = savedChatSessions.slice(0, 8).map(c => `
       <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); gap:6px;">
-        <span style="cursor:pointer; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;" onclick="loadChatSession('${c.id}')">💬 ${c.title || c.subject || 'Saved Session'}</span>
+        <span style="cursor:pointer; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;" onclick="loadChatSession('${c.id}')">💬 ${escapeHtml(c.title || c.subject || 'Saved Session')}</span>
         <button style="background:none; border:none; color:#f87171; cursor:pointer; font-size:11px;" onclick="deleteChatSession('${c.id}')">✕</button>
       </div>
     `).join("");
@@ -1248,38 +1422,68 @@
     }
   };
 
-  function appendChatBubble(role, text) {
+  function appendChatBubble(role, text, badgeLabel = "") {
     const box = document.getElementById("chatMessages");
     const div = document.createElement("div");
     div.className = "msg " + role;
-    div.textContent = text;
-    if (role === "ai") {
+
+    if (role === "user") {
+      div.textContent = text;
+    } else {
+      const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const engineName = badgeLabel || document.getElementById("aiEngineMode")?.selectedOptions?.[0]?.text || "HAD Super Intelligent";
+
+      const header = document.createElement("div");
+      header.className = "ai-msg-header";
+      header.innerHTML = `<span class="ai-msg-tag">✦ ${escapeHtml(engineName)}</span><span class="ai-msg-time">${nowTime}</span>`;
+
+      const bodyEl = document.createElement("div");
+      bodyEl.className = "ai-rich-body";
+      bodyEl.innerHTML = formatRichResponse(text);
+
+      const cleanText = stripAsterisksPlain(text);
+
       const actions = document.createElement("div");
       actions.className = "msg-actions";
 
       const readBtn = document.createElement("button");
       readBtn.className = "btn btn-sm";
       readBtn.textContent = "🔊 Listen";
-      readBtn.onclick = () => speakText(text);
+      readBtn.onclick = () => speakText(cleanText);
 
       const copyBtn = document.createElement("button");
       copyBtn.className = "btn btn-sm";
       copyBtn.textContent = "📋 Copy";
-      copyBtn.onclick = () => navigator.clipboard?.writeText(text);
+      copyBtn.onclick = () => {
+        navigator.clipboard?.writeText(cleanText);
+        copyBtn.textContent = "✅ Copied";
+        setTimeout(() => (copyBtn.textContent = "📋 Copy"), 1500);
+      };
+
+      const simplifyBtn = document.createElement("button");
+      simplifyBtn.className = "btn btn-sm";
+      simplifyBtn.textContent = "✨ Simplify";
+      simplifyBtn.onclick = () => sendQuickPrompt("Explain your previous answer in simpler, everyday beginner terms with a clear example.");
+
+      const cardsBtn = document.createElement("button");
+      cardsBtn.className = "btn btn-sm";
+      cardsBtn.textContent = "🗂️ Flashcards";
+      cardsBtn.onclick = () => sendQuickPrompt("Turn your previous answer into 4 concise Question-and-Answer study flashcards.");
 
       const canvasBtn = document.createElement("button");
       canvasBtn.className = "btn btn-sm btn-purple";
-      canvasBtn.textContent = "🎨 Open in Canvas";
+      canvasBtn.textContent = "🎨 Canvas";
       canvasBtn.onclick = () => openTextInCanvas(text);
 
       const quizBtn = document.createElement("button");
       quizBtn.className = "btn btn-sm btn-accent";
       quizBtn.textContent = "❓ Quiz Me";
-      quizBtn.onclick = () => sendQuickPrompt("Quiz me with 3 short questions based on your previous explanation.");
+      quizBtn.onclick = () => sendQuickPrompt("Quiz me with 3 short multiple-choice questions based on your previous explanation.");
 
-      actions.append(readBtn, copyBtn, canvasBtn, quizBtn);
-      div.appendChild(actions);
+      actions.append(readBtn, copyBtn, simplifyBtn, cardsBtn, canvasBtn, quizBtn);
+      div.append(header, bodyEl, actions);
     }
+
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
     return div;
@@ -1290,8 +1494,30 @@
     if (htmlMatch) {
       document.getElementById("canvasCodeEditor").value = htmlMatch[0];
     } else {
-      const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-      document.getElementById("canvasCodeEditor").value = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:-apple-system,sans-serif;padding:18px;line-height:1.6;color:#0f172a;background:#f8fafc;}h1{color:#059669;font-size:18px;}</style></head><body><h1>HAD Super Intelligent Study Document</h1><div>${escaped}</div></body></html>`;
+      const formattedBody = formatRichResponse(text);
+      document.getElementById("canvasCodeEditor").value = `<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; line-height: 1.6; color: #0f172a; background: #f8fafc; }
+  .sheet { background: #ffffff; border-radius: 14px; padding: 18px; box-shadow: 0 3px 14px rgba(15,23,42,0.08); border-top: 4px solid #059669; }
+  h1 { color: #059669; font-size: 18px; margin-top: 0; }
+  .ai-rich-h { font-size: 15px; font-weight: 800; color: #0284c7; margin: 14px 0 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+  .ai-rich-ul { padding-left: 20px; }
+  .ai-rich-ul li { margin-bottom: 6px; }
+  .ai-step-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; }
+  .ai-step-num { display: inline-block; background: #059669; color: #fff; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; margin-right: 6px; }
+  .page-cite-pill { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0284c7; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <h1>HAD Super Intelligent Study Sheet</h1>
+    ${formattedBody}
+  </div>
+</body>
+</html>`;
     }
     runCanvasPreview();
     switchCanvasTab("preview");
@@ -1322,10 +1548,10 @@
     const imgPayload = attachedImage;
     clearAttachedImage();
 
-    const thinking = appendChatBubble("ai", engine === "thinking" ? "🧠 Deep Thinking & reasoning step-by-step..." : engine === "research" ? "🔬 Synthesizing Deep Research brief..." : "Synthesizing response...");
+    const thinking = appendChatBubble("ai", engine === "thinking" ? "Deep Thinking & reasoning step-by-step..." : engine === "research" ? "Synthesizing Deep Research brief..." : "Synthesizing response...");
 
     const engineDirectives = {
-      flash: "Respond concisely, clearly, and directly with actionable bullet points.",
+      flash: "Respond concisely, clearly, and directly with clean bullet points.",
       thinking: "Use Deep Thinking mode: break down the reasoning step-by-step from foundational principles before giving the final synthesis.",
       research: "Use Deep Research mode: organize your response with an Executive Summary, Core Mechanisms/Frameworks, Practical Examples, Limitations/Caveats, and Self-Assessment Questions.",
       architect: "Use Code & Canvas Architect mode: when building web tools or calculators, output a complete, self-contained single-file HTML document starting with <!DOCTYPE html>."
@@ -1339,7 +1565,7 @@
       general: `You are HAD Super Intelligent, an all-purpose frontier AI collaborator combining deep reasoning, coding, writing, and academic mastery.`
     };
 
-    let sysRules = `${gemDirectives[gem]} ${engineDirectives[engine]} Never invent citations, authors, DOIs, or fake statistics.`;
+    let sysRules = `${gemDirectives[gem]} ${engineDirectives[engine]} Never invent citations, authors, DOIs, or fake statistics. Avoid triple asterisks or messy symbols.`;
     if (academicProfile.name) {
       sysRules += `\nStudent Name: ${academicProfile.name}.`;
     }
@@ -1370,7 +1596,8 @@
         }, { merge: true }).catch(() => {});
       }
     } catch (err) {
-      thinking.textContent = "Unable to reach HAD AI right now. Please check your connection and try again.";
+      const bodyEl = thinking.querySelector(".ai-rich-body");
+      if (bodyEl) bodyEl.innerHTML = "<p>Unable to reach HAD AI right now. Please check your connection and try again.</p>";
     }
   }
   document.getElementById("sendChatBtn").onclick = sendTutorMessage;
@@ -1409,7 +1636,7 @@
     btn.textContent = "Building...";
     try {
       const reply = await callBackendAI(
-        [{ role: "user", content: `Build a complete, mobile-friendly, self-contained single-file HTML application with inline CSS and JavaScript for: ${prompt}. Return ONLY valid HTML starting with <!DOCTYPE html> and ending with </html>, with no markdown fences.` }],
+        [{ role: "user", content: `Build a complete, mobile-friendly, self-contained single-file HTML application with inline CSS and JavaScript for: ${prompt}. Return ONLY valid HTML starting with <!DOCTYPE html> and ending with </html>, with no markdown fences and no raw asterisks.` }],
         "HAD Canvas Artifact Builder"
       );
       const cleaned = reply.replace(/```html|```/gi, "").trim();
@@ -1445,7 +1672,7 @@
   function speakText(t) {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.slice(0, 1200));
+    const u = new SpeechSynthesisUtterance(stripAsterisksPlain(t).slice(0, 1200));
     u.rate = 0.98;
     window.speechSynthesis.speak(u);
   }
@@ -1477,9 +1704,10 @@
       document.getElementById("liveVoiceStatus").textContent = "Thinking...";
       try {
         const reply = await callBackendAI([{ role: "user", content: spoken }], "Live Voice Tutor", "Keep spoken responses clear, warm, concise (under 90 words), and easy to listen to.");
-        document.getElementById("liveVoiceTranscript").textContent = "HAD: " + reply;
+        const clean = stripAsterisksPlain(reply);
+        document.getElementById("liveVoiceTranscript").textContent = "HAD: " + clean;
         document.getElementById("liveVoiceStatus").textContent = "Speaking reply...";
-        speakText(reply);
+        speakText(clean);
       } catch {
         document.getElementById("liveVoiceStatus").textContent = "Connection interrupted. Tap microphone to retry.";
       }
@@ -1532,7 +1760,7 @@
     const cite = document.getElementById("resCiteStyle").value;
     const out = document.getElementById("researchOutput");
     out.style.display = "block";
-    out.textContent = "Generating rigorous Public Health research framework...";
+    out.innerHTML = "<p>Generating rigorous Public Health research framework...</p>";
 
     const taskMap = {
       proposal: `Develop 3 refined research topic options, a clear Problem Statement, Broad & Specific Objectives, Research Questions, Independent & Dependent Variables, and Sampling Strategy for a ${design} on: "${topic}". Use ${cite} conventions. Do NOT invent fake references, authors, or DOIs.`,
@@ -1542,14 +1770,14 @@
 
     try {
       const reply = await callBackendAI([{ role: "user", content: taskMap[kind] }], "Public Health Research Lab", "You are a senior Public Health research methodologist. Strictly avoid fabricating citations, studies, authors, or DOIs.");
-      out.textContent = reply;
+      out.innerHTML = formatRichResponse(reply);
       if (currentUser) {
         addDoc(collection(db, "users", currentUser.uid, "researchProjects"), {
           topic, design, kind, content: reply, createdAt: serverTimestamp()
         }).catch(() => {});
       }
     } catch {
-      out.textContent = "Unable to generate research output right now. Please retry.";
+      out.innerHTML = "<p>Unable to generate research output right now. Please retry.</p>";
     }
   };
 
@@ -1570,7 +1798,7 @@
     if (mode !== "lesson" && !txt) return alert("Please enter an English sentence or paragraph first.");
     const out = document.getElementById("englishOutput");
     out.style.display = "block";
-    out.textContent = "Preparing patient English guidance...";
+    out.innerHTML = "<p>Preparing patient English guidance...</p>";
 
     const prompt = mode === "grammar"
       ? `Politely correct this sentence, explain every grammar or vocabulary improvement gently so the student feels encouraged, and give 2 natural examples:\n"${txt}"`
@@ -1579,9 +1807,10 @@
       : `Teach a warm, practical Daily English Lesson for a Nigerian Public Health university student covering 1 grammar rule, 3 useful academic phrases, and 1 short speaking exercise.`;
 
     try {
-      out.textContent = await callBackendAI([{ role: "user", content: prompt }], "English Language Academy", "You are a warm, patient, encouraging English teacher.");
+      const reply = await callBackendAI([{ role: "user", content: prompt }], "English Language Academy", "You are a warm, patient, encouraging English teacher.");
+      out.innerHTML = formatRichResponse(reply);
     } catch {
-      out.textContent = "Could not load English feedback right now. Please try again.";
+      out.innerHTML = "<p>Could not load English feedback right now. Please try again.</p>";
     }
   };
 
@@ -1629,14 +1858,15 @@
     if (!role) return alert("Please enter a target role or internship.");
     const out = document.getElementById("careerOutput");
     out.style.display = "block";
-    out.textContent = "Drafting professional Public Health career document...";
+    out.innerHTML = "<p>Drafting professional Public Health career document...</p>";
     const prompt = type === "cv"
       ? `Create a clean, ATS-friendly Public Health CV template tailored to "${role}" for ${academicProfile.name || "a Public Health Student"} at ${academicProfile.university} (${academicProfile.level}). Details: ${details}`
       : `Write a persuasive, professional Public Health cover letter for "${role}" highlighting academic training at ${academicProfile.university} and these skills: ${details}`;
     try {
-      out.textContent = await callBackendAI([{ role: "user", content: prompt }], "Public Health Career Centre");
+      const reply = await callBackendAI([{ role: "user", content: prompt }], "Public Health Career Centre");
+      out.innerHTML = formatRichResponse(reply);
     } catch {
-      out.textContent = "Unable to generate document right now.";
+      out.innerHTML = "<p>Unable to generate document right now.</p>";
     }
   };
 
@@ -1773,9 +2003,9 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     document.getElementById("cbtPalette").innerHTML = questions.map((_, i) =>
       `<button class="pal-dot ${answers[i] !== null ? 'ans' : ''} ${i === index ? 'cur' : ''} ${flags[i] ? 'flg' : ''}" onclick="jumpCbtQ(${i})">${i + 1}</button>`
     ).join("");
-    document.getElementById("cbtQuestionText").textContent = item.q;
+    document.getElementById("cbtQuestionText").textContent = stripAsterisksPlain(item.q);
     document.getElementById("cbtOptionsWrap").innerHTML = item.opts.map((opt, oi) =>
-      `<button class="option-btn ${answers[index] === oi ? 'selected' : ''}" onclick="selectCbtOpt(${oi})"><strong>${String.fromCharCode(65 + oi)}.</strong> ${opt}</button>`
+      `<button class="option-btn ${answers[index] === oi ? 'selected' : ''}" onclick="selectCbtOpt(${oi})"><strong>${String.fromCharCode(65 + oi)}.</strong> ${escapeHtml(stripAsterisksPlain(opt))}</button>`
     ).join("");
   }
 
@@ -1792,14 +2022,14 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     const missedTopics = [];
     const reviewHtml = questions.map((q, i) => {
       const isRight = answers[i] === q.ans;
-      if (isRight) correct++; else missedTopics.push(q.q);
+      if (isRight) correct++; else missedTopics.push(stripAsterisksPlain(q.q));
       return `
         <div style="padding:10px; border:1px solid var(--border); border-radius:11px; margin-bottom:8px;">
-          <div style="font-weight:700; font-size:13px;">Q${i + 1}. ${q.q}</div>
+          <div style="font-weight:700; font-size:13px;">Q${i + 1}. ${escapeHtml(stripAsterisksPlain(q.q))}</div>
           <div style="font-size:12.5px; margin-top:4px; color:${isRight ? 'var(--primary)' : '#f87171'};">
-            Your Answer: ${answers[i] !== null ? q.opts[answers[i]] : 'Unanswered'} • Correct: ${q.opts[q.ans]}
+            Your Answer: ${answers[i] !== null ? escapeHtml(stripAsterisksPlain(q.opts[answers[i]])) : 'Unanswered'} • Correct: ${escapeHtml(stripAsterisksPlain(q.opts[q.ans]))}
           </div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">💡 ${q.exp}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">💡 ${escapeHtml(stripAsterisksPlain(q.exp))}</div>
         </div>
       `;
     }).join("");
@@ -1932,7 +2162,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     document.getElementById("uploadedDocsList").innerHTML = uploadedDocs.length
       ? uploadedDocs.map(d => `
           <div style="padding:9px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-            <div><strong>${d.name}</strong><div style="font-size:11.5px; color:var(--muted);">${d.pagesCount} pages extracted</div></div>
+            <div><strong>${escapeHtml(d.name)}</strong><div style="font-size:11.5px; color:var(--muted);">${d.pagesCount} pages extracted</div></div>
             <button class="btn btn-sm btn-primary" onclick="selectDocById('${d.id}')">Open Studio</button>
           </div>
         `).join("")
@@ -1957,7 +2187,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
           <strong style="color:var(--accent);">Page ${p.page}</strong>
           <button class="btn btn-sm" onclick="explainSinglePage(${p.page})">Explain Page</button>
         </div>
-        <div style="color:var(--muted);">${p.text.slice(0, 260)}${p.text.length > 260 ? '...' : ''}</div>
+        <div style="color:var(--muted);">${escapeHtml(p.text.slice(0, 260))}${p.text.length > 260 ? '...' : ''}</div>
       </div>
     `).join("");
   }
@@ -1978,7 +2208,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
 
     if (kind === "flashcards") {
       out.style.display = "block";
-      out.textContent = "Generating interactive flashcards from your handout...";
+      out.innerHTML = "<p>Generating interactive flashcards from your handout...</p>";
       try {
         const raw = await callBackendAI([{ role: "user", content: `Create 6 study flashcards from this handout. Return ONLY a JSON array [{"front":"question/term","back":"answer with [Page X]"}]:\n\n${context}` }], "Document Flashcard Generator");
         docFlashcards = JSON.parse(raw.replace(/```json|```/gi, "").trim());
@@ -1987,31 +2217,33 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
         fcBox.style.display = "block";
         renderFlashcard();
       } catch {
-        out.textContent = "Could not parse flashcards. Try Summary or Revision Notes.";
+        out.innerHTML = "<p>Could not parse flashcards. Try Summary or Revision Notes.</p>";
       }
       return;
     }
 
     fcBox.style.display = "none";
     out.style.display = "block";
-    out.textContent = `Generating ${kind} with [Page X] citations...`;
+    out.innerHTML = `<p>Generating ${kind} with Page citations...</p>`;
     const prompt = kind === "summary"
       ? `Provide a clear executive summary of "${activeDoc.name}", citing exact [Page X] numbers for every key section:\n\n${context}`
       : `Create structured, exam-ready revision notes with bullet points, key definitions, and [Page X] citations from "${activeDoc.name}":\n\n${context}`;
     try {
-      out.textContent = await callBackendAI([{ role: "user", content: prompt }], "Document Analyzer");
+      const reply = await callBackendAI([{ role: "user", content: prompt }], "Document Analyzer");
+      out.innerHTML = formatRichResponse(reply);
     } catch {
-      out.textContent = "Unable to analyze document right now.";
+      out.innerHTML = "<p>Unable to analyze document right now.</p>";
     }
   };
 
   function renderFlashcard() {
     if (!docFlashcards.length) return;
     const card = docFlashcards[flashcardIndex];
+    const sideText = flashcardFlipped ? card.back : card.front;
     document.getElementById("docFlashcardBox").innerHTML = `
       <div class="flashcard" onclick="flipFlashcard()">
         <span class="badge" style="margin-bottom:8px;">Card ${flashcardIndex + 1} of ${docFlashcards.length} • Tap to Flip</span>
-        <div style="font-size:15px; font-weight:700;">${flashcardFlipped ? card.back : card.front}</div>
+        <div style="font-size:15px; font-weight:700;">${formatInlineRich(sideText)}</div>
       </div>
       <div style="display:flex; justify-content:space-between; margin-top:8px;">
         <button class="btn btn-sm" onclick="stepFlashcard(-1)">← Prev</button>
@@ -2032,12 +2264,13 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     if (!q) return;
     const out = document.getElementById("docAnalysisOutput");
     out.style.display = "block";
-    out.textContent = "Searching pages and citing sources...";
+    out.innerHTML = "<p>Searching pages and citing sources...</p>";
     const context = activeDoc.pages.slice(0, 14).map(p => `[Page ${p.page}] ${p.text}`).join("\n\n").slice(0, 15000);
     try {
-      out.textContent = await callBackendAI([{ role: "user", content: `Answer this question strictly using "${activeDoc.name}" and cite the exact [Page X] numbers where the information appears:\nQuestion: ${q}\n\nDocument:\n${context}` }], "Document Q&A");
+      const reply = await callBackendAI([{ role: "user", content: `Answer this question strictly using "${activeDoc.name}" and cite the exact [Page X] numbers where the information appears:\nQuestion: ${q}\n\nDocument:\n${context}` }], "Document Q&A");
+      out.innerHTML = formatRichResponse(reply);
     } catch {
-      out.textContent = "Unable to answer from document right now.";
+      out.innerHTML = "<p>Unable to answer from document right now.</p>";
     }
   };
 
@@ -2123,8 +2356,8 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
       ? studyPlan.map(t => `
           <div style="padding:8px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div>
-              <strong style="font-size:13px;">${t.title}</strong>
-              <div style="font-size:11.5px; color:var(--accent);">${t.time}</div>
+              <strong style="font-size:13px;">${escapeHtml(t.title)}</strong>
+              <div style="font-size:11.5px; color:var(--accent);">${escapeHtml(t.time)}</div>
             </div>
             <button class="btn btn-sm btn-danger" onclick="removeStudyTask('${t.id}')">✕</button>
           </div>
@@ -2144,23 +2377,25 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
   window.generateAiStudyPlan = async function() {
     const out = document.getElementById("assistantAiOutput");
     out.style.display = "block";
-    out.textContent = "Building personalized weekly Public Health study timetable...";
+    out.innerHTML = "<p>Building personalized weekly Public Health study timetable...</p>";
     try {
-      out.textContent = await callBackendAI([{ role: "user", content: `Create a realistic 7-day university study timetable for a ${academicProfile.level} ${academicProfile.department} student at ${academicProfile.university}, balancing Epidemiology, Biostatistics, Research Methods, English practice, and CBT drills.` }], "Personal Academic Assistant");
+      const reply = await callBackendAI([{ role: "user", content: `Create a realistic 7-day university study timetable for a ${academicProfile.level} ${academicProfile.department} student at ${academicProfile.university}, balancing Epidemiology, Biostatistics, Research Methods, English practice, and CBT drills.` }], "Personal Academic Assistant");
+      out.innerHTML = formatRichResponse(reply);
     } catch {
-      out.textContent = "Could not generate timetable right now.";
+      out.innerHTML = "<p>Could not generate timetable right now.</p>";
     }
   };
 
   window.generateWeeklyReport = async function() {
     const out = document.getElementById("assistantAiOutput");
     out.style.display = "block";
-    out.textContent = "Compiling weekly academic performance report...";
+    out.innerHTML = "<p>Compiling weekly academic performance report...</p>";
     const avg = cbtResults.length ? Math.round(cbtResults.reduce((a, b) => a + b.pct, 0) / cbtResults.length) : 0;
     try {
-      out.textContent = await callBackendAI([{ role: "user", content: `Write an encouraging weekly academic progress report and next-week action plan for ${academicProfile.name || "Student"} (${academicProfile.university}, ${academicProfile.level}). Current stats: ${cbtResults.length} CBT exams taken (avg ${avg}%), ${uploadedDocs.length} handouts analyzed, ${Object.values(learningProgress).filter(Boolean).length} skills/Excel lessons completed.` }], "Personal Academic Assistant");
+      const reply = await callBackendAI([{ role: "user", content: `Write an encouraging weekly academic progress report and next-week action plan for ${academicProfile.name || "Student"} (${academicProfile.university}, ${academicProfile.level}). Current stats: ${cbtResults.length} CBT exams taken (avg ${avg}%), ${uploadedDocs.length} handouts analyzed, ${Object.values(learningProgress).filter(Boolean).length} skills/Excel lessons completed.` }], "Personal Academic Assistant");
+      out.innerHTML = formatRichResponse(reply);
     } catch {
-      out.textContent = "Could not generate weekly report right now.";
+      out.innerHTML = "<p>Could not generate weekly report right now.</p>";
     }
   };
 
