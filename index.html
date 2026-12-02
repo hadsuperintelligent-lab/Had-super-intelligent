@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HAD Super Intelligent" />
   <meta name="theme-color" content="#070d19" />
-  <title>HAD Super Intelligent — Public Health AI Platform</title>
+  <title>HAD Super Intelligent — All-in-One AI & Public Health Platform</title>
   <link rel="manifest" href="/manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
@@ -30,25 +30,17 @@
         glow.addColorStop(1, 'rgba(7, 13, 25, 0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, size, size);
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
         ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.arc(256, 256, 168, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(256, 256, 178, 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
         ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(256, 256, 132, 0, Math.PI * 2); ctx.stroke();
-        for (let i = 0; i < 12; i++) {
-          const a = (i * Math.PI) / 6;
-          ctx.strokeStyle = i % 2 === 0 ? '#34d399' : '#38bdf8';
-          ctx.lineWidth = i % 2 === 0 ? 9 : 6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(256 + Math.cos(a) * 58, 256 + Math.sin(a) * 58);
-          ctx.lineTo(256 + Math.cos(a) * 116, 256 + Math.sin(a) * 116);
-          ctx.stroke();
-        }
+        ctx.beginPath(); ctx.arc(256, 256, 146, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(244, 218, 24, 76);
-        ctx.fillRect(218, 244, 76, 24);
+        ctx.font = '900 124px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('HAD', 256, 264);
         const url = c.toDataURL('image/png');
         const touch = document.getElementById('apple-touch-icon');
         const fav = document.getElementById('dynamic-favicon');
@@ -71,6 +63,7 @@
       --primary: #10b981;
       --primary-2: #059669;
       --accent: #38bdf8;
+      --purple: #a78bfa;
       --warn: #f59e0b;
       --danger: #ef4444;
       --safe-top: env(safe-area-inset-top, 0px);
@@ -87,6 +80,7 @@
       --primary: #059669;
       --primary-2: #047857;
       --accent: #0284c7;
+      --purple: #7c3aed;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -111,9 +105,11 @@
     .icon-btn:active { transform: scale(0.96); }
     .brand-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
     .brand-badge {
-      width: 34px; height: 34px; border-radius: 10px;
+      min-width: 46px; height: 34px; padding: 0 8px; border-radius: 10px;
       background: linear-gradient(135deg, #10b981, #0284c7);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; letter-spacing: 0.7px; color: #fff; flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.28);
     }
     .brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-sub { font-size: 11px; color: var(--primary); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -128,11 +124,10 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 15px; margin-bottom: 14px;
     }
-    .card-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .card-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .kpi { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 13px; padding: 12px; }
     .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); }
     .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -142,8 +137,10 @@
       padding: 10px 14px; border-radius: 11px; font-size: 13px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; border: none; }
     .btn-accent { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.35); color: var(--accent); }
+    .btn-purple { background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.35); color: var(--purple); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); color: #f87171; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
@@ -170,7 +167,7 @@
     }
     .drawer-backdrop.open { display: block; }
     .drawer {
-      position: fixed; top: 0; bottom: 0; left: 0; width: 285px; max-width: 84vw;
+      position: fixed; top: 0; bottom: 0; left: 0; width: 295px; max-width: 85vw;
       background: var(--bg-elev); border-right: 1px solid var(--border); z-index: 100;
       transform: translateX(-102%); transition: transform 0.22s ease; display: flex; flex-direction: column;
       padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
@@ -178,7 +175,7 @@
     .drawer.open { transform: translateX(0); }
     .drawer-list { flex: 1; overflow-y: auto; padding: 10px; }
     .nav-item {
-      width: 100%; text-align: left; padding: 11px 12px; border-radius: 11px; border: none;
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 11px; border: none;
       background: transparent; color: var(--text); font-size: 13.5px; font-weight: 600;
       display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 3px;
     }
@@ -199,12 +196,22 @@
 
     /* Tutor Chat */
     .chat-box { display: flex; flex-direction: column; gap: 11px; min-height: 260px; max-height: 52dvh; overflow-y: auto; padding: 4px 2px; }
-    .msg { max-width: 88%; padding: 11px 13px; border-radius: 15px; font-size: 14px; line-height: 1.52; white-space: pre-wrap; word-break: break-word; }
+    .msg { max-width: 90%; padding: 11px 13px; border-radius: 15px; font-size: 14px; line-height: 1.52; white-space: pre-wrap; word-break: break-word; }
     .msg.user { align-self: flex-end; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-bottom-right-radius: 4px; }
     .msg.ai { align-self: flex-start; background: var(--bg-elev); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
     .msg-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .composer { display: flex; gap: 7px; align-items: flex-end; margin-top: 10px; }
     .composer textarea { min-height: 44px; max-height: 110px; resize: none; }
+
+    /* Canvas / Artifacts Frame */
+    .canvas-frame {
+      width: 100%; height: 340px; border: 1px solid var(--border); border-radius: 12px;
+      background: #ffffff;
+    }
+    .code-editor {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; min-height: 240px; line-height: 1.45;
+    }
 
     /* CBT & Flashcards */
     .option-btn {
@@ -213,8 +220,6 @@
       margin-bottom: 8px; cursor: pointer; font-size: 13.5px;
     }
     .option-btn.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
-    .option-btn.correct { border-color: var(--primary); background: rgba(16, 185, 129, 0.18); }
-    .option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.16); }
     .palette { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
     .pal-dot {
       width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
@@ -233,16 +238,27 @@
     .progress-bar { height: 8px; border-radius: 99px; background: var(--bg-elev); overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.3s; }
 
-    /* Modal */
+    /* Modal & Segmented Tabs */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 110;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 440px; max-height: 88dvh; overflow-y: auto;
+      width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto;
       background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
     }
+    .tab-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg-elev); padding: 4px; border-radius: 12px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 8px 10px; border-radius: 9px; border: none; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
     .badge {
       display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: rgba(16, 185, 129, 0.16); color: var(--primary);
@@ -255,11 +271,11 @@
 </head>
 <body>
 <div class="app-shell">
-  <!-- TOP HEADER -->
+  <!-- TOP HEADER WITH HAD ICON -->
   <header class="topbar">
     <button class="icon-btn" id="openDrawerBtn" aria-label="Menu">☰</button>
     <div class="brand-wrap">
-      <div class="brand-badge">H+</div>
+      <div class="brand-badge">HAD</div>
       <div style="min-width:0;">
         <div class="brand-title">HAD SUPER INTELLIGENT</div>
         <div class="brand-sub"><span class="dot" id="syncDot"></span><span id="syncText">Connecting...</span></div>
@@ -273,13 +289,23 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="navDrawer">
     <div style="padding:14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
-      <div>
-        <div style="font-weight:800; font-size:14px;">HAD Super Intelligent</div>
-        <div style="font-size:11px; color:var(--muted);" id="drawerUserLabel">ATBU Bauchi • Public Health</div>
+      <div style="display:flex; align-items:center; gap:9px;">
+        <div class="brand-badge" style="min-width:40px; height:30px; font-size:12px;">HAD</div>
+        <div>
+          <div style="font-weight:800; font-size:13.5px;">HAD Super Intelligent</div>
+          <div style="font-size:11px; color:var(--muted);" id="drawerUserLabel">ATBU Bauchi • Public Health</div>
+        </div>
       </div>
       <button class="icon-btn" id="closeDrawerBtn">✕</button>
     </div>
+    <div style="padding:10px 10px 0;">
+      <button class="btn btn-primary btn-block btn-sm" onclick="startNewChatSession()">+ New AI Chat Session</button>
+    </div>
     <div class="drawer-list" id="drawerNavList"></div>
+    <div style="padding:10px; border-top:1px solid var(--border); max-height:170px; overflow-y:auto;">
+      <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px;">RECENT AI CHATS</div>
+      <div id="drawerChatHistoryList" style="font-size:12px; color:var(--muted);">No saved chats yet.</div>
+    </div>
   </aside>
 
   <!-- MAIN CONTENT -->
@@ -289,9 +315,10 @@
       <div class="card" style="background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(2,132,199,0.14));">
         <span class="badge" id="homeUniBadge">Abubakar Tafawa Balewa University (ATBU), Bauchi</span>
         <h2 style="margin:8px 0 4px; font-size:19px;" id="homeGreeting">Welcome, Public Health Scholar</h2>
-        <p class="card-sub" id="homeSubText" style="margin-bottom:12px;">Your integrated AI Lecturer, Research Lab, CBT Centre, Excel Academy, and Document Analyzer.</p>
+        <p class="card-sub" id="homeSubText" style="margin-bottom:12px;">Unified AI Platform combining Deep Reasoning, Interactive Canvas Artifacts, AI Lecturer, Research Lab, CBT Centre, Excel Academy, and PDF Analyzer.</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="navigateTo('tutor')">🎓 Open AI Lecturer</button>
+          <button class="btn btn-primary" onclick="navigateTo('tutor')">🎓 Open AI Workspace</button>
+          <button class="btn btn-purple" onclick="navigateTo('canvas')">🎨 Canvas & Artifacts</button>
           <button class="btn btn-accent" onclick="navigateTo('cbt')">📝 Start CBT Exam</button>
           <button class="btn" onclick="navigateTo('documents')">📄 Analyze PDF / Notes</button>
         </div>
@@ -305,8 +332,10 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>⚡ Quick Academic Modules</span></div>
+        <div class="card-title"><span>⚡ Frontier AI & Academic Modules</span></div>
         <div class="grid-2">
+          <button class="btn" onclick="navigateTo('tutor')">🧠 Deep Thinking & Research</button>
+          <button class="btn" onclick="navigateTo('canvas')">🖥️ Live Code & Study Canvas</button>
           <button class="btn" onclick="navigateTo('research')">🔬 Research Lab & Sample Size</button>
           <button class="btn" onclick="navigateTo('excel')">📊 Excel & Epi Sandbox</button>
           <button class="btn" onclick="navigateTo('english')">🗣️ English & Speaking Coach</button>
@@ -322,14 +351,38 @@
       </div>
     </section>
 
-    <!-- 2. HAD SUPER INTELLIGENT TUTOR -->
+    <!-- 2. HAD SUPER INTELLIGENT AI WORKSPACE (GEMINI + CHATGPT + CLAUDE FEATURES) -->
     <section class="section" id="sec-tutor">
       <div class="card">
         <div class="card-title">
-          <span>🎓 AI Academic Lecturer</span>
-          <button class="btn btn-sm btn-accent" id="liveVoiceBtn">🎙️ Live Voice</button>
+          <span>🎓 HAD AI Super Workspace</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="startNewChatSession()">+ New Chat</button>
+            <button class="btn btn-sm btn-accent" id="liveVoiceBtn">🎙️ Live Voice</button>
+          </div>
         </div>
+
+        <!-- Intelligence Engine & Persona Selectors -->
         <div class="grid-2">
+          <div>
+            <label>Intelligence Engine (Reasoning Mode)</label>
+            <select id="aiEngineMode">
+              <option value="flash">⚡ HAD Flash (Fast & Clear)</option>
+              <option value="thinking" selected>🧠 HAD Deep Thinking (Step-by-Step)</option>
+              <option value="research">🔬 HAD Deep Research (Comprehensive)</option>
+              <option value="architect">💻 HAD Code & Canvas Architect</option>
+            </select>
+          </div>
+          <div>
+            <label>AI Gem / Specialized Persona</label>
+            <select id="aiGemPersona">
+              <option value="lecturer">🎓 University Public Health Lecturer</option>
+              <option value="grader">📝 Strict ATBU Exam Grader</option>
+              <option value="thesis">🧪 Thesis & Proposal Reviewer</option>
+              <option value="clinical">🏥 Clinical & Outbreak Simulator</option>
+              <option value="general">🌐 All-Purpose Frontier AI Assistant</option>
+            </select>
+          </div>
           <div>
             <label>Public Health Subject</label>
             <select id="tutorSubject"></select>
@@ -343,31 +396,62 @@
             </select>
           </div>
         </div>
+
         <label>Ground Strictly in Uploaded Lecture Handout (Optional)</label>
         <select id="tutorDocSelect">
-          <option value="">🌐 General Verified Public Health Knowledge</option>
+          <option value="">🌐 General Verified Knowledge & Memory</option>
         </select>
 
         <div class="pill-row" style="margin-top:10px;">
           <button class="pill" onclick="sendQuickPrompt('Explain this topic step by step from fundamentals with real Nigerian and global Public Health examples.')">📘 Step-by-Step Lecture</button>
-          <button class="pill" onclick="sendQuickPrompt('Give me structured exam-ready lecture notes, key definitions, and formulas on this topic.')">🗒️ Lecture Notes</button>
-          <button class="pill" onclick="sendQuickPrompt('Generate 5 practice questions with step-by-step worked answers to test my understanding.')">❓ Practice Questions</button>
-          <button class="pill" onclick="sendQuickPrompt('Explain the epidemiological formulas, tables, and calculations used in this topic.')">🧮 Formulas & Math</button>
+          <button class="pill" onclick="sendQuickPrompt('Conduct a Deep Research synthesis on this topic: Executive Summary, Core Mechanisms, Epidemiological Metrics, Policy Interventions, and Self-Test Questions.')">🔬 Deep Research Brief</button>
+          <button class="pill" onclick="sendQuickPrompt('Build a complete, self-contained interactive HTML study simulator or calculator for this topic so I can run it in Canvas.')">🎨 Build Interactive App</button>
+          <button class="pill" onclick="sendQuickPrompt('Give me structured exam-ready lecture notes, key definitions, and formulas on this topic.')">🗒️ Exam Notes</button>
+          <button class="pill" onclick="sendQuickPrompt('Generate 5 practice questions with step-by-step worked answers to test my understanding.')">❓ Practice Quiz</button>
         </div>
       </div>
 
       <div class="card">
         <div class="chat-box" id="chatMessages"></div>
         <div id="imagePreviewBar" style="display:none; margin-top:8px; padding:7px 10px; background:var(--bg-elev); border-radius:10px; font-size:12px; align-items:center; justify-content:space-between;">
-          <span id="imagePreviewName">📷 Slide/Diagram attached</span>
+          <span id="imagePreviewName">📷 Slide/Image attached</span>
           <button class="btn btn-sm btn-danger" onclick="clearAttachedImage()">Remove</button>
         </div>
         <div class="composer">
           <input type="file" id="chatImageInput" accept="image/*" style="display:none;" />
-          <button class="icon-btn" onclick="document.getElementById('chatImageInput').click()" title="Upload Diagram/Slide">📷</button>
+          <button class="icon-btn" onclick="document.getElementById('chatImageInput').click()" title="Upload Image/Diagram">📷</button>
           <button class="icon-btn" id="micBtn" title="Voice Input">🎤</button>
-          <textarea id="chatInput" rows="1" placeholder="Ask your Public Health lecturer..."></textarea>
+          <textarea id="chatInput" rows="1" placeholder="Ask HAD Super Intelligent anything..."></textarea>
           <button class="icon-btn" id="sendChatBtn" style="background:var(--primary); color:#fff; border:none;">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW: INTERACTIVE CANVAS & ARTIFACTS STUDIO (CLAUDE ARTIFACTS / CHATGPT CANVAS) -->
+    <section class="section" id="sec-canvas">
+      <div class="card">
+        <div class="card-title">
+          <span>🎨 HAD Canvas & Live Artifacts Studio</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="runCanvasPreview()">▶ Run Live</button>
+            <button class="btn btn-sm btn-accent" onclick="copyCanvasCode()">📋 Copy</button>
+            <button class="btn btn-sm" onclick="downloadCanvasFile()">⬇️ Download HTML</button>
+          </div>
+        </div>
+        <p class="card-sub">Generate, edit, and preview interactive HTML apps, epidemiological calculators, study flashcards, or formatted academic reports live on your phone.</p>
+        <div style="display:flex; gap:7px; margin-bottom:10px;">
+          <input type="text" id="canvasAiPrompt" placeholder="e.g. Build an interactive BMI & Malnutrition MUAC Screening Calculator" />
+          <button class="btn btn-purple" id="generateCanvasBtn" onclick="generateCanvasArtifact()">✨ Generate</button>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" id="canvasTabPreview" onclick="switchCanvasTab('preview')">🖥️ Live Interactive Preview</button>
+          <button class="tab-btn" id="canvasTabCode" onclick="switchCanvasTab('code')">💻 Source Code Editor</button>
+        </div>
+        <div id="canvasPreviewWrap">
+          <iframe id="canvasIframe" class="canvas-frame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+        </div>
+        <div id="canvasCodeWrap" style="display:none;">
+          <textarea id="canvasCodeEditor" class="code-editor"></textarea>
         </div>
       </div>
     </section>
@@ -446,11 +530,6 @@
         </div>
         <div id="researchOutput" style="display:none; margin-top:12px; padding:12px; background:var(--bg-elev); border-radius:12px; font-size:13.5px; line-height:1.55; white-space:pre-wrap;"></div>
       </div>
-
-      <div class="card">
-        <div class="card-title"><span>📁 Saved Research Projects</span></div>
-        <div id="savedResearchList" class="card-sub">Generate a proposal or questionnaire above to save it to your research workspace.</div>
-      </div>
     </section>
 
     <!-- 4. ENGLISH LANGUAGE ACADEMY -->
@@ -508,7 +587,7 @@
         <label>Target Role / Internship</label>
         <input type="text" id="cvRoleInput" placeholder="e.g. Public Health Intern / Disease Surveillance Officer (WHO / UNICEF / Hospital)" />
         <label>Your Key Skills, Field Posting & Achievements</label>
-        <textarea id="cvDetailsInput" rows="3" placeholder="e.g. 400L Public Health student at ATBU Bauchi, SIWES experience in community immunization, Excel & SPSS data entry..."></textarea>
+        <textarea id="cvDetailsInput" rows="3" placeholder="e.g. 300L Public Health student at ATBU Bauchi, SIWES experience in community immunization, Excel & SPSS data entry..."></textarea>
         <div style="display:flex; gap:8px; margin-top:10px;">
           <button class="btn btn-primary" onclick="generateCareerDoc('cv')">📋 Generate ATS CV</button>
           <button class="btn btn-accent" onclick="generateCareerDoc('cover')">✉️ Write Cover Letter</button>
@@ -521,7 +600,7 @@
     <section class="section" id="sec-excel">
       <div class="card">
         <div class="card-title"><span>📊 Public Health Epidemiology & Excel Sandbox</span></div>
-        <p class="card-sub">Edit community surveillance numbers below to compute Prevalence, Attack Rate, Immunization Coverage, Mean, Min, Max, and IF-alert thresholds live.</p>
+        <p class="card-sub">Edit community surveillance numbers below to compute Prevalence, Immunization Coverage, SUM, and IF-alert thresholds live.</p>
         <div class="table-wrap">
           <table id="epiTable">
             <thead>
@@ -627,7 +706,7 @@
     <section class="section" id="sec-library">
       <div class="card">
         <div class="card-title"><span>📚 Open-Access Public Health Digital Library</span></div>
-        <p class="card-sub">Verified open-access textbooks and WHO/CDC manuals. Track reading progress and study any title with your AI Lecturer.</p>
+        <p class="card-sub">Verified open-access textbooks and WHO/CDC manuals. Track reading progress and study any title with HAD AI.</p>
         <div class="grid-2">
           <input type="text" id="libSearch" placeholder="Search title, author, or subject..." oninput="renderLibrary()" />
           <select id="libCategory" onchange="renderLibrary()">
@@ -727,12 +806,22 @@
       </div>
     </section>
 
-    <!-- 12. SETTINGS & STUDENT PROFILE -->
+    <!-- 12. SETTINGS, STUDENT PROFILE & CUSTOM AI MEMORY -->
     <section class="section" id="sec-settings">
       <div class="card">
         <div class="card-title"><span>🎓 Student Academic Profile</span></div>
-        <label>Full Name</label>
-        <input type="text" id="profName" placeholder="e.g. Hafiz Adayyab" />
+        <div class="grid-2">
+          <div>
+            <label>First Name</label>
+            <input type="text" id="profFirstName" placeholder="e.g. Hafizu" />
+          </div>
+          <div>
+            <label>Middle Name</label>
+            <input type="text" id="profMiddleName" placeholder="e.g. Alhaji" />
+          </div>
+        </div>
+        <label>Surname (Last Name)</label>
+        <input type="text" id="profSurname" placeholder="e.g. Dayyabu" />
         <label>University / Institution</label>
         <input type="text" id="profUni" value="Abubakar Tafawa Balewa University (ATBU), Bauchi" />
         <div class="grid-2">
@@ -754,17 +843,20 @@
         </div>
         <label>Target CGPA</label>
         <input type="text" id="profCgpa" value="4.50 / 5.00" />
-        <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="saveAcademicProfile()">Save Profile to Cloud</button>
+        <label>🧠 Custom AI Memory & Instructions (What HAD Remembers About You)</label>
+        <textarea id="profAiMemory" rows="3" placeholder="e.g. Always explain formulas step-by-step, include Nigerian Public Health context, and keep code self-contained in single HTML files."></textarea>
+        <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="saveAcademicProfile()">Save Profile & AI Memory to Cloud</button>
       </div>
 
       <div class="card">
         <div class="card-title"><span>⚙️ Preferences & Cloud Account</span></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn" onclick="toggleTheme()">🌓 Switch Light / Dark Mode</button>
-          <button class="btn btn-accent" onclick="openAuthModal()">🔐 Sign In / Sync Account</button>
+          <button class="btn btn-accent" onclick="openAuthModal('signin')">🔐 Sign In</button>
+          <button class="btn btn-primary" onclick="openAuthModal('signup')">📝 Create Account</button>
           <button class="btn btn-danger" id="signOutBtn" style="display:none;" onclick="doSignOut()">Sign Out</button>
         </div>
-        <p class="card-sub" style="margin-top:10px; margin-bottom:0;" id="accountStatusDetail">Signed in locally. Sign in with Email or Google to sync your progress across devices.</p>
+        <p class="card-sub" style="margin-top:10px; margin-bottom:0;" id="accountStatusDetail">Signed in locally. Sign in or create an account to sync your progress across devices.</p>
       </div>
     </section>
   </main>
@@ -772,28 +864,69 @@
   <!-- BOTTOM QUICK BAR -->
   <nav class="bottom-nav">
     <button class="bnav-btn active" data-sec="home" onclick="navigateTo('home')"><span class="bnav-icon">🏠</span>Home</button>
-    <button class="bnav-btn" data-sec="tutor" onclick="navigateTo('tutor')"><span class="bnav-icon">🎓</span>Lecturer</button>
+    <button class="bnav-btn" data-sec="tutor" onclick="navigateTo('tutor')"><span class="bnav-icon">🎓</span>AI Chat</button>
+    <button class="bnav-btn" data-sec="canvas" onclick="navigateTo('canvas')"><span class="bnav-icon">🎨</span>Canvas</button>
     <button class="bnav-btn" data-sec="cbt" onclick="navigateTo('cbt')"><span class="bnav-icon">📝</span>CBT</button>
     <button class="bnav-btn" data-sec="documents" onclick="navigateTo('documents')"><span class="bnav-icon">📄</span>Docs</button>
-    <button class="bnav-btn" data-sec="research" onclick="navigateTo('research')"><span class="bnav-icon">🔬</span>Research</button>
   </nav>
 </div>
 
-<!-- AUTH MODAL -->
+<!-- UPGRADED AUTH MODAL WITH SIGN IN & CREATE ACCOUNT (FIRST, MIDDLE, SURNAME) -->
 <div class="modal-backdrop" id="authModal">
   <div class="modal">
-    <div class="card-title"><span>🔐 Student Cloud Sync</span><button class="icon-btn" onclick="closeAuthModal()">✕</button></div>
-    <p class="card-sub">Sync your ATBU academic profile, uploaded PDFs, CBT scores, and study plans to Firebase Cloud.</p>
-    <label>Email Address</label>
-    <input type="email" id="authEmail" placeholder="student@atbu.edu.ng" />
-    <label>Password</label>
-    <input type="password" id="authPass" placeholder="••••••••" />
-    <div style="display:flex; gap:8px; margin-top:12px;">
-      <button class="btn btn-primary" style="flex:1;" onclick="emailSignIn()">Sign In</button>
-      <button class="btn" style="flex:1;" onclick="emailSignUp()">Create Account</button>
+    <div class="card-title">
+      <span style="display:flex; align-items:center; gap:8px;">
+        <span class="brand-badge" style="min-width:40px; height:28px; font-size:11.5px;">HAD</span>
+        <span id="authModalHeading">Student Cloud Sync</span>
+      </span>
+      <button class="icon-btn" onclick="closeAuthModal()">✕</button>
     </div>
-    <button class="btn btn-accent btn-block" style="margin-top:8px;" onclick="googleSignIn()">Continue with Google</button>
-    <div id="authErrorMsg" style="color:#f87171; font-size:12px; margin-top:8px;"></div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabSignInBtn" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="tab-btn" id="tabSignUpBtn" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+
+    <p class="card-sub" id="authModalSub" style="margin-bottom:8px;">Sign in to sync your ATBU academic profile, PDFs, CBT scores, and AI chats.</p>
+
+    <!-- FULL NAME FIELDS SHOWN WHEN "CREATE ACCOUNT" IS SELECTED -->
+    <div id="signUpNameFields" style="display:none;">
+      <div class="grid-2">
+        <div>
+          <label>First Name *</label>
+          <input type="text" id="authFirstName" placeholder="e.g. Hafizu" autocomplete="given-name" />
+        </div>
+        <div>
+          <label>Middle Name</label>
+          <input type="text" id="authMiddleName" placeholder="e.g. Alhaji" autocomplete="additional-name" />
+        </div>
+      </div>
+      <label>Surname (Last Name) *</label>
+      <input type="text" id="authSurname" placeholder="e.g. Dayyabu" autocomplete="family-name" />
+    </div>
+
+    <label>Email Address *</label>
+    <input type="email" id="authEmail" placeholder="student@atbu.edu.ng" autocomplete="email" />
+
+    <label>Password *</label>
+    <div style="display:flex; gap:6px;">
+      <input type="password" id="authPass" placeholder="Minimum 6 characters" autocomplete="current-password" />
+      <button type="button" class="icon-btn" onclick="togglePassVisibility()" title="Show/Hide Password">👁️</button>
+    </div>
+
+    <div id="signInActionWrap" style="margin-top:12px;">
+      <button class="btn btn-primary btn-block" id="btnDoSignIn" onclick="emailSignIn()">Sign In to HAD</button>
+      <div style="text-align:right; margin-top:7px;">
+        <button type="button" style="background:none; border:none; color:var(--accent); font-size:12px; cursor:pointer; padding:0;" onclick="resetUserPassword()">Forgot Password?</button>
+      </div>
+    </div>
+
+    <div id="signUpActionWrap" style="display:none; margin-top:12px;">
+      <button class="btn btn-primary btn-block" id="btnDoSignUp" onclick="emailSignUp()">Create My HAD Account</button>
+    </div>
+
+    <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="googleSignIn()">Continue with Google</button>
+    <div id="authFeedbackMsg" style="font-size:12.5px; margin-top:9px; line-height:1.4;"></div>
   </div>
 </div>
 
@@ -801,7 +934,7 @@
 <div class="modal-backdrop" id="liveVoiceModal">
   <div class="modal" style="text-align:center;">
     <div class="card-title"><span>🎙️ HAD Live Voice Lecturer</span><button class="icon-btn" onclick="closeLiveVoice()">✕</button></div>
-    <p class="card-sub" id="liveVoiceStatus">Tap Speak to ask your Public Health question hands-free.</p>
+    <p class="card-sub" id="liveVoiceStatus">Tap Speak to ask your question hands-free.</p>
     <div style="margin:18px 0;">
       <button class="btn btn-primary" style="width:84px; height:84px; border-radius:50%; font-size:28px;" id="liveVoiceTrigger">🎙️</button>
     </div>
@@ -813,6 +946,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import {
     getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+    updateProfile, sendPasswordResetEmail,
     GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
   import {
@@ -843,17 +977,18 @@
 
   const NAV_SECTIONS = [
     { id: "home", icon: "🏠", label: "1. Home Dashboard" },
-    { id: "tutor", icon: "🎓", label: "2. HAD Super Intelligent Tutor" },
-    { id: "research", icon: "🔬", label: "3. Public Health Research Lab" },
-    { id: "english", icon: "🗣️", label: "4. English Academy" },
-    { id: "skills", icon: "💼", label: "5. Professional Skills Academy" },
-    { id: "excel", icon: "📊", label: "6. Excel Learning Centre" },
-    { id: "cbt", icon: "📝", label: "7. CBT Examination Centre" },
-    { id: "library", icon: "📚", label: "8. Digital Library" },
-    { id: "documents", icon: "📄", label: "9. My Documents" },
-    { id: "progress", icon: "📈", label: "10. My Academic Progress" },
-    { id: "assistant", icon: "🗓️", label: "11. Personal Assistant" },
-    { id: "settings", icon: "⚙️", label: "12. Settings" }
+    { id: "tutor", icon: "🎓", label: "2. HAD AI Super Workspace" },
+    { id: "canvas", icon: "🎨", label: "3. Canvas & Live Artifacts" },
+    { id: "research", icon: "🔬", label: "4. Public Health Research Lab" },
+    { id: "english", icon: "🗣️", label: "5. English Academy" },
+    { id: "skills", icon: "💼", label: "6. Professional Skills Academy" },
+    { id: "excel", icon: "📊", label: "7. Excel Learning Centre" },
+    { id: "cbt", icon: "📝", label: "8. CBT Examination Centre" },
+    { id: "library", icon: "📚", label: "9. Digital Library" },
+    { id: "documents", icon: "📄", label: "10. My Documents" },
+    { id: "progress", icon: "📈", label: "11. My Academic Progress" },
+    { id: "assistant", icon: "🗓️", label: "12. Personal Assistant" },
+    { id: "settings", icon: "⚙️", label: "13. Settings & AI Memory" }
   ];
 
   const PH_SUBJECTS = [
@@ -936,12 +1071,49 @@
     { q: "Which study design starts by identifying individuals with a disease (cases) and comparable individuals without the disease (controls), then looks backward at exposures?", opts: ["Randomized controlled trial", "Prospective cohort study", "Case-control study", "Ecological study"], ans: 2, exp: "Case-control studies select participants based on outcome status and retrospectively assess exposure history." }
   ];
 
+  const DEFAULT_CANVAS_HTML = `<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body { font-family: -apple-system, sans-serif; padding: 16px; background: #f8fafc; color: #0f172a; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  h2 { margin-top: 0; color: #059669; font-size: 18px; }
+  input { width: 100%; padding: 8px; margin: 6px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+  button { background: #059669; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; width: 100%; }
+  .res { margin-top: 12px; padding: 10px; background: #ecfdf5; border-radius: 8px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>HAD Interactive Outbreak Attack Rate Tool</h2>
+    <label>Exposed Population (N):</label>
+    <input type="number" id="pop" value="450">
+    <label>Confirmed Cases:</label>
+    <input type="number" id="cases" value="63">
+    <button onclick="calc()">Calculate Attack Rate</button>
+    <div class="res" id="out">Attack Rate: 14.00%</div>
+  </div>
+  <script>
+    function calc() {
+      const p = Number(document.getElementById('pop').value) || 1;
+      const c = Number(document.getElementById('cases').value) || 0;
+      document.getElementById('out').textContent = 'Attack Rate: ' + ((c / p) * 100).toFixed(2) + '%';
+    }
+  <\/script>
+</body>
+</html>`;
+
   let currentUser = null;
   let academicProfile = {
-    name: "", university: "Abubakar Tafawa Balewa University (ATBU), Bauchi",
-    department: "Public Health", level: "300 Level", cgpa: "4.50 / 5.00", theme: "dark"
+    firstName: "", middleName: "", surname: "", name: "",
+    university: "Abubakar Tafawa Balewa University (ATBU), Bauchi",
+    department: "Public Health", level: "300 Level", cgpa: "4.50 / 5.00",
+    aiMemory: "", theme: "dark"
   };
+  let currentChatId = "chat_" + Date.now();
   let chatHistory = [];
+  let savedChatSessions = [];
   let attachedImage = null;
   let uploadedDocs = [];
   let activeDoc = null;
@@ -972,13 +1144,16 @@
     document.getElementById("tutorSubject").innerHTML = subjOpts;
     document.getElementById("cbtSubject").innerHTML = subjOpts;
 
+    document.getElementById("canvasCodeEditor").value = DEFAULT_CANVAS_HTML;
+    runCanvasPreview();
+
     renderVocab();
     renderSkillsList();
     renderExcelLessons();
     renderEpiSandbox();
     renderLibrary();
     renderProgressSection();
-    appendChatBubble("ai", "Welcome to HAD Super Intelligent. Select any Public Health subject above—or upload your lecture handout in My Documents—and let's learn step by step.");
+    appendChatBubble("ai", "Welcome to HAD Super Intelligent. Choose any Reasoning Engine (Flash, Deep Thinking, Deep Research, or Canvas Architect), pick a Public Health subject or AI Gem, or upload your lecture handout—and let's begin.");
   }
 
   window.navigateTo = function(secId) {
@@ -1015,7 +1190,7 @@
 
   async function callBackendAI(messages, mode, customInstructions = "", image = null) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 28000);
+    const timer = setTimeout(() => controller.abort(), 32000);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -1032,6 +1207,47 @@
     }
   }
 
+  window.startNewChatSession = function() {
+    currentChatId = "chat_" + Date.now();
+    chatHistory = [];
+    document.getElementById("chatMessages").innerHTML = "";
+    appendChatBubble("ai", "Started a fresh HAD Super Intelligent session. What would you like to explore?");
+    navigateTo("tutor");
+  };
+
+  function renderDrawerChatHistory() {
+    const box = document.getElementById("drawerChatHistoryList");
+    if (!savedChatSessions.length) {
+      box.textContent = "No saved chats yet.";
+      return;
+    }
+    box.innerHTML = savedChatSessions.slice(0, 8).map(c => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); gap:6px;">
+        <span style="cursor:pointer; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;" onclick="loadChatSession('${c.id}')">💬 ${c.title || c.subject || 'Saved Session'}</span>
+        <button style="background:none; border:none; color:#f87171; cursor:pointer; font-size:11px;" onclick="deleteChatSession('${c.id}')">✕</button>
+      </div>
+    `).join("");
+  }
+
+  window.loadChatSession = function(id) {
+    const found = savedChatSessions.find(c => c.id === id);
+    if (!found) return;
+    currentChatId = found.id;
+    chatHistory = found.messages || [];
+    const box = document.getElementById("chatMessages");
+    box.innerHTML = "";
+    chatHistory.forEach(m => appendChatBubble(m.role === "user" ? "user" : "ai", m.content));
+    navigateTo("tutor");
+  };
+
+  window.deleteChatSession = function(id) {
+    savedChatSessions = savedChatSessions.filter(c => c.id !== id);
+    renderDrawerChatHistory();
+    if (currentUser) {
+      deleteDoc(doc(db, "users", currentUser.uid, "chats", id)).catch(() => {});
+    }
+  };
+
   function appendChatBubble(role, text) {
     const box = document.getElementById("chatMessages");
     const div = document.createElement("div");
@@ -1040,21 +1256,47 @@
     if (role === "ai") {
       const actions = document.createElement("div");
       actions.className = "msg-actions";
+
       const readBtn = document.createElement("button");
       readBtn.className = "btn btn-sm";
-      readBtn.textContent = "🔊 Read Aloud";
+      readBtn.textContent = "🔊 Listen";
       readBtn.onclick = () => speakText(text);
+
       const copyBtn = document.createElement("button");
       copyBtn.className = "btn btn-sm";
       copyBtn.textContent = "📋 Copy";
       copyBtn.onclick = () => navigator.clipboard?.writeText(text);
-      actions.append(readBtn, copyBtn);
+
+      const canvasBtn = document.createElement("button");
+      canvasBtn.className = "btn btn-sm btn-purple";
+      canvasBtn.textContent = "🎨 Open in Canvas";
+      canvasBtn.onclick = () => openTextInCanvas(text);
+
+      const quizBtn = document.createElement("button");
+      quizBtn.className = "btn btn-sm btn-accent";
+      quizBtn.textContent = "❓ Quiz Me";
+      quizBtn.onclick = () => sendQuickPrompt("Quiz me with 3 short questions based on your previous explanation.");
+
+      actions.append(readBtn, copyBtn, canvasBtn, quizBtn);
       div.appendChild(actions);
     }
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
     return div;
   }
+
+  window.openTextInCanvas = function(text) {
+    const htmlMatch = text.match(/<!DOCTYPE html[\s\S]*<\/html>|<html[\s\S]*<\/html>/i);
+    if (htmlMatch) {
+      document.getElementById("canvasCodeEditor").value = htmlMatch[0];
+    } else {
+      const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+      document.getElementById("canvasCodeEditor").value = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:-apple-system,sans-serif;padding:18px;line-height:1.6;color:#0f172a;background:#f8fafc;}h1{color:#059669;font-size:18px;}</style></head><body><h1>HAD Super Intelligent Study Document</h1><div>${escaped}</div></body></html>`;
+    }
+    runCanvasPreview();
+    switchCanvasTab("preview");
+    navigateTo("canvas");
+  };
 
   window.sendQuickPrompt = function(promptText) {
     document.getElementById("chatInput").value = promptText;
@@ -1066,6 +1308,8 @@
     const text = input.value.trim();
     if (!text && !attachedImage) return;
 
+    const engine = document.getElementById("aiEngineMode").value;
+    const gem = document.getElementById("aiGemPersona").value;
     const subject = document.getElementById("tutorSubject").value;
     const level = document.getElementById("tutorLevel").value;
     const docId = document.getElementById("tutorDocSelect").value;
@@ -1073,33 +1317,112 @@
 
     input.value = "";
     appendChatBubble("user", text || "[Attached slide/diagram for explanation]");
-    chatHistory.push({ role: "user", content: text || "Explain this uploaded Public Health diagram/slide." });
+    chatHistory.push({ role: "user", content: text || "Explain this uploaded diagram/slide." });
 
     const imgPayload = attachedImage;
     clearAttachedImage();
 
-    const thinking = appendChatBubble("ai", "Synthesizing Public Health lecture...");
-    let sysRules = `You are HAD Super Intelligent, an expert university Public Health lecturer teaching ${subject} at ${level} for ${academicProfile.university} (${academicProfile.department}). Teach step by step with clarity, scientific accuracy, and patience. Never invent citations, authors, DOIs, or fake statistics.`;
+    const thinking = appendChatBubble("ai", engine === "thinking" ? "🧠 Deep Thinking & reasoning step-by-step..." : engine === "research" ? "🔬 Synthesizing Deep Research brief..." : "Synthesizing response...");
+
+    const engineDirectives = {
+      flash: "Respond concisely, clearly, and directly with actionable bullet points.",
+      thinking: "Use Deep Thinking mode: break down the reasoning step-by-step from foundational principles before giving the final synthesis.",
+      research: "Use Deep Research mode: organize your response with an Executive Summary, Core Mechanisms/Frameworks, Practical Examples, Limitations/Caveats, and Self-Assessment Questions.",
+      architect: "Use Code & Canvas Architect mode: when building web tools or calculators, output a complete, self-contained single-file HTML document starting with <!DOCTYPE html>."
+    };
+
+    const gemDirectives = {
+      lecturer: `You are HAD Super Intelligent, an expert university Public Health lecturer teaching ${subject} at ${level} for ${academicProfile.university} (${academicProfile.department}).`,
+      grader: `You are a strict university Public Health examiner at ${academicProfile.university}. Grade answers rigorously, point out missing epidemiological definitions, and provide model marking-scheme answers.`,
+      thesis: `You are a senior Public Health dissertation & proposal supervisor. Critique methodology, variables, sample size, and ethical considerations rigorously without inventing citations or DOIs.`,
+      clinical: `You are a clinical & field outbreak case simulator. Present realistic patient or community scenarios step by step and evaluate the student's public health decision-making.`,
+      general: `You are HAD Super Intelligent, an all-purpose frontier AI collaborator combining deep reasoning, coding, writing, and academic mastery.`
+    };
+
+    let sysRules = `${gemDirectives[gem]} ${engineDirectives[engine]} Never invent citations, authors, DOIs, or fake statistics.`;
+    if (academicProfile.name) {
+      sysRules += `\nStudent Name: ${academicProfile.name}.`;
+    }
+    if (academicProfile.aiMemory) {
+      sysRules += `\nUSER CUSTOM AI MEMORY & PREFERENCES: ${academicProfile.aiMemory}`;
+    }
     if (selectedDoc) {
       const snippet = (selectedDoc.pages || []).slice(0, 12).map(p => `[Page ${p.page}] ${p.text}`).join("\n\n").slice(0, 14000);
       sysRules += `\n\nSTRICT HANDOUT MODE: Answer ONLY from the uploaded lecture material "${selectedDoc.name}" below and cite exact [Page X] numbers. If the answer is not in the material, clearly state that it is not covered in the uploaded handout.\n\nHANDOUT CONTENT:\n${snippet}`;
     }
 
     try {
-      const reply = await callBackendAI(chatHistory.slice(-10), `Public Health Lecturer (${subject})`, sysRules, imgPayload);
+      const reply = await callBackendAI(chatHistory.slice(-10), `HAD ${engine.toUpperCase()} (${subject})`, sysRules, imgPayload);
       thinking.remove();
       appendChatBubble("ai", reply);
       chatHistory.push({ role: "assistant", content: reply });
+
+      const title = (chatHistory[0]?.content || subject).slice(0, 42);
+      const existingIdx = savedChatSessions.findIndex(s => s.id === currentChatId);
+      const sessionData = { id: currentChatId, title, subject, messages: chatHistory.slice(-30) };
+      if (existingIdx >= 0) savedChatSessions[existingIdx] = sessionData;
+      else savedChatSessions.unshift(sessionData);
+      renderDrawerChatHistory();
+
       if (currentUser) {
-        setDoc(doc(db, "users", currentUser.uid, "chats", "latest_tutor"), {
-          subject, updatedAt: serverTimestamp(), messages: chatHistory.slice(-30)
+        setDoc(doc(db, "users", currentUser.uid, "chats", currentChatId), {
+          title, subject, updatedAt: serverTimestamp(), messages: chatHistory.slice(-30)
         }, { merge: true }).catch(() => {});
       }
     } catch (err) {
-      thinking.textContent = "Unable to reach the AI Lecturer right now. Please check your connection and try again.";
+      thinking.textContent = "Unable to reach HAD AI right now. Please check your connection and try again.";
     }
   }
   document.getElementById("sendChatBtn").onclick = sendTutorMessage;
+
+  /* CANVAS / ARTIFACTS FUNCTIONS */
+  window.switchCanvasTab = function(tab) {
+    document.getElementById("canvasTabPreview").classList.toggle("active", tab === "preview");
+    document.getElementById("canvasTabCode").classList.toggle("active", tab === "code");
+    document.getElementById("canvasPreviewWrap").style.display = tab === "preview" ? "block" : "none";
+    document.getElementById("canvasCodeWrap").style.display = tab === "code" ? "block" : "none";
+  };
+
+  window.runCanvasPreview = function() {
+    const code = document.getElementById("canvasCodeEditor").value;
+    document.getElementById("canvasIframe").srcdoc = code;
+  };
+
+  window.copyCanvasCode = function() {
+    navigator.clipboard?.writeText(document.getElementById("canvasCodeEditor").value);
+    alert("Canvas HTML code copied!");
+  };
+
+  window.downloadCanvasFile = function() {
+    const blob = new Blob([document.getElementById("canvasCodeEditor").value], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "had-super-intelligent-artifact.html";
+    a.click();
+  };
+
+  window.generateCanvasArtifact = async function() {
+    const prompt = document.getElementById("canvasAiPrompt").value.trim();
+    if (!prompt) return alert("Describe the interactive app, calculator, or study dashboard you want to build.");
+    const btn = document.getElementById("generateCanvasBtn");
+    btn.disabled = true;
+    btn.textContent = "Building...";
+    try {
+      const reply = await callBackendAI(
+        [{ role: "user", content: `Build a complete, mobile-friendly, self-contained single-file HTML application with inline CSS and JavaScript for: ${prompt}. Return ONLY valid HTML starting with <!DOCTYPE html> and ending with </html>, with no markdown fences.` }],
+        "HAD Canvas Artifact Builder"
+      );
+      const cleaned = reply.replace(/```html|```/gi, "").trim();
+      document.getElementById("canvasCodeEditor").value = cleaned;
+      runCanvasPreview();
+      switchCanvasTab("preview");
+    } catch {
+      alert("Could not generate Canvas artifact right now. Please try again.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✨ Generate";
+    }
+  };
 
   document.getElementById("chatImageInput").onchange = function(e) {
     const file = e.target.files?.[0];
@@ -1153,8 +1476,8 @@
       document.getElementById("liveVoiceTranscript").textContent = "You: " + spoken;
       document.getElementById("liveVoiceStatus").textContent = "Thinking...";
       try {
-        const reply = await callBackendAI([{ role: "user", content: spoken }], "Live Voice Public Health Tutor", "Keep spoken responses clear, warm, concise (under 90 words), and easy to listen to.");
-        document.getElementById("liveVoiceTranscript").textContent = "AI: " + reply;
+        const reply = await callBackendAI([{ role: "user", content: spoken }], "Live Voice Tutor", "Keep spoken responses clear, warm, concise (under 90 words), and easy to listen to.");
+        document.getElementById("liveVoiceTranscript").textContent = "HAD: " + reply;
         document.getElementById("liveVoiceStatus").textContent = "Speaking reply...";
         speakText(reply);
       } catch {
@@ -1527,7 +1850,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
           <p class="card-sub" style="margin-bottom:10px;">${b.desc}</p>
           <div class="progress-bar" style="margin-bottom:8px;"><div class="progress-fill" style="width:${prog}%"></div></div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-primary" onclick="navigateTo('tutor'); sendQuickPrompt('Give me a structured chapter-by-chapter study guide and key concepts from the open-access book: ${b.title} by ${b.author}.')">🎓 Study With AI</button>
+            <button class="btn btn-sm btn-primary" onclick="navigateTo('tutor'); sendQuickPrompt('Give me a structured chapter-by-chapter study guide and key concepts from the open-access book: ${b.title} by ${b.author}.')">🎓 Study With HAD</button>
             <button class="btn btn-sm" onclick="updateBookProgress('${b.id}', ${Math.min(100, prog + 25)})">+25% Progress</button>
           </div>
         </div>
@@ -1604,7 +1927,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
 
   function refreshDocSelectors() {
     const opts = uploadedDocs.map(d => `<option value="${d.id}">📄 ${d.name} (${d.pagesCount}p)</option>`).join("");
-    document.getElementById("tutorDocSelect").innerHTML = `<option value="">🌐 General Verified Public Health Knowledge</option>` + opts;
+    document.getElementById("tutorDocSelect").innerHTML = `<option value="">🌐 General Verified Knowledge & Memory</option>` + opts;
     document.getElementById("cbtDocSelect").innerHTML = opts || `<option value="">No documents uploaded yet</option>`;
     document.getElementById("uploadedDocsList").innerHTML = uploadedDocs.length
       ? uploadedDocs.map(d => `
@@ -1851,58 +2174,179 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     }
   };
 
+  function composeFullName(first, middle, surname) {
+    return [first, middle, surname].map(s => (s || "").trim()).filter(Boolean).join(" ");
+  }
+
   window.saveAcademicProfile = async function() {
-    academicProfile.name = document.getElementById("profName").value.trim();
+    const first = document.getElementById("profFirstName").value.trim();
+    const middle = document.getElementById("profMiddleName").value.trim();
+    const surname = document.getElementById("profSurname").value.trim();
+    academicProfile.firstName = first;
+    academicProfile.middleName = middle;
+    academicProfile.surname = surname;
+    academicProfile.name = composeFullName(first, middle, surname);
     academicProfile.university = document.getElementById("profUni").value.trim() || "Abubakar Tafawa Balewa University (ATBU), Bauchi";
     academicProfile.department = document.getElementById("profDept").value.trim() || "Public Health";
     academicProfile.level = document.getElementById("profLevel").value;
     academicProfile.cgpa = document.getElementById("profCgpa").value.trim();
+    academicProfile.aiMemory = document.getElementById("profAiMemory").value.trim();
     applyProfileToUI();
     if (currentUser) {
+      if (academicProfile.name) {
+        updateProfile(currentUser, { displayName: academicProfile.name }).catch(() => {});
+      }
       await setDoc(doc(db, "users", currentUser.uid, "academicProfile", "main"), academicProfile, { merge: true });
-      alert("Profile saved to Firebase Cloud!");
+      alert("Profile & Custom AI Memory saved to Firebase Cloud!");
     } else {
-      alert("Profile updated locally. Sign in to sync across devices.");
+      alert("Profile updated locally. Sign in or Create Account to sync across devices.");
     }
   };
 
   function applyProfileToUI() {
-    document.getElementById("profName").value = academicProfile.name || "";
+    const fullName = academicProfile.name || composeFullName(academicProfile.firstName, academicProfile.middleName, academicProfile.surname);
+    document.getElementById("profFirstName").value = academicProfile.firstName || "";
+    document.getElementById("profMiddleName").value = academicProfile.middleName || "";
+    document.getElementById("profSurname").value = academicProfile.surname || "";
     document.getElementById("profUni").value = academicProfile.university;
     document.getElementById("profDept").value = academicProfile.department;
     document.getElementById("profLevel").value = academicProfile.level;
     document.getElementById("profCgpa").value = academicProfile.cgpa;
+    document.getElementById("profAiMemory").value = academicProfile.aiMemory || "";
     document.getElementById("homeUniBadge").textContent = academicProfile.university;
-    document.getElementById("homeGreeting").textContent = academicProfile.name
-      ? `Welcome, ${academicProfile.name}`
+    document.getElementById("homeGreeting").textContent = fullName
+      ? `Welcome, ${fullName}`
       : "Welcome, Public Health Scholar";
     document.getElementById("drawerUserLabel").textContent = `${academicProfile.department} • ${academicProfile.level}`;
     if (academicProfile.theme) document.documentElement.setAttribute("data-theme", academicProfile.theme);
   }
 
-  window.openAuthModal = () => document.getElementById("authModal").classList.add("open");
+  /* AUTH MODAL WITH SIGN IN & CREATE ACCOUNT (FIRST, MIDDLE, SURNAME) */
+  window.switchAuthTab = function(mode) {
+    const isSignUp = mode === "signup";
+    document.getElementById("tabSignInBtn").classList.toggle("active", !isSignUp);
+    document.getElementById("tabSignUpBtn").classList.toggle("active", isSignUp);
+    document.getElementById("signUpNameFields").style.display = isSignUp ? "block" : "none";
+    document.getElementById("signInActionWrap").style.display = isSignUp ? "none" : "block";
+    document.getElementById("signUpActionWrap").style.display = isSignUp ? "block" : "none";
+    document.getElementById("authModalHeading").textContent = isSignUp ? "Create HAD Account" : "Student Cloud Sync";
+    document.getElementById("authModalSub").textContent = isSignUp
+      ? "Enter your First Name, Middle Name, Surname, Email, and Password to create your synced account."
+      : "Sign in to sync your ATBU academic profile, PDFs, CBT scores, and AI chats.";
+    document.getElementById("authFeedbackMsg").textContent = "";
+  };
+
+  window.openAuthModal = function(mode = "signin") {
+    switchAuthTab(mode);
+    document.getElementById("authModal").classList.add("open");
+  };
   window.closeAuthModal = () => document.getElementById("authModal").classList.remove("open");
-  document.getElementById("authBtn").onclick = window.openAuthModal;
+  document.getElementById("authBtn").onclick = () => window.openAuthModal("signin");
+
+  window.togglePassVisibility = function() {
+    const p = document.getElementById("authPass");
+    p.type = p.type === "password" ? "text" : "password";
+  };
+
+  function formatFirebaseAuthError(err) {
+    const code = err?.code || "";
+    if (code.includes("too-many-requests")) return "Too many attempts right now. Please wait 1–2 minutes or click 'Continue with Google' below.";
+    if (code.includes("email-already-in-use")) return "This email already has an account. Switch to the 'Sign In' tab above.";
+    if (code.includes("weak-password")) return "Please choose a password with at least 6 characters.";
+    if (code.includes("invalid-email")) return "Please enter a valid email address.";
+    if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+      return "Incorrect email or password. Check your details or tap 'Forgot Password?'.";
+    }
+    return err?.message || "Authentication failed. Please try again.";
+  }
 
   window.emailSignIn = async function() {
     const email = document.getElementById("authEmail").value.trim();
     const pass = document.getElementById("authPass").value;
+    const fb = document.getElementById("authFeedbackMsg");
+    if (!email || !pass) {
+      fb.style.color = "#f87171";
+      fb.textContent = "Please enter both your email address and password.";
+      return;
+    }
+    const btn = document.getElementById("btnDoSignIn");
+    btn.disabled = true;
+    btn.textContent = "Signing In...";
     try {
       await signInWithEmailAndPassword(auth, email, pass);
       closeAuthModal();
     } catch (e) {
-      document.getElementById("authErrorMsg").textContent = e.message;
+      fb.style.color = "#f87171";
+      fb.textContent = formatFirebaseAuthError(e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Sign In to HAD";
     }
   };
 
   window.emailSignUp = async function() {
+    const first = document.getElementById("authFirstName").value.trim();
+    const middle = document.getElementById("authMiddleName").value.trim();
+    const surname = document.getElementById("authSurname").value.trim();
     const email = document.getElementById("authEmail").value.trim();
     const pass = document.getElementById("authPass").value;
+    const fb = document.getElementById("authFeedbackMsg");
+
+    if (!first || !surname) {
+      fb.style.color = "#f87171";
+      fb.textContent = "Please enter your First Name and Surname.";
+      return;
+    }
+    if (!email || pass.length < 6) {
+      fb.style.color = "#f87171";
+      fb.textContent = "Please enter a valid email and a password of at least 6 characters.";
+      return;
+    }
+
+    const fullName = composeFullName(first, middle, surname);
+    const btn = document.getElementById("btnDoSignUp");
+    btn.disabled = true;
+    btn.textContent = "Creating Account...";
     try {
-      await createUserWithEmailAndPassword(auth, email, pass);
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: fullName });
+
+      academicProfile.firstName = first;
+      academicProfile.middleName = middle;
+      academicProfile.surname = surname;
+      academicProfile.name = fullName;
+      applyProfileToUI();
+
+      await setDoc(doc(db, "users", cred.user.uid, "academicProfile", "main"), academicProfile, { merge: true });
+      await setDoc(doc(db, "users", cred.user.uid), {
+        email, firstName: first, middleName: middle, surname, fullName, createdAt: serverTimestamp()
+      }, { merge: true });
+
       closeAuthModal();
     } catch (e) {
-      document.getElementById("authErrorMsg").textContent = e.message;
+      fb.style.color = "#f87171";
+      fb.textContent = formatFirebaseAuthError(e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Create My HAD Account";
+    }
+  };
+
+  window.resetUserPassword = async function() {
+    const email = document.getElementById("authEmail").value.trim();
+    const fb = document.getElementById("authFeedbackMsg");
+    if (!email) {
+      fb.style.color = "#f87171";
+      fb.textContent = "Enter your email address above first, then tap 'Forgot Password?'.";
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      fb.style.color = "var(--primary)";
+      fb.textContent = "✅ Password reset link sent to " + email + ". Check your inbox or spam folder.";
+    } catch (e) {
+      fb.style.color = "#f87171";
+      fb.textContent = formatFirebaseAuthError(e);
     }
   };
 
@@ -1926,9 +2370,14 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     const txt = document.getElementById("syncText");
     if (user) {
       dot.classList.remove("local");
-      txt.textContent = user.displayName || user.email?.split("@")[0] || "Cloud Synced";
+      const label = user.displayName || academicProfile.name || user.email?.split("@")[0] || "Cloud Synced";
+      txt.textContent = label;
+      if (user.displayName && !academicProfile.name) {
+        academicProfile.name = user.displayName;
+        applyProfileToUI();
+      }
       document.getElementById("signOutBtn").style.display = "inline-flex";
-      document.getElementById("accountStatusDetail").textContent = `Synced to Firebase Cloud as ${user.email || user.uid}`;
+      document.getElementById("accountStatusDetail").textContent = `Synced to Firebase Cloud as ${label} (${user.email || user.uid})`;
 
       setDoc(doc(db, "users", user.uid), { email: user.email || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
 
@@ -1937,6 +2386,11 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
           academicProfile = { ...academicProfile, ...snap.data() };
           applyProfileToUI();
         }
+      });
+
+      onSnapshot(collection(db, "users", user.uid, "chats"), snap => {
+        savedChatSessions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderDrawerChatHistory();
       });
 
       onSnapshot(collection(db, "users", user.uid, "documents"), snap => {
@@ -1968,7 +2422,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
       dot.classList.add("local");
       txt.textContent = "Local Mode • Tap 👤 to Sync";
       document.getElementById("signOutBtn").style.display = "none";
-      document.getElementById("accountStatusDetail").textContent = "Working in Local Mode. Tap Sign In / Sync Account to save to Firebase Cloud.";
+      document.getElementById("accountStatusDetail").textContent = "Working in Local Mode. Tap Sign In or Create Account to save to Firebase Cloud.";
     }
   });
 
