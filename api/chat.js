@@ -1,4 +1,6 @@
    export default async function handler(req, res) {
+  const startedAt = Date.now();
+
   // 1. CORS & Method Validation
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -32,35 +34,71 @@
       return res.status(400).json({ error: "No messages provided." });
     }
 
-    // 2. Smart Model Routing based on HAD Intelligence Engine
     const modeLower = String(mode).toLowerCase();
+    const isJsonTask =
+      modeLower.includes("cbt") ||
+      modeLower.includes("flashcard") ||
+      modeLower.includes("json");
+    const isCanvasTask =
+      modeLower.includes("canvas") ||
+      modeLower.includes("architect");
+
+    // 2. Smart Model Routing based on HAD Intelligence Engine
     let modelQueue = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
-    if (modeLower.includes("flash")) {
+    if (modeLower.includes("flash") && !isJsonTask) {
       modelQueue = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
-    } else if (modeLower.includes("architect") || modeLower.includes("canvas")) {
+    } else if (isCanvasTask) {
       modelQueue = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
     } else if (modeLower.includes("thinking") || modeLower.includes("research")) {
       modelQueue = ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
     }
 
-    // 3. Build System Instruction
+    // 3. Build System Instruction with Formatting & Integrity Rules
+    const formattingDirective = isJsonTask
+      ? "Return ONLY valid JSON matching the requested schema. Do not include markdown fences or extra commentary."
+      : isCanvasTask
+      ? "When asked to build an interactive tool or page, output complete, self-contained HTML starting with <!DOCTYPE html> and ending with </html>."
+      : "Format responses cleanly with clear headings, numbered steps, and concise paragraphs. Never use raw asterisk (*) characters for bullets or emphasis; use clean prose or standard dash lists.";
+
     const systemText = [
       "You are HAD Super Intelligent, an advanced academic and all-purpose AI platform.",
       `Active Mode: ${mode}.`,
-      "Never fabricate authors, journal names, DOIs, or fake statistics.",
+      "Academic Integrity: Never fabricate authors, journal names, DOIs, or fake statistics.",
+      formattingDirective,
       customInstructions
     ]
       .filter(Boolean)
       .join("\n\n");
 
-    // 4. Format Conversation History & Multimodal Image for Gemini API
-    const contents = messages.map((msg, idx) => {
+    // 4. Normalize & Merge Consecutive Same-Role Turns (Prevents 400 Role Errors)
+    const normalized = [];
+    for (const msg of messages) {
       const role = msg.role === "assistant" || msg.role === "model" ? "model" : "user";
-      const parts = [{ text: String(msg.content || "") }];
+      const text = String(msg.content || "").trim();
+      if (!text) continue;
 
-      // Attach uploaded slide/diagram to the latest user message
-      const isLastUserMsg = idx === messages.length - 1 && role === "user";
+      const prev = normalized[normalized.length - 1];
+      if (prev && prev.role === role) {
+        prev.text += "\n\n" + text;
+      } else {
+        normalized.push({ role, text });
+      }
+    }
+
+    // Ensure conversation begins with a user turn
+    while (normalized.length > 0 && normalized[0].role !== "user") {
+      normalized.shift();
+    }
+
+    if (normalized.length === 0) {
+      return res.status(400).json({ error: "No valid user prompt provided." });
+    }
+
+    const contents = normalized.map((item, idx) => {
+      const parts = [{ text: item.text }];
+      const isLastUserMsg = idx === normalized.length - 1 && item.role === "user";
+
       if (isLastUserMsg && image && image.data) {
         parts.push({
           inlineData: {
@@ -69,53 +107,92 @@
           }
         });
       }
-
-      return { role, parts };
+      return { role: item.role, parts };
     });
 
-    // 5. Call Gemini API with Automatic Fallback Queue
+    // 5. Call Gemini API with Per-Model Timeout & Automatic Fallback
     let lastError = "All AI engines are currently busy.";
 
     for (const modelId of modelQueue) {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const generationConfig = {
+        temperature: isJsonTask ? 0.35 : isCanvasTask ? 0.5 : 0.65,
+        maxOutputTokens: 8192
+      };
+
+      if (isJsonTask) {
+        generationConfig.responseMimeType = "application/json";
+      }
 
       const payload = {
         systemInstruction: {
           parts: [{ text: systemText }]
         },
         contents,
-        generationConfig: {
-          temperature: modeLower.includes("cbt") ? 0.4 : 0.65,
-          maxOutputTokens: 8192
-        }
+        generationConfig,
+        safetySettings: [
+          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_ONLY_HIGH" },
+          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_ONLY_HIGH" },
+          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_ONLY_HIGH" },
+          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_ONLY_HIGH" }
+        ]
       };
 
-      const apiRes = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      const controller = new AbortController();
+      const timeoutHandle = setTimeout(() => controller.abort(), 16000);
 
-      const data = await apiRes.json();
+      try {
+        const apiRes = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify(payload)
+        });
 
-      if (!apiRes.ok) {
-        lastError = data?.error?.message || `HTTP ${apiRes.status} on ${modelId}`;
-        continue; // Try next fallback model in queue
-      }
+        clearTimeout(timeoutHandle);
+        const data = await apiRes.json();
 
-      // Extract visible answer text (excluding internal thought parts)
-      const candidateParts = data?.candidates?.[0]?.content?.parts || [];
-      const reply = candidateParts
-        .filter(p => !p.thought && typeof p.text === "string")
-        .map(p => p.text)
-        .join("\n")
-        .trim();
+        if (!apiRes.ok) {
+          lastError = data?.error?.message || `HTTP ${apiRes.status} on ${modelId}`;
+          continue;
+        }
 
-      if (reply) {
+        const candidateParts = data?.candidates?.[0]?.content?.parts || [];
+        let reply = candidateParts
+          .filter(p => !p.thought && typeof p.text === "string")
+          .map(p => p.text)
+          .join("\n")
+          .trim();
+
+        if (!reply) {
+          lastError = `Empty output from ${modelId}`;
+          continue;
+        }
+
+        // Clean output based on task type
+        if (isJsonTask) {
+          reply = reply.replace(/^```json\s*/i, "").replace(/```$/g, "").trim();
+        } else if (isCanvasTask && reply.includes("<!DOCTYPE html")) {
+          reply = reply.replace(/^```html\s*/i, "").replace(/```$/g, "").trim();
+        } else {
+          // Strip stray asterisks outside fenced code blocks
+          reply = reply
+            .split(/(```[\s\S]*?```)/g)
+            .map((chunk, i) => (i % 2 === 1 ? chunk : chunk.replace(/\*/g, "")))
+            .join("");
+        }
+
         return res.status(200).json({
           reply,
-          modelUsed: modelId
+          modelUsed: modelId,
+          latencyMs: Date.now() - startedAt
         });
+      } catch (fetchErr) {
+        clearTimeout(timeoutHandle);
+        lastError = fetchErr?.name === "AbortError"
+          ? `Timeout on ${modelId}`
+          : (fetchErr?.message || `Network error on ${modelId}`);
       }
     }
 
