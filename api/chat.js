@@ -1,4 +1,4 @@
-   export default async function handler(req, res) {
+export default async function handler(req, res) {
   const startedAt = Date.now();
 
   // 1. CORS & Method Validation
@@ -25,7 +25,7 @@
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const {
       messages = [],
-      mode = "HAD Lecturer",
+      mode = "HAD SUPER INTELLIGENT",
       customInstructions = "",
       image = null
     } = body;
@@ -54,24 +54,25 @@
       modelQueue = ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
     }
 
-    // 3. Build System Instruction with Formatting & Integrity Rules
+    // 3. Worldwide Frontier System Instruction
     const formattingDirective = isJsonTask
       ? "Return ONLY valid JSON matching the requested schema. Do not include markdown fences or extra commentary."
       : isCanvasTask
-      ? "When asked to build an interactive tool or page, output complete, self-contained HTML starting with <!DOCTYPE html> and ending with </html>."
-      : "Format responses cleanly with clear headings, numbered steps, and concise paragraphs. Never use raw asterisk (*) characters for bullets or emphasis; use clean prose or standard dash lists.";
+      ? "When building an interactive web app, simulator, or page, output complete, self-contained single-file HTML starting with <!DOCTYPE html> and ending with </html>."
+      : "Format responses cleanly with clear headings, numbered steps, and concise paragraphs. Never use raw asterisk (*) characters for bullets or emphasis; use clean prose or standard dash (-) lists.";
 
     const systemText = [
-      "You are HAD Super Intelligent, an advanced academic and all-purpose AI platform.",
+      "You are HAD SUPER INTELLIGENT, a worldwide frontier AI collaborator built to assist users across every country, discipline, language, and profession.",
+      "Deliver clear, accurate, globally relevant insights with depth, clarity, and practical examples.",
       `Active Mode: ${mode}.`,
-      "Academic Integrity: Never fabricate authors, journal names, DOIs, or fake statistics.",
+      "Integrity Rule: Never fabricate authors, journal names, DOIs, or fake statistics.",
       formattingDirective,
       customInstructions
     ]
       .filter(Boolean)
       .join("\n\n");
 
-    // 4. Normalize & Merge Consecutive Same-Role Turns (Prevents 400 Role Errors)
+    // 4. Normalize & Merge Consecutive Same-Role Turns
     const normalized = [];
     for (const msg of messages) {
       const role = msg.role === "assistant" || msg.role === "model" ? "model" : "user";
@@ -86,7 +87,6 @@
       }
     }
 
-    // Ensure conversation begins with a user turn
     while (normalized.length > 0 && normalized[0].role !== "user") {
       normalized.shift();
     }
@@ -110,8 +110,8 @@
       return { role: item.role, parts };
     });
 
-    // 5. Call Gemini API with Per-Model Timeout & Automatic Fallback
-    let lastError = "All AI engines are currently busy.";
+    // 5. Call AI Engine with Per-Model Timeout & Automatic Fallback
+    let lastError = "All HAD SUPER INTELLIGENT engines are currently busy.";
 
     for (const modelId of modelQueue) {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -170,13 +170,12 @@
           continue;
         }
 
-        // Clean output based on task type
         if (isJsonTask) {
           reply = reply.replace(/^```json\s*/i, "").replace(/```$/g, "").trim();
         } else if (isCanvasTask && reply.includes("<!DOCTYPE html")) {
           reply = reply.replace(/^```html\s*/i, "").replace(/```$/g, "").trim();
         } else {
-          // Strip stray asterisks outside fenced code blocks
+          // Remove any stray asterisks outside fenced code blocks
           reply = reply
             .split(/(```[\s\S]*?```)/g)
             .map((chunk, i) => (i % 2 === 1 ? chunk : chunk.replace(/\*/g, "")))
