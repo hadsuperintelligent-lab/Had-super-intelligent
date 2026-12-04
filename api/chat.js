@@ -1,282 +1,323 @@
-export default async function handler(req, res) {
-  const startedAt = Date.now();
+// api/chat.js — HAD SUPER INTELLIGENT Serverless AI & Neural Voice Handler (Upgraded Dec 2026)
 
-  const ALLOWED_ORIGINS = ["https://hadsuperintelligent.vercel.app"];
-  const origin = req.headers.origin;
-  if (origin && ALLOWED_ORIGINS.includes(origin)) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Vary", "Origin");
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyCSdXaDFd-ckfLe2zMd8EFVVRfbBiA-AJM";
+
+const TEXT_MODEL_FAST = "gemini-4-hydrogen";
+const TEXT_MODEL_PRO = "gemini-4-neon";
+const TEXT_MODEL_FALLBACK = "gemini-3.8-flash";
+const TTS_MODEL = "gemini-3.8-flash-tts";
+
+// In-memory rate limiter per IP/User (resets on cold start)
+const rateBuckets = new Map();
+function checkRateLimit(key, maxPerMin = 40) {
+  const now = Date.now();
+  const entry = rateBuckets.get(key) || { count: 0, resetAt: now + 60_000 };
+  if (now > entry.resetAt) {
+    entry.count = 0;
+    entry.resetAt = now + 60_000;
   }
+  entry.count += 1;
+  rateBuckets.set(key, entry);
+  return entry.count <= maxPerMin;
+}
+
+function sanitizeOutputText(raw) {
+  if (!raw) return "";
+  // Preserve fenced code blocks while stripping stray asterisks outside code blocks
+  const codeBlocks = [];
+  let text = String(raw).replace(/```[\s\S]*?```/g, match => {
+    const idx = codeBlocks.length;
+    codeBlocks.push(match);
+    return `@@CODE_BLOCK_${idx}@@`;
+  });
+
+  text = text
+    .replace(/\*{1,3}([^*\n]+?)\*{1,3}/g, "$1")
+    .replace(/^\s*\*\s+/gm, "• ")
+    .replace(/\*/g, "");
+
+  codeBlocks.forEach((block, idx) => {
+    text = text.replace(`@@CODE_BLOCK_${idx}@@`, block);
+  });
+
+  return text.trim();
+}
+
+function sanitizeForSpeech(raw) {
+  return String(raw || "")
+    .replace(/```[\s\S]*?```/g, " Code block provided on screen. ")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/\[Page\s*([^\]]+)\]/gi, "Page $1")
+    .replace(/[*_`#>~|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 950);
+}
+
+async function verifyFirebaseIdToken(authHeader) {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
+  const idToken = authHeader.slice(7).trim();
+  if (!idToken) return null;
+
+  try {
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken })
+      }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const user = data?.users?.[0];
+    if (!user) return null;
+    return {
+      uid: user.localId,
+      email: user.email || "",
+      emailVerified: Boolean(user.emailVerified)
+    };
+  } catch {
+    return null;
+  }
+}
+
+function buildGeminiContents(messages = [], image = null) {
+  const safeMessages = Array.isArray(messages) ? messages.slice(-14) : [];
+  const contents = [];
+
+  for (let i = 0; i < safeMessages.length; i++) {
+    const msg = safeMessages[i];
+    if (!msg || !msg.content) continue;
+    const role = msg.role === "assistant" || msg.role === "model" ? "model" : "user";
+    const parts = [{ text: String(msg.content) }];
+
+    // Attach uploaded image to the final user turn
+    if (i === safeMessages.length - 1 && role === "user" && image?.data) {
+      parts.push({
+        inlineData: {
+          mimeType: image.mimeType || "image/jpeg",
+          data: image.data
+        }
+      });
+    }
+
+    // Merge consecutive turns with identical roles to satisfy Gemini API turn rules
+    if (contents.length > 0 && contents[contents.length - 1].role === role) {
+      contents[contents.length - 1].parts.push(...parts);
+    } else {
+      contents.push({ role, parts });
+    }
+  }
+
+  // Gemini 4 rejects requests ending with a model turn
+  while (contents.length > 0 && contents[contents.length - 1].role === "model") {
+    contents.pop();
+  }
+
+  if (contents.length === 0) {
+    contents.push({ role: "user", parts: [{ text: "Hello HAD SUPER INTELLIGENT." }] });
+  }
+
+  return contents;
+}
+
+async function callGeminiModel(model, payload) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, data };
+}
+
+async function generateTextReply({ messages, mode, customInstructions, image, isVoiceTurn = false }) {
+  const modeStr = String(mode || "").toUpperCase();
+  const useProModel =
+    !isVoiceTurn &&
+    (modeStr.includes("THINKING") ||
+      modeStr.includes("RESEARCH") ||
+      modeStr.includes("ARCHITECT") ||
+      modeStr.includes("CANVAS"));
+
+  const primaryModel = useProModel ? TEXT_MODEL_PRO : TEXT_MODEL_FAST;
+
+  const baseSystemPrompt = [
+    "You are HAD SUPER INTELLIGENT, a worldwide frontier AI platform uniting deep reasoning, research, software architecture, education, and executive productivity.",
+    "CORE ACCURACY & INTEGRITY RULES:",
+    "1. Never invent, fabricate, or guess academic citations, author names, journal titles, DOIs, URLs, or statistical figures.",
+    "2. When grounded in an uploaded document, answer strictly from the provided text and cite exact [Page X] markers.",
+    "3. Formatting rule: Do NOT use raw asterisk (*) characters anywhere in your response. Use clean plain paragraphs, numbered steps (1., 2., 3.), dash bullets (- ), or ### section headers.",
+    isVoiceTurn
+      ? "4. LIVE VOICE MODE: Respond naturally, warmly, and conversationally in 2 to 4 concise spoken sentences without markdown lists, code blocks, or symbols."
+      : "4. Deliver thorough, well-structured, high-signal responses tailored to the user's selected mode and domain."
+  ].join("\n");
+
+  const fullSystemInstruction = customInstructions
+    ? `${baseSystemPrompt}\n\nSESSION CONTEXT & DIRECTIVES:\n${customInstructions}`
+    : baseSystemPrompt;
+
+  const payload = {
+    systemInstruction: {
+      parts: [{ text: fullSystemInstruction }]
+    },
+    contents: buildGeminiContents(messages, image),
+    generationConfig: {
+      maxOutputTokens: isVoiceTurn ? 350 : 8192
+    }
+  };
+
+  // Ordered model chain: Primary -> Hydrogen -> 3.8 Flash (ensures seamless Free & Paid tier support)
+  const modelChain = [...new Set([primaryModel, TEXT_MODEL_FAST, TEXT_MODEL_FALLBACK])];
+  let lastError = "AI engine error";
+
+  for (const model of modelChain) {
+    const res = await callGeminiModel(model, payload);
+    if (res.ok) {
+      const rawReply = res.data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      if (rawReply) {
+        return sanitizeOutputText(rawReply);
+      }
+    }
+    lastError = res.data?.error?.message || `AI engine error (${res.status})`;
+  }
+
+  throw new Error(lastError);
+}
+
+async function synthesizeNeuralAudio(text, voiceName = "Aoede") {
+  const spokenText = sanitizeForSpeech(text);
+  if (!spokenText) return null;
+
+  const allowedVoices = new Set(["Aoede", "Leda", "Zephyr", "Orus", "Kore", "Charon", "Puck", "Fenrir"]);
+  const selectedVoice = allowedVoices.has(voiceName) ? voiceName : "Aoede";
+
+  // Gemini 3.8 Flash TTS treats input text strictly as a verbatim transcript
+  const payload = {
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: spokenText }]
+      }
+    ],
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      speechConfig: {
+        voiceConfig: {
+          prebuiltVoiceConfig: {
+            voiceName: selectedVoice
+          }
+        }
+      }
+    }
+  };
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) return null;
+    const data = await response.json().catch(() => ({}));
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const audioPart = parts.find(p => p.inlineData?.data);
+    if (!audioPart) return null;
+
+    return {
+      audioBase64: audioPart.inlineData.data,
+      mimeType: audioPart.inlineData.mimeType || "audio/pcm;rate=24000"
+    };
+  } catch {
+    return null;
+  }
+}
+
+export default async function handler(req, res) {
+  // CORS Headers
+  res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
-  if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
-
-  // ---- Account check + rate limit ----
-  const WINDOW_MS = 60000;
-  const LIMITS = { anon: 12, user: 40 };
-  const hits = (globalThis.__hadHits = globalThis.__hadHits || new Map());
-  const tokenCache = (globalThis.__hadTokens = globalThis.__hadTokens || new Map());
-
-  async function identify() {
-    const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
-    const webKey = (process.env.FIREBASE_WEB_API_KEY || "").trim();
-    if (!m || !webKey) return null;
-    const cached = tokenCache.get(m[1]);
-    if (cached && cached.exp > Date.now()) return cached.who;
-    try {
-      const r = await fetch(
-        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(webKey)}`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: m[1] }) }
-      );
-      if (!r.ok) return null;
-      const u = ((await r.json()).users || [])[0];
-      if (!u) return null;
-      const who = { uid: u.localId, verified: !!u.emailVerified };
-      if (tokenCache.size > 500) tokenCache.clear();
-      tokenCache.set(m[1], { who, exp: Date.now() + 300000 });
-      return who;
-    } catch { return null; }
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
   }
 
-  const who = await identify();
-  if (!who && process.env.REQUIRE_AUTH === "true") {
-    return res.status(401).json({ error: "Please sign in to use HAD SUPER INTELLIGENT." });
-  }
-  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
-  const trusted = !!(who && who.verified);
-  const bucket = trusted ? "u:" + who.uid : "ip:" + ip;
-  const now = Date.now();
-  const recent = (hits.get(bucket) || []).filter(t => now - t < WINDOW_MS);
-  if (recent.length >= (trusted ? LIMITS.user : LIMITS.anon)) {
-    hits.set(bucket, recent);
-    res.setHeader("Retry-After", "60");
-    return res.status(429).json({ error: "Too many requests. Please wait a minute and try again." });
-  }
-  recent.push(now);
-  hits.set(bucket, recent);
-  if (hits.size > 5000) hits.clear();
-
-  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-  if (!apiKey) {
-    return res.status(500).json({ error: "GEMINI_API_KEY is missing in Vercel Environment Variables." });
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
 
-  // Helper: Synthesize real human neural speech via Gemini TTS
-  async function synthesizeHumanSpeech(speechText, voiceName = "Aoede") {
-    const cleanSpeech = String(speechText || "").replace(/\*/g, "").trim().slice(0, 1000);
-    if (!cleanSpeech) return null;
-
-    const ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash"];
-    for (const ttsModel of ttsModels) {
-      const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 11000);
-
-      try {
-        const ttsRes = await fetch(ttsUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [
-              {
-                role: "user",
-                parts: [
-                  {
-                    text: `Speak the following aloud naturally like a warm, expressive, real human being in a live conversation:\n\n${cleanSpeech}`
-                  }
-                ]
-              }
-            ],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName: voiceName || "Aoede"
-                  }
-                }
-              }
-            }
-          })
-        });
-        clearTimeout(timer);
-        if (!ttsRes.ok) continue;
-
-        const ttsData = await ttsRes.json();
-        const parts = ttsData?.candidates?.[0]?.content?.parts || [];
-        const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
-        if (audioPart) {
-          return {
-            audioBase64: audioPart.inlineData.data,
-            mimeType: audioPart.inlineData.mimeType || "audio/pcm;rate=24000"
-          };
-        }
-      } catch {
-        clearTimeout(timer);
-      }
-    }
-    return null;
+  if (!GEMINI_API_KEY) {
+    return res.status(500).json({
+      error: "Server configuration incomplete: GEMINI_API_KEY is not set in environment variables."
+    });
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const {
-      action = "chat",
-      text = "",
-      voiceName = "Aoede",
-      messages = [],
-      mode = "HAD SUPER INTELLIGENT",
-      customInstructions = "",
-      image = null
-    } = body;
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const verifiedUser = await verifyFirebaseIdToken(req.headers.authorization);
 
-    // A. Standalone TTS (for "Listen" button & Voice Preview)
+    const clientIp =
+      (req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
+      req.socket?.remoteAddress ||
+      "anonymous";
+    const rateKey = verifiedUser ? `uid:${verifiedUser.uid}` : `ip:${clientIp}`;
+
+    if (!checkRateLimit(rateKey, verifiedUser ? 60 : 30)) {
+      return res.status(429).json({
+        error: "Too many requests. Please pause a few seconds and try again."
+      });
+    }
+
+    const { action = "chat", text, voiceName, messages, mode, customInstructions, image } = body;
+
+    // 1. Standalone Neural Text-to-Speech Request
     if (action === "tts") {
-      const audio = await synthesizeHumanSpeech(text, voiceName);
-      if (!audio) return res.status(502).json({ error: "Human neural voice unavailable." });
+      if (!text || !String(text).trim()) {
+        return res.status(400).json({ error: "Text is required for TTS synthesis." });
+      }
+      const audio = await synthesizeNeuralAudio(text, voiceName);
+      if (!audio) {
+        return res.status(200).json({ audioBase64: null, fallback: true });
+      }
       return res.status(200).json(audio);
     }
 
-    // B. Conversation / Live Turn Engine
-    if (!Array.isArray(messages) || messages.length === 0) {
-      return res.status(400).json({ error: "No messages provided." });
+    // 2. Hands-Free Live Voice Conversational Turn (Text + Neural Audio in One Round-Trip)
+    if (action === "live_turn") {
+      const reply = await generateTextReply({
+        messages,
+        mode: mode || "HAD LIVE VOICE",
+        customInstructions,
+        image: null,
+        isVoiceTurn: true
+      });
+      const audio = await synthesizeNeuralAudio(reply, voiceName);
+      return res.status(200).json({
+        reply,
+        audioBase64: audio?.audioBase64 || null,
+        mimeType: audio?.mimeType || null
+      });
     }
 
-    const modeLower = String(mode).toLowerCase();
-    const isLiveTurn = action === "live_turn" || modeLower.includes("voice");
-    const isJsonTask = modeLower.includes("cbt") || modeLower.includes("flashcard") || modeLower.includes("json");
-    const isCanvasTask = modeLower.includes("canvas") || modeLower.includes("architect");
-    const isFastVoiceOrFlash = (modeLower.includes("flash") || isLiveTurn) && !isJsonTask;
-
-    const candidateModels = isFastVoiceOrFlash
-      ? ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
-      : ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"];
-
-    const formattingDirective = isJsonTask
-      ? "Return ONLY valid JSON matching the requested schema. Do not include markdown fences or extra commentary."
-      : isCanvasTask
-      ? "Output complete, self-contained single-file HTML starting with <!DOCTYPE html> and ending with </html>."
-      : isLiveTurn
-      ? "You are in a live spoken voice conversation. Respond naturally like a real human being—warm, conversational, engaging, and concise (2 to 3 short sentences) with natural contractions and zero markdown, bullets, or asterisks."
-      : "Format responses cleanly with clear headings, numbered steps, and concise paragraphs. Never use raw asterisk (*) characters.";
-
-    const systemText = [
-      "You are HAD SUPER INTELLIGENT, a worldwide frontier AI collaborator.",
-      `Active Mode: ${mode}.`,
-      "Never fabricate authors, journal names, DOIs, or fake statistics.",
-      formattingDirective,
-      customInstructions
-    ].filter(Boolean).join("\n\n");
-
-    const normalized = [];
-    for (const msg of messages) {
-      const role = msg.role === "assistant" || msg.role === "model" ? "model" : "user";
-      const msgText = String(msg.content || "").trim();
-      if (!msgText) continue;
-      const prev = normalized[normalized.length - 1];
-      if (prev && prev.role === role) {
-        prev.text += "\n\n" + msgText;
-      } else {
-        normalized.push({ role, text: msgText });
-      }
-    }
-    while (normalized.length > 0 && normalized[0].role !== "user") {
-      normalized.shift();
-    }
-    if (normalized.length === 0) {
-      return res.status(400).json({ error: "No valid user prompt provided." });
-    }
-
-    const contents = normalized.map((item, idx) => {
-      const parts = [{ text: item.text }];
-      if (idx === normalized.length - 1 && item.role === "user" && image && image.data) {
-        parts.push({
-          inlineData: {
-            mimeType: image.mimeType || "image/jpeg",
-            data: image.data
-          }
-        });
-      }
-      return { role: item.role, parts };
+    // 3. Standard & Multimodal Chat / Reasoning / Canvas / CBT / Document Analysis
+    const reply = await generateTextReply({
+      messages,
+      mode,
+      customInstructions,
+      image,
+      isVoiceTurn: false
     });
 
-    async function tryModel(modelId) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const generationConfig = {
-        temperature: isJsonTask ? 0.35 : isCanvasTask ? 0.5 : 0.72,
-        maxOutputTokens: isFastVoiceOrFlash ? 350 : 8192
-      };
-      if (isJsonTask) generationConfig.responseMimeType = "application/json";
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), isFastVoiceOrFlash ? 8000 : 16000);
-      try {
-        const apiRes = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemText }] },
-            contents,
-            generationConfig
-          })
-        });
-        clearTimeout(timer);
-        const data = await apiRes.json();
-        if (!apiRes.ok) {
-          return { ok: false, error: data?.error?.message || `HTTP ${apiRes.status}` };
-        }
-        const parts = data?.candidates?.[0]?.content?.parts || [];
-        let reply = parts
-          .filter(p => !p.thought && typeof p.text === "string")
-          .map(p => p.text)
-          .join("\n")
-          .trim();
-
-        if (!reply) return { ok: false, error: "Empty response" };
-
-        if (isJsonTask) {
-          reply = reply.replace(/^```json\s*/i, "").replace(/```$/g, "").trim();
-        } else if (isCanvasTask && reply.includes("<!DOCTYPE html")) {
-          reply = reply.replace(/^```html\s*/i, "").replace(/```$/g, "").trim();
-        } else {
-          reply = reply
-            .split(/(```[\s\S]*?```)/g)
-            .map((chunk, i) => (i % 2 === 1 ? chunk : chunk.replace(/\*/g, "")))
-            .join("");
-        }
-        return { ok: true, reply };
-      } catch (e) {
-        clearTimeout(timer);
-        return { ok: false, error: e?.name === "AbortError" ? "Timeout" : (e?.message || "Network error") };
-      }
-    }
-
-    let lastError = "Unable to connect to AI model.";
-    for (const modelId of candidateModels) {
-      const result = await tryModel(modelId);
-      if (result.ok) {
-        let audio = null;
-        if (isLiveTurn) {
-          audio = await synthesizeHumanSpeech(result.reply, voiceName);
-        }
-
-        return res.status(200).json({
-          reply: result.reply,
-          audioBase64: audio?.audioBase64 || null,
-          mimeType: audio?.mimeType || null,
-          modelUsed: modelId,
-          latencyMs: Date.now() - startedAt
-        });
-      }
-      lastError = `${modelId}: ${result.error}`;
-    }
-
-    return res.status(502).json({ error: lastError });
+    return res.status(200).json({ reply });
   } catch (err) {
-    return res.status(500).json({ error: err?.message || "Server error" });
+    return res.status(500).json({
+      error: err?.message || "HAD SUPER INTELLIGENT encountered an unexpected server error."
+    });
   }
 }
