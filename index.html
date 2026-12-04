@@ -1233,7 +1233,7 @@
   }
 
   /* ============================================================================
-     HUMAN NEURAL VOICE ENGINE + HANDS-FREE AUTOMATIC CONVERSATION LOOP
+     HUMAN NEURAL VOICE ENGINE + LOW-LATENCY HANDS-FREE CONVERSATION LOOP
   ============================================================================ */
   const HAD_VOICES = [
     { id: "Sol", desc: "Savvy, warm & natural", neuralVoice: "Aoede", pitch: 1.0, rate: 1.0 },
@@ -1252,6 +1252,7 @@
   let activeRecognition = null;
   let sharedAudioCtx = null;
   let currentBufferSource = null;
+  let liveVoiceHistory = [];
 
   function unlockIosAudioContext() {
     try {
@@ -1343,7 +1344,7 @@
     return voices.find(x => x.lang && x.lang.startsWith("en") && !x.localService) || voices.find(x => x.lang && x.lang.startsWith("en")) || null;
   }
 
-  async function speakTextWithHumanVoice(text, preFetchedAudio = null, onStartCb = null, onEndCb = null) {
+  async function speakTextWithHumanVoice(text, preFetchedAudio = null, onStartCb = null, onEndCb = null, skipRemoteTts = false) {
     const clean = stripAsterisksPlain(text).slice(0, 1000);
     if (!clean) {
       if (onEndCb) onEndCb();
@@ -1359,21 +1360,31 @@
         return;
       }
 
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: await authHeaders(),
-        body: JSON.stringify({
-          action: "tts",
-          text: clean,
-          voiceName: preset.neuralVoice
-        })
-      });
+      if (!skipRemoteTts) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: await authHeaders(),
+            signal: controller.signal,
+            body: JSON.stringify({
+              action: "tts",
+              text: clean,
+              voiceName: preset.neuralVoice
+            })
+          });
+          clearTimeout(timer);
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data.audioBase64) {
-          await playNeuralPcmAudio(data.audioBase64, data.mimeType, onStartCb, onEndCb);
-          return;
+          if (res.ok) {
+            const data = await res.json();
+            if (data.audioBase64) {
+              await playNeuralPcmAudio(data.audioBase64, data.mimeType, onStartCb, onEndCb);
+              return;
+            }
+          }
+        } catch {
+          clearTimeout(timer);
         }
       }
     } catch {}
@@ -1471,31 +1482,40 @@
       if (!spoken) return;
 
       isProcessingVoiceTurn = true;
+      liveVoiceHistory.push({ role: "user", content: spoken });
       document.getElementById("liveVoiceTranscript").innerHTML =
         `<strong style="color:#60a5fa;">You:</strong> ${escapeHtml(spoken)}<br><span style="color:#94a3b8;">Thinking...</span>`;
       setOrbState("thinking", `${selectedVoiceId} is thinking...`, "THINKING...");
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
 
       try {
         const preset = HAD_VOICES.find(v => v.id === selectedVoiceId) || HAD_VOICES[0];
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: await authHeaders(),
+          signal: controller.signal,
           body: JSON.stringify({
             action: "live_turn",
             voiceName: preset.neuralVoice,
             mode: "HAD LIVE VOICE",
-            messages: [{ role: "user", content: spoken }],
+            messages: liveVoiceHistory.slice(-6),
             customInstructions: `Your voice persona name is ${selectedVoiceId}.`
           })
         });
 
-        if (!res.ok) throw new Error("Server error");
-        const data = await res.json();
+        clearTimeout(timeoutId);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Server error (${res.status})`);
+
         const clean = stripAsterisksPlain(data.reply || "");
+        liveVoiceHistory.push({ role: "assistant", content: clean });
 
         document.getElementById("liveVoiceTranscript").innerHTML =
           `<strong style="color:#60a5fa;">You:</strong> ${escapeHtml(spoken)}<br><strong style="color:#10b981;">${selectedVoiceId}:</strong> ${escapeHtml(clean)}`;
 
+        // If backend didn't attach audio within its 3.8s window, skip a second network round-trip and speak immediately via device voice
         await speakTextWithHumanVoice(
           clean,
           data.audioBase64 ? { audioBase64: data.audioBase64, mimeType: data.mimeType } : null,
@@ -1507,11 +1527,18 @@
             } else {
               setOrbState("", "Tap the orb to start talking.", "TAP TO START");
             }
-          }
+          },
+          !data.audioBase64
         );
-      } catch {
+      } catch (err) {
+        clearTimeout(timeoutId);
         isProcessingVoiceTurn = false;
-        setOrbState("", "Connection interrupted. Tap the orb to retry.", "TAP TO START");
+        const msg = err?.name === "AbortError"
+          ? "Network took too long. Tap the orb to speak again."
+          : (err?.message || "Connection interrupted. Tap the orb to retry.");
+        document.getElementById("liveVoiceTranscript").innerHTML =
+          `<strong style="color:#60a5fa;">You:</strong> ${escapeHtml(spoken)}<br><span style="color:#f87171;">${escapeHtml(msg)}</span>`;
+        setOrbState("", msg, "TAP TO START");
         liveLoopActive = false;
       }
     };
