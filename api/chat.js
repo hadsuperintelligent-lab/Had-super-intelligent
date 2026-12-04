@@ -42,16 +42,23 @@ export default async function handler(req, res) {
     const isCanvasTask =
       modeLower.includes("canvas") ||
       modeLower.includes("architect");
+    const isFastVoiceOrFlash =
+      (modeLower.includes("flash") || modeLower.includes("voice")) && !isJsonTask;
 
-    // 2. Smart Model Routing based on HAD Intelligence Engine
-    let modelQueue = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    // 2. Frontier Model Routing (Latest Gemini 4 & 3.5 Flash-Lite Lineup)
+    let modelQueue = ["gemini-4-neon", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
-    if (modeLower.includes("flash") && !isJsonTask) {
+    if (isFastVoiceOrFlash) {
+      // Ultra-low latency for Live Voice & instant chat
       modelQueue = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
     } else if (isCanvasTask) {
-      modelQueue = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
-    } else if (modeLower.includes("thinking") || modeLower.includes("research")) {
-      modelQueue = ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+      // High-output code generation for live HTML/JS apps
+      modelQueue = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-flash"];
+    } else if (modeLower.includes("research")) {
+      // Flagship deep reasoning for comprehensive research synthesis
+      modelQueue = ["gemini-4-carbon", "gemini-4-neon", "gemini-3.8-flash"];
+    } else if (modeLower.includes("thinking")) {
+      modelQueue = ["gemini-4-neon", "gemini-4-carbon", "gemini-3.8-flash"];
     }
 
     // 3. Worldwide Frontier System Instruction
@@ -118,11 +125,16 @@ export default async function handler(req, res) {
 
       const generationConfig = {
         temperature: isJsonTask ? 0.35 : isCanvasTask ? 0.5 : 0.65,
-        maxOutputTokens: 8192
+        maxOutputTokens: isFastVoiceOrFlash ? 1024 : 8192
       };
 
       if (isJsonTask) {
         generationConfig.responseMimeType = "application/json";
+      }
+
+      // Disable hidden thinking delay on instant Live Voice / Flash turns
+      if (isFastVoiceOrFlash) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
       }
 
       const payload = {
@@ -139,8 +151,9 @@ export default async function handler(req, res) {
         ]
       };
 
+      const perModelTimeout = isFastVoiceOrFlash ? 9000 : 18000;
       const controller = new AbortController();
-      const timeoutHandle = setTimeout(() => controller.abort(), 16000);
+      const timeoutHandle = setTimeout(() => controller.abort(), perModelTimeout);
 
       try {
         const apiRes = await fetch(endpoint, {
