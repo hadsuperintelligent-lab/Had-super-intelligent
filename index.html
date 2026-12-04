@@ -50,7 +50,7 @@
     })();
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
   <style>
     :root {
       --bg: #070d19;
@@ -510,9 +510,9 @@
     <!-- 1. HOME DASHBOARD -->
     <section class="section active" id="sec-home">
       <div class="card" style="background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(2,132,199,0.14));">
-        <span class="badge" id="homeUniBadge">HAD SUPER INTELLIGENT • Worldwide AI</span>
+        <span class="badge" id="homeUniBadge">HAD SUPER INTELLIGENT • Gemini 4 Engine</span>
         <h2 style="margin:8px 0 4px; font-size:19px;" id="homeGreeting">Welcome to HAD SUPER INTELLIGENT</h2>
-        <p class="card-sub" id="homeSubText" style="margin-bottom:12px;">Global All-in-One AI Platform combining Deep Reasoning, Natural Human Live Voice, Interactive Canvas Artifacts, Research Lab, CBT Examination Centre, and PDF Intelligence.</p>
+        <p class="card-sub" id="homeSubText" style="margin-bottom:12px;">Powered by Gemini 4 Hydrogen & Neon: Deep Reasoning, Natural Human Live Voice, Interactive Canvas Artifacts, Research Lab, CBT Examination Centre, and PDF Intelligence.</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="navigateTo('tutor')">🌐 Open AI Workspace</button>
           <button class="btn btn-accent" onclick="openLiveVoiceStudio()">🎙️ Live Voice</button>
@@ -562,12 +562,12 @@
 
         <div class="grid-2">
           <div>
-            <label>Intelligence Engine (Reasoning Mode)</label>
+            <label>Intelligence Engine (Gemini 4 Series)</label>
             <select id="aiEngineMode">
-              <option value="flash">⚡ HAD Flash (Instant & Clear)</option>
-              <option value="thinking" selected>🧠 HAD Deep Thinking (Step-by-Step)</option>
-              <option value="research">🔬 HAD Deep Research (Comprehensive)</option>
-              <option value="architect">💻 HAD Code & Canvas Architect</option>
+              <option value="flash">⚡ HAD Hydrogen (Instant & Agentic)</option>
+              <option value="thinking" selected>🧠 HAD Neon Deep Thinking (Step-by-Step)</option>
+              <option value="research">🔬 HAD Neon Deep Research (Comprehensive)</option>
+              <option value="architect">💻 HAD Neon Code & Canvas Architect</option>
             </select>
           </div>
           <div>
@@ -1118,7 +1118,7 @@
 
       <label>Password *</label>
       <div style="display:flex; gap:6px;">
-        <input type="password" id="authPass" placeholder="Minimum 6 characters" autocomplete="new-password" />
+        <input type="password" id="authPass" placeholder="Minimum 10 characters" autocomplete="new-password" />
         <button type="button" class="icon-btn" onclick="togglePassVisibility()" title="Show/Hide Password">👁️</button>
       </div>
 
@@ -1192,18 +1192,18 @@
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import {
     getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
     updateProfile, sendPasswordResetEmail, sendEmailVerification,
     GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut
-  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
   import {
     getFirestore, doc, setDoc, addDoc, deleteDoc, collection, onSnapshot, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
   import {
     getStorage, ref, uploadBytes, getDownloadURL
-  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCSdXaDFd-ckfLe2zMd8EFVVRfbBiA-AJM",
@@ -1876,7 +1876,7 @@
     renderEpiSandbox();
     renderLibrary();
     renderProgressSection();
-    appendChatBubble("ai", "Welcome to HAD SUPER INTELLIGENT — your worldwide AI workspace. Choose any Reasoning Engine (Flash, Deep Thinking, Deep Research, or Canvas Architect), select a domain or AI Gem, or tap Live Voice to talk naturally.");
+    appendChatBubble("ai", "Welcome to HAD SUPER INTELLIGENT (Gemini 4 Engine) — your worldwide AI workspace. Choose HAD Hydrogen or HAD Neon Deep Thinking, select a domain or AI Gem, or tap Live Voice to talk naturally.");
   }
 
   window.navigateTo = function(secId) {
@@ -1921,8 +1921,10 @@
         signal: controller.signal,
         body: JSON.stringify({ messages, mode, customInstructions, image })
       });
-      if (!res.ok) throw new Error("Server response " + res.status);
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Server error (${res.status})`);
+      }
       if (!data.reply) throw new Error("Empty AI reply");
       return data.reply;
     } finally {
@@ -2155,7 +2157,12 @@
       }
     } catch (err) {
       const bodyEl = thinking.querySelector(".ai-rich-body");
-      if (bodyEl) bodyEl.innerHTML = "<p>Unable to reach HAD SUPER INTELLIGENT right now. Please check your connection and try again.</p>";
+      if (bodyEl) {
+        const msg = err?.name === "AbortError"
+          ? "Request timed out. Please try again."
+          : (err?.message || "Unable to reach HAD SUPER INTELLIGENT right now. Please check your connection and try again.");
+        bodyEl.innerHTML = `<p>${escapeHtml(msg)}</p>`;
+      }
     }
   }
   document.getElementById("sendChatBtn").onclick = sendTutorMessage;
@@ -2195,7 +2202,7 @@
     try {
       const reply = await callBackendAI(
         [{ role: "user", content: `Build a complete, mobile-friendly, self-contained single-file HTML application with inline CSS and JavaScript for: ${prompt}. Return ONLY valid HTML starting with <!DOCTYPE html> and ending with </html>, with no markdown fences and no raw asterisks.` }],
-        "HAD Canvas Artifact Builder"
+        "HAD Canvas Architect Builder"
       );
       const cleaned = reply.replace(/```html|```/gi, "").trim();
       document.getElementById("canvasCodeEditor").value = cleaned;
