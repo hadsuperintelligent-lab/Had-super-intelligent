@@ -1,19 +1,45 @@
 {
-"name": "HAD SUPER INTELLIGENT",
-"short_name": "HAD AI",
-"description": "Personal Super Intelligent AI Assistant",
-"start_url": "/",
-"scope": "/",
-"display": "standalone",
-"orientation": "portrait",
-"background_color": "#070b14",
-"theme_color": "#070b14",
-"icons": [
-{
-"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='50%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%23070b14'/%3E%3C/radialGradient%3E%3ClinearGradient id='ring' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%23818cf8'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%23070b14'/%3E%3Ccircle cx='256' cy='256' r='220' fill='url(%23bg)'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='url(%23ring)' stroke-width='6'/%3E%3Ccircle cx='256' cy='256' r='152' fill='none' stroke='%23818cf8' stroke-opacity='0.35' stroke-width='2'/%3E%3Cpolygon points='256,124 273,239 322,190 273,256 388,256 273,273 322,322 256,273 256,388 239,273 190,322 239,256 124,256 239,239 190,190 256,239' fill='url(%23ring)'/%3E%3Ccircle cx='256' cy='256' r='14' fill='%23ffffff'/%3E%3C/svg%3E",
-"sizes": "192x192 512x512",
-"type": "image/svg+xml",
-"purpose": "any maskable"
-}
-]
+  "id": "/",
+  "name": "HAD SUPER INTELLIGENT — Worldwide Frontier AI Platform",
+  "short_name": "HAD AI",
+  "description": "Worldwide Frontier AI Platform for Deep Thinking, Live Voice, Interactive Canvas Artifacts, Research Lab, CBT Exams, and Document Intelligence.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#070d19",
+  "theme_color": "#070d19",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education", "productivity", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23070d19'/><stop offset='55%25' stop-color='%230c1f3d'/><stop offset='100%25' stop-color='%23064e3b'/></linearGradient></defs><rect width='512' height='512' fill='url(%23g)'/><circle cx='256' cy='256' r='178' fill='none' stroke='%2334d399' stroke-width='10' stroke-opacity='0.6'/><circle cx='256' cy='256' r='146' fill='none' stroke='%2338bdf8' stroke-width='5' stroke-opacity='0.4'/><text x='256' y='296' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-size='124' font-weight='900' text-anchor='middle'>HAD</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23070d19'/><stop offset='55%25' stop-color='%230c1f3d'/><stop offset='100%25' stop-color='%23064e3b'/></linearGradient></defs><rect width='512' height='512' fill='url(%23g)'/><circle cx='256' cy='256' r='178' fill='none' stroke='%2334d399' stroke-width='10' stroke-opacity='0.6'/><circle cx='256' cy='256' r='146' fill='none' stroke='%2338bdf8' stroke-width='5' stroke-opacity='0.4'/><text x='256' y='296' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-size='124' font-weight='900' text-anchor='middle'>HAD</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23070d19'/><stop offset='55%25' stop-color='%230c1f3d'/><stop offset='100%25' stop-color='%23064e3b'/></linearGradient></defs><rect width='512' height='512' fill='url(%23g)'/><circle cx='256' cy='256' r='152' fill='none' stroke='%2334d399' stroke-width='10' stroke-opacity='0.65'/><text x='256' y='290' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-size='108' font-weight='900' text-anchor='middle'>HAD</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "AI Workspace",
+      "short_name": "AI Chat",
+      "description": "Open HAD SUPER INTELLIGENT Workspace",
+      "url": "/"
+    }
+  ]
 }
