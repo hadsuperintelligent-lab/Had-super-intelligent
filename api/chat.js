@@ -1,12 +1,14 @@
-// api/chat.js — HAD SUPER INTELLIGENT Low-Latency AI & Live Voice Handler
+// api/chat.js — HAD SUPER INTELLIGENT Multi-Quota & Low-Latency Handler
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyCSdXaDFd-ckfLe2zMd8EFVVRfbBiA-AJM";
 
-const TEXT_MODEL_FAST = "gemini-4-hydrogen";
-const TEXT_MODEL_VOICE = "gemini-3.5-flash-lite";
 const TEXT_MODEL_PRO = "gemini-4-neon";
-const TEXT_MODEL_FALLBACK = "gemini-3.8-flash";
+const TEXT_MODEL_FAST = "gemini-4-hydrogen";
+const FREE_MODEL_PRIMARY = "gemini-3.5-flash-lite";
+const FREE_MODEL_SECONDARY = "gemini-3.8-flash-lite";
+const FREE_MODEL_TERTIARY = "gemini-3.8-flash";
+const FREE_MODEL_QUATERNARY = "gemini-3.5-flash";
 const TTS_MODEL_REALTIME = "gemini-3.8-flash-lite-tts";
 
 const rateBuckets = new Map();
@@ -148,10 +150,6 @@ async function generateTextReply({ messages, mode, customInstructions, image, is
       modeStr.includes("ARCHITECT") ||
       modeStr.includes("CANVAS"));
 
-  const primaryModel = isVoiceTurn
-    ? TEXT_MODEL_VOICE
-    : (useProModel ? TEXT_MODEL_PRO : TEXT_MODEL_FAST);
-
   const baseSystemPrompt = [
     "You are HAD SUPER INTELLIGENT, a worldwide frontier AI platform.",
     "CORE RULES:",
@@ -178,14 +176,17 @@ async function generateTextReply({ messages, mode, customInstructions, image, is
     }
   };
 
+  // Multi-pool model chain: prioritizes fast high-quota free models while supporting Gemini 4 on paid keys
   const modelChain = isVoiceTurn
-    ? [TEXT_MODEL_VOICE, TEXT_MODEL_FALLBACK]
-    : [...new Set([primaryModel, TEXT_MODEL_FAST, TEXT_MODEL_FALLBACK])];
+    ? [FREE_MODEL_PRIMARY, FREE_MODEL_SECONDARY, FREE_MODEL_QUATERNARY, FREE_MODEL_TERTIARY]
+    : useProModel
+      ? [TEXT_MODEL_PRO, FREE_MODEL_PRIMARY, FREE_MODEL_SECONDARY, FREE_MODEL_QUATERNARY, FREE_MODEL_TERTIARY]
+      : [TEXT_MODEL_FAST, FREE_MODEL_PRIMARY, FREE_MODEL_SECONDARY, FREE_MODEL_QUATERNARY, FREE_MODEL_TERTIARY];
 
   let lastError = "AI engine error";
 
   for (const model of modelChain) {
-    const res = await callGeminiModel(model, payload, isVoiceTurn ? 4500 : 18000);
+    const res = await callGeminiModel(model, payload, isVoiceTurn ? 4200 : 16000);
     if (res.ok) {
       const rawReply = res.data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
       if (rawReply) {
@@ -195,7 +196,7 @@ async function generateTextReply({ messages, mode, customInstructions, image, is
     lastError = res.data?.error?.message || `AI engine error (${res.status})`;
   }
 
-  throw new Error(lastError);
+  throw new Error(sanitizeOutputText(lastError));
 }
 
 async function synthesizeNeuralAudio(text, voiceName = "Aoede", timeoutMs = 4200) {
@@ -289,7 +290,7 @@ export default async function handler(req, res) {
       if (!text || !String(text).trim()) {
         return res.status(400).json({ error: "Text is required for TTS synthesis." });
       }
-      const audio = await synthesizeNeuralAudio(text, voiceName, 6000);
+      const audio = await synthesizeNeuralAudio(text, voiceName, 5500);
       if (!audio) return res.status(200).json({ audioBase64: null, fallback: true });
       return res.status(200).json(audio);
     }
@@ -302,8 +303,6 @@ export default async function handler(req, res) {
         image: null,
         isVoiceTurn: true
       });
-      // Keep TTS capped at 3.8s so total turn never exceeds Vercel's 10s limit;
-      // if TTS is busy, frontend immediately speaks with enhanced native voice.
       const audio = await synthesizeNeuralAudio(reply, voiceName, 3800);
       return res.status(200).json({
         reply,
@@ -323,7 +322,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ reply });
   } catch (err) {
     return res.status(500).json({
-      error: err?.message || "HAD SUPER INTELLIGENT encountered an unexpected server error."
+      error: sanitizeOutputText(err?.message || "HAD SUPER INTELLIGENT encountered an unexpected server error.")
     });
   }
 }
