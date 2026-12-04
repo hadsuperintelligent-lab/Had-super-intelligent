@@ -1,16 +1,124 @@
 export default async function handler(req, res) {
   const startedAt = Date.now();
 
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const ALLOWED_ORIGINS = ["https://hadsuperintelligent.vercel.app"];
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
 
+  // ---- Account check + rate limit ----
+  const WINDOW_MS = 60000;
+  const LIMITS = { anon: 12, user: 40 };
+  const hits = (globalThis.__hadHits = globalThis.__hadHits || new Map());
+  const tokenCache = (globalThis.__hadTokens = globalThis.__hadTokens || new Map());
+
+  async function identify() {
+    const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
+    const webKey = (process.env.FIREBASE_WEB_API_KEY || "").trim();
+    if (!m || !webKey) return null;
+    const cached = tokenCache.get(m[1]);
+    if (cached && cached.exp > Date.now()) return cached.who;
+    try {
+      const r = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(webKey)}`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: m[1] }) }
+      );
+      if (!r.ok) return null;
+      const u = ((await r.json()).users || [])[0];
+      if (!u) return null;
+      const who = { uid: u.localId, verified: !!u.emailVerified };
+      if (tokenCache.size > 500) tokenCache.clear();
+      tokenCache.set(m[1], { who, exp: Date.now() + 300000 });
+      return who;
+    } catch { return null; }
+  }
+
+  const who = await identify();
+  if (!who && process.env.REQUIRE_AUTH === "true") {
+    return res.status(401).json({ error: "Please sign in to use HAD SUPER INTELLIGENT." });
+  }
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  const trusted = !!(who && who.verified);
+  const bucket = trusted ? "u:" + who.uid : "ip:" + ip;
+  const now = Date.now();
+  const recent = (hits.get(bucket) || []).filter(t => now - t < WINDOW_MS);
+  if (recent.length >= (trusted ? LIMITS.user : LIMITS.anon)) {
+    hits.set(bucket, recent);
+    res.setHeader("Retry-After", "60");
+    return res.status(429).json({ error: "Too many requests. Please wait a minute and try again." });
+  }
+  recent.push(now);
+  hits.set(bucket, recent);
+  if (hits.size > 5000) hits.clear();
+
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({ error: "GEMINI_API_KEY is missing in Vercel Environment Variables." });
+  }
+
+  // Helper: Synthesize real human neural speech via Gemini TTS
+  async function synthesizeHumanSpeech(speechText, voiceName = "Aoede") {
+    const cleanSpeech = String(speechText || "").replace(/\*/g, "").trim().slice(0, 1000);
+    if (!cleanSpeech) return null;
+
+    const ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash"];
+    for (const ttsModel of ttsModels) {
+      const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 11000);
+
+      try {
+        const ttsRes = await fetch(ttsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  {
+                    text: `Speak the following aloud naturally like a warm, expressive, real human being in a live conversation:\n\n${cleanSpeech}`
+                  }
+                ]
+              }
+            ],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: voiceName || "Aoede"
+                  }
+                }
+              }
+            }
+          })
+        });
+        clearTimeout(timer);
+        if (!ttsRes.ok) continue;
+
+        const ttsData = await ttsRes.json();
+        const parts = ttsData?.candidates?.[0]?.content?.parts || [];
+        const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+        if (audioPart) {
+          return {
+            audioBase64: audioPart.inlineData.data,
+            mimeType: audioPart.inlineData.mimeType || "audio/pcm;rate=24000"
+          };
+        }
+      } catch {
+        clearTimeout(timer);
+      }
+    }
+    return null;
   }
 
   try {
@@ -25,89 +133,23 @@ export default async function handler(req, res) {
       image = null
     } = body;
 
-    // =========================================================================
-    // A. NEURAL HUMAN VOICE SYNTHESIS (Real Human Prosody, Zero Robotic Sound)
-    // =========================================================================
+    // A. Standalone TTS (for "Listen" button & Voice Preview)
     if (action === "tts") {
-      const cleanSpeech = String(text || "").replace(/\*/g, "").trim().slice(0, 1200);
-      if (!cleanSpeech) {
-        return res.status(400).json({ error: "No text provided for speech." });
-      }
-
-      const ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash"];
-      let lastTtsError = "Neural voice unavailable.";
-
-      for (const ttsModel of ttsModels) {
-        const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 11000);
-
-        try {
-          const ttsRes = await fetch(ttsUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [
-                {
-                  role: "user",
-                  parts: [
-                    {
-                      text: `Read the following naturally like a warm, expressive, real human being having a friendly conversation:\n\n${cleanSpeech}`
-                    }
-                  ]
-                }
-              ],
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: {
-                      voiceName: voiceName || "Aoede"
-                    }
-                  }
-                }
-              }
-            })
-          });
-          clearTimeout(timer);
-          const ttsData = await ttsRes.json();
-
-          if (!ttsRes.ok) {
-            lastTtsError = ttsData?.error?.message || `HTTP ${ttsRes.status}`;
-            continue;
-          }
-
-          const parts = ttsData?.candidates?.[0]?.content?.parts || [];
-          const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
-          if (audioPart) {
-            return res.status(200).json({
-              audioBase64: audioPart.inlineData.data,
-              mimeType: audioPart.inlineData.mimeType || "audio/pcm;rate=24000",
-              modelUsed: ttsModel
-            });
-          }
-          lastTtsError = "No audio returned.";
-        } catch (e) {
-          clearTimeout(timer);
-          lastTtsError = e?.name === "AbortError" ? "Voice timeout" : (e?.message || "TTS error");
-        }
-      }
-
-      return res.status(502).json({ error: lastTtsError });
+      const audio = await synthesizeHumanSpeech(text, voiceName);
+      if (!audio) return res.status(502).json({ error: "Human neural voice unavailable." });
+      return res.status(200).json(audio);
     }
 
-    // =========================================================================
-    // B. STANDARD & LIVE CONVERSATION TEXT ENGINE
-    // =========================================================================
+    // B. Conversation / Live Turn Engine
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages provided." });
     }
 
     const modeLower = String(mode).toLowerCase();
+    const isLiveTurn = action === "live_turn" || modeLower.includes("voice");
     const isJsonTask = modeLower.includes("cbt") || modeLower.includes("flashcard") || modeLower.includes("json");
     const isCanvasTask = modeLower.includes("canvas") || modeLower.includes("architect");
-    const isFastVoiceOrFlash = (modeLower.includes("flash") || modeLower.includes("voice")) && !isJsonTask;
+    const isFastVoiceOrFlash = (modeLower.includes("flash") || isLiveTurn) && !isJsonTask;
 
     const candidateModels = isFastVoiceOrFlash
       ? ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
@@ -117,8 +159,8 @@ export default async function handler(req, res) {
       ? "Return ONLY valid JSON matching the requested schema. Do not include markdown fences or extra commentary."
       : isCanvasTask
       ? "Output complete, self-contained single-file HTML starting with <!DOCTYPE html> and ending with </html>."
-      : isFastVoiceOrFlash
-      ? "Speak naturally like a real human being—warm, conversational, clear, and concise (2 to 3 short sentences) with natural contractions and zero markdown, bullets, or asterisks."
+      : isLiveTurn
+      ? "You are in a live spoken voice conversation. Respond naturally like a real human being—warm, conversational, engaging, and concise (2 to 3 short sentences) with natural contractions and zero markdown, bullets, or asterisks."
       : "Format responses cleanly with clear headings, numbered steps, and concise paragraphs. Never use raw asterisk (*) characters.";
 
     const systemText = [
@@ -129,7 +171,6 @@ export default async function handler(req, res) {
       customInstructions
     ].filter(Boolean).join("\n\n");
 
-    // Normalize & merge consecutive same-role turns
     const normalized = [];
     for (const msg of messages) {
       const role = msg.role === "assistant" || msg.role === "model" ? "model" : "user";
@@ -165,8 +206,8 @@ export default async function handler(req, res) {
     async function tryModel(modelId) {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const generationConfig = {
-        temperature: isJsonTask ? 0.35 : isCanvasTask ? 0.5 : 0.7,
-        maxOutputTokens: isFastVoiceOrFlash ? 400 : 8192
+        temperature: isJsonTask ? 0.35 : isCanvasTask ? 0.5 : 0.72,
+        maxOutputTokens: isFastVoiceOrFlash ? 350 : 8192
       };
       if (isJsonTask) generationConfig.responseMimeType = "application/json";
 
@@ -202,7 +243,6 @@ export default async function handler(req, res) {
         } else if (isCanvasTask && reply.includes("<!DOCTYPE html")) {
           reply = reply.replace(/^```html\s*/i, "").replace(/```$/g, "").trim();
         } else {
-          // Strip stray asterisks outside fenced code blocks
           reply = reply
             .split(/(```[\s\S]*?```)/g)
             .map((chunk, i) => (i % 2 === 1 ? chunk : chunk.replace(/\*/g, "")))
@@ -219,48 +259,21 @@ export default async function handler(req, res) {
     for (const modelId of candidateModels) {
       const result = await tryModel(modelId);
       if (result.ok) {
+        let audio = null;
+        if (isLiveTurn) {
+          audio = await synthesizeHumanSpeech(result.reply, voiceName);
+        }
+
         return res.status(200).json({
           reply: result.reply,
+          audioBase64: audio?.audioBase64 || null,
+          mimeType: audio?.mimeType || null,
           modelUsed: modelId,
           latencyMs: Date.now() - startedAt
         });
       }
       lastError = `${modelId}: ${result.error}`;
-      if (result.error.includes("API key not valid") || result.error.includes("API_KEY_INVALID")) {
-        return res.status(401).json({ error: "Invalid GEMINI_API_KEY in Vercel Settings." });
-      }
     }
-
-    // Auto-discover active models on this API key if hardcoded model names change
-    try {
-      const listRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
-      );
-      if (listRes.ok) {
-        const listData = await listRes.json();
-        const available = (listData.models || [])
-          .filter(m =>
-            Array.isArray(m.supportedGenerationMethods) &&
-            m.supportedGenerationMethods.includes("generateContent") &&
-            m.name.includes("flash")
-          )
-          .map(m => m.name.replace(/^models\//, ""))
-          .filter(id => !candidateModels.includes(id))
-          .slice(0, 3);
-
-        for (const discoveredId of available) {
-          const result = await tryModel(discoveredId);
-          if (result.ok) {
-            return res.status(200).json({
-              reply: result.reply,
-              modelUsed: discoveredId,
-              latencyMs: Date.now() - startedAt
-            });
-          }
-          lastError = `${discoveredId}: ${result.error}`;
-        }
-      }
-    } catch {}
 
     return res.status(502).json({ error: lastError });
   } catch (err) {
