@@ -1,14 +1,14 @@
-// api/chat.js — HAD SUPER INTELLIGENT Serverless AI & Neural Voice Handler (Upgraded Dec 2026)
+// api/chat.js — HAD SUPER INTELLIGENT Low-Latency AI & Live Voice Handler
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyCSdXaDFd-ckfLe2zMd8EFVVRfbBiA-AJM";
 
 const TEXT_MODEL_FAST = "gemini-4-hydrogen";
+const TEXT_MODEL_VOICE = "gemini-3.5-flash-lite";
 const TEXT_MODEL_PRO = "gemini-4-neon";
 const TEXT_MODEL_FALLBACK = "gemini-3.8-flash";
-const TTS_MODEL = "gemini-3.8-flash-tts";
+const TTS_MODEL_REALTIME = "gemini-3.8-flash-lite-tts";
 
-// In-memory rate limiter per IP/User (resets on cold start)
 const rateBuckets = new Map();
 function checkRateLimit(key, maxPerMin = 40) {
   const now = Date.now();
@@ -24,7 +24,6 @@ function checkRateLimit(key, maxPerMin = 40) {
 
 function sanitizeOutputText(raw) {
   if (!raw) return "";
-  // Preserve fenced code blocks while stripping stray asterisks outside code blocks
   const codeBlocks = [];
   let text = String(raw).replace(/```[\s\S]*?```/g, match => {
     const idx = codeBlocks.length;
@@ -52,7 +51,7 @@ function sanitizeForSpeech(raw) {
     .replace(/[*_`#>~|]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 950);
+    .slice(0, 480);
 }
 
 async function verifyFirebaseIdToken(authHeader) {
@@ -84,7 +83,7 @@ async function verifyFirebaseIdToken(authHeader) {
 }
 
 function buildGeminiContents(messages = [], image = null) {
-  const safeMessages = Array.isArray(messages) ? messages.slice(-14) : [];
+  const safeMessages = Array.isArray(messages) ? messages.slice(-12) : [];
   const contents = [];
 
   for (let i = 0; i < safeMessages.length; i++) {
@@ -93,7 +92,6 @@ function buildGeminiContents(messages = [], image = null) {
     const role = msg.role === "assistant" || msg.role === "model" ? "model" : "user";
     const parts = [{ text: String(msg.content) }];
 
-    // Attach uploaded image to the final user turn
     if (i === safeMessages.length - 1 && role === "user" && image?.data) {
       parts.push({
         inlineData: {
@@ -103,7 +101,6 @@ function buildGeminiContents(messages = [], image = null) {
       });
     }
 
-    // Merge consecutive turns with identical roles to satisfy Gemini API turn rules
     if (contents.length > 0 && contents[contents.length - 1].role === role) {
       contents[contents.length - 1].parts.push(...parts);
     } else {
@@ -111,7 +108,6 @@ function buildGeminiContents(messages = [], image = null) {
     }
   }
 
-  // Gemini 4 rejects requests ending with a model turn
   while (contents.length > 0 && contents[contents.length - 1].role === "model") {
     contents.pop();
   }
@@ -123,15 +119,24 @@ function buildGeminiContents(messages = [], image = null) {
   return contents;
 }
 
-async function callGeminiModel(model, payload) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  const data = await response.json().catch(() => ({}));
-  return { ok: response.ok, status: response.status, data };
+async function callGeminiModel(model, payload, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
+  } catch (err) {
+    return { ok: false, status: 408, data: { error: { message: err?.message || "Request timeout" } } };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function generateTextReply({ messages, mode, customInstructions, image, isVoiceTurn = false }) {
@@ -143,21 +148,23 @@ async function generateTextReply({ messages, mode, customInstructions, image, is
       modeStr.includes("ARCHITECT") ||
       modeStr.includes("CANVAS"));
 
-  const primaryModel = useProModel ? TEXT_MODEL_PRO : TEXT_MODEL_FAST;
+  const primaryModel = isVoiceTurn
+    ? TEXT_MODEL_VOICE
+    : (useProModel ? TEXT_MODEL_PRO : TEXT_MODEL_FAST);
 
   const baseSystemPrompt = [
-    "You are HAD SUPER INTELLIGENT, a worldwide frontier AI platform uniting deep reasoning, research, software architecture, education, and executive productivity.",
-    "CORE ACCURACY & INTEGRITY RULES:",
-    "1. Never invent, fabricate, or guess academic citations, author names, journal titles, DOIs, URLs, or statistical figures.",
-    "2. When grounded in an uploaded document, answer strictly from the provided text and cite exact [Page X] markers.",
-    "3. Formatting rule: Do NOT use raw asterisk (*) characters anywhere in your response. Use clean plain paragraphs, numbered steps (1., 2., 3.), dash bullets (- ), or ### section headers.",
+    "You are HAD SUPER INTELLIGENT, a worldwide frontier AI platform.",
+    "CORE RULES:",
+    "1. Never invent academic citations, author names, DOIs, URLs, or statistical figures.",
+    "2. When grounded in an uploaded document, answer strictly from the text and cite exact [Page X] markers.",
+    "3. Never use raw asterisk (*) characters anywhere in your response.",
     isVoiceTurn
-      ? "4. LIVE VOICE MODE: Respond naturally, warmly, and conversationally in 2 to 4 concise spoken sentences without markdown lists, code blocks, or symbols."
-      : "4. Deliver thorough, well-structured, high-signal responses tailored to the user's selected mode and domain."
+      ? "4. LIVE VOICE MODE: Answer immediately in 1 to 3 short, warm, spoken sentences with zero markdown, bullets, or symbols."
+      : "4. Deliver thorough, well-structured, high-signal responses tailored to the user's selected mode."
   ].join("\n");
 
   const fullSystemInstruction = customInstructions
-    ? `${baseSystemPrompt}\n\nSESSION CONTEXT & DIRECTIVES:\n${customInstructions}`
+    ? `${baseSystemPrompt}\n\nSESSION DIRECTIVES:\n${customInstructions}`
     : baseSystemPrompt;
 
   const payload = {
@@ -166,16 +173,19 @@ async function generateTextReply({ messages, mode, customInstructions, image, is
     },
     contents: buildGeminiContents(messages, image),
     generationConfig: {
-      maxOutputTokens: isVoiceTurn ? 350 : 8192
+      maxOutputTokens: isVoiceTurn ? 180 : 8192,
+      temperature: isVoiceTurn ? 0.6 : 0.7
     }
   };
 
-  // Ordered model chain: Primary -> Hydrogen -> 3.8 Flash (ensures seamless Free & Paid tier support)
-  const modelChain = [...new Set([primaryModel, TEXT_MODEL_FAST, TEXT_MODEL_FALLBACK])];
+  const modelChain = isVoiceTurn
+    ? [TEXT_MODEL_VOICE, TEXT_MODEL_FALLBACK]
+    : [...new Set([primaryModel, TEXT_MODEL_FAST, TEXT_MODEL_FALLBACK])];
+
   let lastError = "AI engine error";
 
   for (const model of modelChain) {
-    const res = await callGeminiModel(model, payload);
+    const res = await callGeminiModel(model, payload, isVoiceTurn ? 4500 : 18000);
     if (res.ok) {
       const rawReply = res.data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
       if (rawReply) {
@@ -188,14 +198,13 @@ async function generateTextReply({ messages, mode, customInstructions, image, is
   throw new Error(lastError);
 }
 
-async function synthesizeNeuralAudio(text, voiceName = "Aoede") {
+async function synthesizeNeuralAudio(text, voiceName = "Aoede", timeoutMs = 4200) {
   const spokenText = sanitizeForSpeech(text);
   if (!spokenText) return null;
 
   const allowedVoices = new Set(["Aoede", "Leda", "Zephyr", "Orus", "Kore", "Charon", "Puck", "Fenrir"]);
   const selectedVoice = allowedVoices.has(voiceName) ? voiceName : "Aoede";
 
-  // Gemini 3.8 Flash TTS treats input text strictly as a verbatim transcript
   const payload = {
     contents: [
       {
@@ -215,11 +224,15 @@ async function synthesizeNeuralAudio(text, voiceName = "Aoede") {
     }
   };
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL_REALTIME}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify(payload)
     });
 
@@ -235,26 +248,22 @@ async function synthesizeNeuralAudio(text, voiceName = "Aoede") {
     };
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 export default async function handler(req, res) {
-  // CORS Headers
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
-
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed. Use POST." });
-  }
+  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed. Use POST." });
 
   if (!GEMINI_API_KEY) {
     return res.status(500).json({
-      error: "Server configuration incomplete: GEMINI_API_KEY is not set in environment variables."
+      error: "Server configuration incomplete: GEMINI_API_KEY is not set in Vercel Environment Variables."
     });
   }
 
@@ -276,19 +285,15 @@ export default async function handler(req, res) {
 
     const { action = "chat", text, voiceName, messages, mode, customInstructions, image } = body;
 
-    // 1. Standalone Neural Text-to-Speech Request
     if (action === "tts") {
       if (!text || !String(text).trim()) {
         return res.status(400).json({ error: "Text is required for TTS synthesis." });
       }
-      const audio = await synthesizeNeuralAudio(text, voiceName);
-      if (!audio) {
-        return res.status(200).json({ audioBase64: null, fallback: true });
-      }
+      const audio = await synthesizeNeuralAudio(text, voiceName, 6000);
+      if (!audio) return res.status(200).json({ audioBase64: null, fallback: true });
       return res.status(200).json(audio);
     }
 
-    // 2. Hands-Free Live Voice Conversational Turn (Text + Neural Audio in One Round-Trip)
     if (action === "live_turn") {
       const reply = await generateTextReply({
         messages,
@@ -297,7 +302,9 @@ export default async function handler(req, res) {
         image: null,
         isVoiceTurn: true
       });
-      const audio = await synthesizeNeuralAudio(reply, voiceName);
+      // Keep TTS capped at 3.8s so total turn never exceeds Vercel's 10s limit;
+      // if TTS is busy, frontend immediately speaks with enhanced native voice.
+      const audio = await synthesizeNeuralAudio(reply, voiceName, 3800);
       return res.status(200).json({
         reply,
         audioBase64: audio?.audioBase64 || null,
@@ -305,7 +312,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // 3. Standard & Multimodal Chat / Reasoning / Canvas / CBT / Document Analysis
     const reply = await generateTextReply({
       messages,
       mode,
