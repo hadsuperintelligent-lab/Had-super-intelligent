@@ -1139,7 +1139,7 @@
   </div>
 </div>
 
-<!-- SKY-BLUE CLOUD ORB LIVE VOICE STUDIO (HUMAN NEURAL VOICE) -->
+<!-- HANDS-FREE SKY-BLUE CLOUD ORB LIVE VOICE STUDIO -->
 <div class="modal-backdrop" id="liveVoiceModal">
   <div class="modal voice-studio-modal" style="text-align:center;">
     <!-- MAIN LIVE ORB VIEW -->
@@ -1162,20 +1162,19 @@
             <span class="eq-bar"></span>
             <span class="eq-bar"></span>
           </div>
-          <span style="position:relative; z-index:2; font-size:11px; font-weight:900; letter-spacing:0.6px; margin-top:5px; color:#0f172a;" id="orbActionLabel">TAP TO SPEAK</span>
+          <span style="position:relative; z-index:2; font-size:11px; font-weight:900; letter-spacing:0.6px; margin-top:5px; color:#0f172a;" id="orbActionLabel">TAP TO START</span>
         </button>
       </div>
 
-      <p class="card-sub" id="liveVoiceStatus" style="color:#cbd5e1; margin-bottom:10px;">Tap the sky orb to talk naturally with HAD.</p>
+      <p class="card-sub" id="liveVoiceStatus" style="color:#cbd5e1; margin-bottom:10px;">Tap the orb once—HAD listens, answers automatically, and keeps the conversation going.</p>
 
       <div id="liveVoiceTranscript" style="font-size:13.5px; color:#e2e8f0; min-height:54px; max-height:140px; overflow-y:auto; padding:10px 12px; background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.16); border-radius:14px; line-height:1.5; text-align:left;">
-        Ready. Tap the orb above—HAD responds in a natural human voice.
+        Hands-free mode ready. Tap the orb to start talking.
       </div>
 
       <div style="display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
         <button class="btn btn-sm btn-accent" onclick="openVoicePickerView()">🗣️ Voice: <span id="activeVoiceBtnLabel">Sol</span></button>
-        <button class="btn btn-sm" id="replayLastVoiceBtn" onclick="replayLastVoiceReply()" style="display:none;">🔊 Replay</button>
-        <button class="btn btn-sm btn-danger" onclick="stopLiveSpeech()">⏹ Stop</button>
+        <button class="btn btn-sm btn-danger" onclick="stopLiveLoop()">⏹ Stop</button>
       </div>
     </div>
 
@@ -1196,7 +1195,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import {
     getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-    updateProfile, sendPasswordResetEmail,
+    updateProfile, sendPasswordResetEmail, sendEmailVerification,
     GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
   import {
@@ -1221,77 +1220,148 @@
   const db = getFirestore(app);
   const storage = getStorage(app);
 
+  async function authHeaders() {
+    const h = { "Content-Type": "application/json" };
+    try {
+      if (auth.currentUser) h.Authorization = "Bearer " + await auth.currentUser.getIdToken();
+    } catch {}
+    return h;
+  }
+
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   }
 
   /* ============================================================================
-     HUMAN NEURAL VOICE ENGINE (NATURAL PROSODY, ZERO ROBOTIC SOUND)
+     HUMAN NEURAL VOICE ENGINE + HANDS-FREE AUTOMATIC CONVERSATION LOOP
   ============================================================================ */
   const HAD_VOICES = [
     { id: "Sol", desc: "Savvy, warm & natural", neuralVoice: "Aoede", pitch: 1.0, rate: 1.0 },
-    { id: "Juniper", desc: "Open & upbeat", neuralVoice: "Leda", pitch: 1.05, rate: 1.02 },
-    { id: "Bubbie", desc: "Bright & expressive", neuralVoice: "Zephyr", pitch: 1.08, rate: 1.03 },
-    { id: "Spruce", desc: "Calm & grounded", neuralVoice: "Orus", pitch: 0.94, rate: 0.98 },
+    { id: "Juniper", desc: "Open & upbeat", neuralVoice: "Leda", pitch: 1.04, rate: 1.0 },
+    { id: "Bubbie", desc: "Bright & expressive", neuralVoice: "Zephyr", pitch: 1.06, rate: 1.02 },
+    { id: "Spruce", desc: "Calm & grounded", neuralVoice: "Orus", pitch: 0.95, rate: 0.98 },
     { id: "Maple", desc: "Cheerful & clear", neuralVoice: "Kore", pitch: 1.02, rate: 1.0 },
     { id: "Cove", desc: "Composed & direct", neuralVoice: "Charon", pitch: 0.96, rate: 1.0 },
-    { id: "Breeze", desc: "Animated & earnest", neuralVoice: "Puck", pitch: 1.03, rate: 1.02 },
+    { id: "Breeze", desc: "Animated & earnest", neuralVoice: "Puck", pitch: 1.02, rate: 1.0 },
     { id: "Ember", desc: "Confident & warm", neuralVoice: "Fenrir", pitch: 0.98, rate: 1.0 }
   ];
 
   let selectedVoiceId = localStorage.getItem("had_voice_id") || "Sol";
-  let lastLiveReplyText = "";
-  let activeAudioPlayer = null;
+  let liveLoopActive = false;
+  let isProcessingVoiceTurn = false;
+  let activeRecognition = null;
+  let sharedAudioCtx = null;
+  let currentBufferSource = null;
 
-  function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
-    const binary = atob(base64Pcm);
-    const pcmLen = binary.length;
-    const buffer = new ArrayBuffer(44 + pcmLen);
-    const view = new DataView(buffer);
-    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-
-    writeStr(0, "RIFF");
-    view.setUint32(4, 36 + pcmLen, true);
-    writeStr(8, "WAVE");
-    writeStr(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, "data");
-    view.setUint32(40, pcmLen, true);
-
-    const bytes = new Uint8Array(buffer, 44);
-    for (let i = 0; i < pcmLen; i++) bytes[i] = binary.charCodeAt(i);
-    return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
-  }
-
-  function unlockIosSpeech() {
+  function unlockIosAudioContext() {
     try {
-      if (!activeAudioPlayer) activeAudioPlayer = new Audio();
-      // Silent 1-frame WAV unlock inside direct tap gesture for iOS Safari
-      activeAudioPlayer.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-      activeAudioPlayer.play().catch(() => {});
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+      if (sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      const silent = sharedAudioCtx.createBuffer(1, 1, 24000);
+      const src = sharedAudioCtx.createBufferSource();
+      src.buffer = silent;
+      src.connect(sharedAudioCtx.destination);
+      src.start(0);
     } catch {}
   }
 
-  async function speakAttractiveVoice(text, onStartCb = null, onEndCb = null) {
+  function stopCurrentAudioOnly() {
+    try {
+      if (currentBufferSource) {
+        currentBufferSource.onended = null;
+        currentBufferSource.stop();
+        currentBufferSource.disconnect();
+        currentBufferSource = null;
+      }
+      window.speechSynthesis?.cancel();
+    } catch {}
+  }
+
+  async function playNeuralPcmAudio(base64Pcm, mimeType = "audio/pcm;rate=24000", onStartCb = null, onEndCb = null) {
+    stopCurrentAudioOnly();
+    const rateMatch = String(mimeType || "").match(/rate=(\d+)/);
+    const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+
+    const binary = atob(base64Pcm);
+    const byteLen = binary.length;
+    const bytes = new Uint8Array(byteLen);
+    for (let i = 0; i < byteLen; i++) bytes[i] = binary.charCodeAt(i);
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!sharedAudioCtx && AudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
+      await sharedAudioCtx.resume().catch(() => {});
+    }
+
+    if (String(mimeType || "").includes("wav") || (bytes[0] === 82 && bytes[1] === 73)) {
+      const decoded = await sharedAudioCtx.decodeAudioData(bytes.buffer.slice(0));
+      const src = sharedAudioCtx.createBufferSource();
+      src.buffer = decoded;
+      src.connect(sharedAudioCtx.destination);
+      currentBufferSource = src;
+      if (onStartCb) onStartCb();
+      src.onended = () => {
+        currentBufferSource = null;
+        if (onEndCb) onEndCb();
+      };
+      src.start(0);
+      return;
+    }
+
+    const sampleCount = Math.floor(byteLen / 2);
+    const audioBuffer = sharedAudioCtx.createBuffer(1, sampleCount, sampleRate);
+    const channelData = audioBuffer.getChannelData(0);
+    const view = new DataView(bytes.buffer);
+    for (let i = 0; i < sampleCount; i++) {
+      const int16 = view.getInt16(i * 2, true);
+      channelData[i] = int16 / 32768;
+    }
+
+    const src = sharedAudioCtx.createBufferSource();
+    src.buffer = audioBuffer;
+    src.connect(sharedAudioCtx.destination);
+    currentBufferSource = src;
+    if (onStartCb) onStartCb();
+    src.onended = () => {
+      currentBufferSource = null;
+      if (onEndCb) onEndCb();
+    };
+    src.start(0);
+  }
+
+  function pickMostNaturalDeviceVoice() {
+    const voices = window.speechSynthesis?.getVoices?.() || [];
+    const preferred = ["Samantha (Enhanced)", "Ava (Premium)", "Ava", "Zoe", "Nicky", "Daniel", "Karen", "Samantha"];
+    for (const name of preferred) {
+      const v = voices.find(x => x.name.includes(name));
+      if (v) return v;
+    }
+    return voices.find(x => x.lang && x.lang.startsWith("en") && !x.localService) || voices.find(x => x.lang && x.lang.startsWith("en")) || null;
+  }
+
+  async function speakTextWithHumanVoice(text, preFetchedAudio = null, onStartCb = null, onEndCb = null) {
     const clean = stripAsterisksPlain(text).slice(0, 1000);
     if (!clean) {
       if (onEndCb) onEndCb();
       return;
     }
 
-    stopLiveSpeech();
+    stopCurrentAudioOnly();
     const preset = HAD_VOICES.find(v => v.id === selectedVoiceId) || HAD_VOICES[0];
 
     try {
+      if (preFetchedAudio && preFetchedAudio.audioBase64) {
+        await playNeuralPcmAudio(preFetchedAudio.audioBase64, preFetchedAudio.mimeType, onStartCb, onEndCb);
+        return;
+      }
+
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({
           action: "tts",
           text: clean,
@@ -1302,26 +1372,16 @@
       if (res.ok) {
         const data = await res.json();
         if (data.audioBase64) {
-          const rateMatch = String(data.mimeType || "").match(/rate=(\d+)/);
-          const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-          const wavUrl = String(data.mimeType || "").includes("wav")
-            ? `data:audio/wav;base64,${data.audioBase64}`
-            : pcmBase64ToWavUrl(data.audioBase64, sampleRate);
-
-          if (!activeAudioPlayer) activeAudioPlayer = new Audio();
-          activeAudioPlayer.src = wavUrl;
-          activeAudioPlayer.onplay = () => { if (onStartCb) onStartCb(); };
-          activeAudioPlayer.onended = () => { if (onEndCb) onEndCb(); };
-          activeAudioPlayer.onerror = () => { if (onEndCb) onEndCb(); };
-          await activeAudioPlayer.play();
+          await playNeuralPcmAudio(data.audioBase64, data.mimeType, onStartCb, onEndCb);
           return;
         }
       }
     } catch {}
 
-    // Fallback to device voice only if neural audio endpoint is unreachable
     if ("speechSynthesis" in window) {
       const utter = new SpeechSynthesisUtterance(clean);
+      const naturalVoice = pickMostNaturalDeviceVoice();
+      if (naturalVoice) utter.voice = naturalVoice;
       utter.lang = "en-US";
       utter.pitch = preset.pitch;
       utter.rate = preset.rate;
@@ -1357,16 +1417,17 @@
   }
 
   window.selectHadVoice = function(voiceId) {
-    unlockIosSpeech();
+    unlockIosAudioContext();
     selectedVoiceId = voiceId;
     localStorage.setItem("had_voice_id", voiceId);
     renderVoiceOptions();
     const preset = HAD_VOICES.find(v => v.id === voiceId);
-    speakAttractiveVoice(`Hi! I'm ${voiceId}, ${preset ? preset.desc.toLowerCase() : "ready to help"} on HAD Super Intelligent.`);
+    speakTextWithHumanVoice(`Hi! I'm ${voiceId}, ${preset ? preset.desc.toLowerCase() : "ready to help"} on HAD Super Intelligent.`);
   };
 
   window.openVoicePickerView = function() {
-    unlockIosSpeech();
+    unlockIosAudioContext();
+    stopLiveLoop();
     renderVoiceOptions();
     document.getElementById("liveVoiceMainView").style.display = "none";
     document.getElementById("chooseVoiceView").style.display = "block";
@@ -1385,39 +1446,118 @@
     if (buttonLabel) document.getElementById("orbActionLabel").textContent = buttonLabel;
   }
 
+  function startHandsFreeListeningTurn() {
+    if (!liveLoopActive || isProcessingVoiceTurn) return;
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      alert("Speech recognition is unavailable on this browser. Please use Safari on iPhone or Chrome.");
+      liveLoopActive = false;
+      return;
+    }
+
+    try { activeRecognition?.abort(); } catch {}
+
+    const rec = new SpeechRec();
+    activeRecognition = rec;
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    setOrbState("listening", `Listening (${selectedVoiceId})... Speak naturally`, "LISTENING...");
+
+    rec.onresult = async e => {
+      const spoken = (e.results?.[0]?.[0]?.transcript || "").trim();
+      if (!spoken) return;
+
+      isProcessingVoiceTurn = true;
+      document.getElementById("liveVoiceTranscript").innerHTML =
+        `<strong style="color:#60a5fa;">You:</strong> ${escapeHtml(spoken)}<br><span style="color:#94a3b8;">Thinking...</span>`;
+      setOrbState("thinking", `${selectedVoiceId} is thinking...`, "THINKING...");
+
+      try {
+        const preset = HAD_VOICES.find(v => v.id === selectedVoiceId) || HAD_VOICES[0];
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: await authHeaders(),
+          body: JSON.stringify({
+            action: "live_turn",
+            voiceName: preset.neuralVoice,
+            mode: "HAD LIVE VOICE",
+            messages: [{ role: "user", content: spoken }],
+            customInstructions: `Your voice persona name is ${selectedVoiceId}.`
+          })
+        });
+
+        if (!res.ok) throw new Error("Server error");
+        const data = await res.json();
+        const clean = stripAsterisksPlain(data.reply || "");
+
+        document.getElementById("liveVoiceTranscript").innerHTML =
+          `<strong style="color:#60a5fa;">You:</strong> ${escapeHtml(spoken)}<br><strong style="color:#10b981;">${selectedVoiceId}:</strong> ${escapeHtml(clean)}`;
+
+        await speakTextWithHumanVoice(
+          clean,
+          data.audioBase64 ? { audioBase64: data.audioBase64, mimeType: data.mimeType } : null,
+          () => setOrbState("speaking", `${selectedVoiceId} is speaking...`, "SPEAKING"),
+          () => {
+            isProcessingVoiceTurn = false;
+            if (liveLoopActive) {
+              setTimeout(() => startHandsFreeListeningTurn(), 300);
+            } else {
+              setOrbState("", "Tap the orb to start talking.", "TAP TO START");
+            }
+          }
+        );
+      } catch {
+        isProcessingVoiceTurn = false;
+        setOrbState("", "Connection interrupted. Tap the orb to retry.", "TAP TO START");
+        liveLoopActive = false;
+      }
+    };
+
+    rec.onerror = err => {
+      if (!liveLoopActive || isProcessingVoiceTurn) return;
+      if (err?.error === "not-allowed") {
+        liveLoopActive = false;
+        setOrbState("", "Microphone permission blocked. Allow mic access in Safari settings.", "TAP TO START");
+        return;
+      }
+      setTimeout(() => startHandsFreeListeningTurn(), 350);
+    };
+
+    rec.onend = () => {
+      if (liveLoopActive && !isProcessingVoiceTurn) {
+        setTimeout(() => startHandsFreeListeningTurn(), 250);
+      }
+    };
+
+    try {
+      rec.start();
+    } catch {}
+  }
+
   window.openLiveVoiceStudio = function() {
-    unlockIosSpeech();
+    unlockIosAudioContext();
     renderVoiceOptions();
     closeVoicePickerView();
-    setOrbState("", "Tap the sky orb to talk naturally with HAD.", "TAP TO SPEAK");
     document.getElementById("liveVoiceModal").classList.add("open");
+    liveLoopActive = true;
+    isProcessingVoiceTurn = false;
+    startHandsFreeListeningTurn();
+  };
+
+  window.stopLiveLoop = function() {
+    liveLoopActive = false;
+    isProcessingVoiceTurn = false;
+    try { activeRecognition?.abort(); } catch {}
+    stopCurrentAudioOnly();
+    setOrbState("", "Conversation paused. Tap the orb to resume.", "TAP TO START");
   };
 
   window.closeLiveVoice = function() {
-    stopLiveSpeech();
-    setOrbState("", "Tap the sky orb to talk naturally with HAD.", "TAP TO SPEAK");
+    stopLiveLoop();
     document.getElementById("liveVoiceModal").classList.remove("open");
-  };
-
-  window.stopLiveSpeech = function() {
-    try {
-      if (activeAudioPlayer) {
-        activeAudioPlayer.pause();
-        activeAudioPlayer.currentTime = 0;
-      }
-      window.speechSynthesis?.cancel();
-    } catch {}
-    setOrbState("", "Stopped. Tap the orb to speak again.", "TAP TO SPEAK");
-  };
-
-  window.replayLastVoiceReply = function() {
-    if (!lastLiveReplyText) return;
-    unlockIosSpeech();
-    speakAttractiveVoice(
-      lastLiveReplyText,
-      () => setOrbState("speaking", `${selectedVoiceId} is speaking...`, "SPEAKING"),
-      () => setOrbState("", "Tap the orb to ask a follow-up.", "TAP TO SPEAK")
-    );
   };
 
   /* ============================================================================
@@ -1678,6 +1818,34 @@
   let learningProgress = {};
   let libraryProgress = {};
   let studyPlan = [];
+  let cloudUnsubs = [];
+  function stopCloudListeners() {
+    cloudUnsubs.forEach(u => { try { u(); } catch {} });
+    cloudUnsubs = [];
+  }
+  function resetCloudState() {
+    savedChatSessions = [];
+    uploadedDocs = [];
+    activeDoc = null;
+    cbtResults = [];
+    learningProgress = {};
+    studyPlan = [];
+    chatHistory = [];
+    currentChatId = "chat_" + Date.now();
+    academicProfile = {
+      firstName: "", middleName: "", surname: "", name: "",
+      university: "HAD SUPER INTELLIGENT Global Network",
+      department: "Artificial Intelligence & Global Sciences", level: "Professional / Researcher", cgpa: "Global Excellence & Innovation",
+      aiMemory: "", theme: academicProfile.theme || "dark"
+    };
+    applyProfileToUI();
+    renderDrawerChatHistory();
+    refreshDocSelectors();
+    updateAnalyticsUI();
+    renderSkillsList();
+    renderExcelLessons();
+    renderStudyPlan();
+  }
   let activeSkillCat = "Digital & AI";
   let cbtState = { questions: [], index: 0, answers: [], flags: [], timer: null, secondsLeft: 0, subject: "" };
 
@@ -1749,7 +1917,7 @@
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         signal: controller.signal,
         body: JSON.stringify({ messages, mode, customInstructions, image })
       });
@@ -1831,10 +1999,11 @@
       readBtn.className = "btn btn-sm";
       readBtn.textContent = "🔊 Listen";
       readBtn.onclick = () => {
-        unlockIosSpeech();
+        unlockIosAudioContext();
         readBtn.textContent = "⏳ Loading Voice...";
-        speakAttractiveVoice(
+        speakTextWithHumanVoice(
           cleanText,
+          null,
           () => { readBtn.textContent = "🔊 Speaking..."; },
           () => { readBtn.textContent = "🔊 Listen"; }
         );
@@ -2069,55 +2238,17 @@
     rec.start();
   };
 
-  /* LIVE VOICE TRIGGER — UNLOCKS iOS AUDIO + USES HUMAN NEURAL VOICE */
+  /* ORB TAP TOGGLES HANDS-FREE CONVERSATION LOOP */
   document.getElementById("liveVoiceBtn").onclick = openLiveVoiceStudio;
   document.getElementById("liveVoiceTrigger").onclick = function() {
-    unlockIosSpeech();
-
-    if (!SpeechRec) {
-      alert("Speech recognition is unavailable on this browser. Please use Safari on iPhone or Chrome.");
-      return;
+    unlockIosAudioContext();
+    if (!liveLoopActive) {
+      liveLoopActive = true;
+      isProcessingVoiceTurn = false;
+      startHandsFreeListeningTurn();
+    } else if (!isProcessingVoiceTurn) {
+      startHandsFreeListeningTurn();
     }
-
-    const rec = new SpeechRec();
-    rec.lang = "en-US";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-
-    setOrbState("listening", `Listening (${selectedVoiceId})... Speak now`, "LISTENING...");
-
-    rec.onresult = async e => {
-      const spoken = e.results[0][0].transcript;
-      document.getElementById("liveVoiceTranscript").innerHTML = `<strong style="color:#60a5fa;">You:</strong> ${escapeHtml(spoken)}<br><span style="color:#94a3b8;">Thinking...</span>`;
-      setOrbState("thinking", "Generating natural response...", "THINKING...");
-
-      try {
-        const reply = await callBackendAI(
-          [{ role: "user", content: spoken }],
-          "HAD LIVE VOICE",
-          `You are HAD SUPER INTELLIGENT (${selectedVoiceId}). Speak naturally like a real human being—warm, conversational, clear, and concise (2 to 3 short sentences) with natural contractions and zero markdown, bullets, or asterisks.`
-        );
-        const clean = stripAsterisksPlain(reply);
-        lastLiveReplyText = clean;
-        document.getElementById("replayLastVoiceBtn").style.display = "inline-flex";
-        document.getElementById("liveVoiceTranscript").innerHTML =
-          `<strong style="color:#60a5fa;">You:</strong> ${escapeHtml(spoken)}<br><strong style="color:#10b981;">${selectedVoiceId}:</strong> ${escapeHtml(clean)}`;
-
-        speakAttractiveVoice(
-          clean,
-          () => setOrbState("speaking", `${selectedVoiceId} is speaking...`, "SPEAKING"),
-          () => setOrbState("", "Tap the sky orb to continue talking.", "TAP TO SPEAK")
-        );
-      } catch {
-        setOrbState("", "Connection interrupted. Tap the orb to retry.", "TAP TO SPEAK");
-      }
-    };
-
-    rec.onerror = () => {
-      setOrbState("", "Didn't catch that. Tap the orb and speak clearly.", "TAP TO SPEAK");
-    };
-
-    rec.start();
   };
 
   window.toggleSampleInputs = function() {
@@ -2193,7 +2324,7 @@
           <strong style="color:var(--primary);">${v.term}</strong>
           <div style="font-size:12.5px; color:var(--muted);">${v.def}</div>
         </div>
-        <button class="btn btn-sm" onclick="unlockIosSpeech(); speakAttractiveVoice('${v.term}. ${v.def}')">🔊</button>
+        <button class="btn btn-sm" onclick="unlockIosAudioContext(); speakTextWithHumanVoice('${v.term}. ${v.def}')">🔊</button>
       </div>
     `).join("");
   }
@@ -2928,12 +3059,18 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     const code = err?.code || "";
     if (code.includes("too-many-requests")) return "Too many attempts right now. Please wait 1–2 minutes or click 'Continue with Google' below.";
     if (code.includes("email-already-in-use")) return "This email already has an account. Switch to the 'Sign In' tab above.";
-    if (code.includes("weak-password")) return "Please choose a password with at least 6 characters.";
+    if (code.includes("weak-password")) return "Please choose a stronger password (10+ characters with a letter and a number).";
     if (code.includes("invalid-email")) return "Please enter a valid email address.";
     if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
       return "Incorrect email or password. Check your details or tap 'Forgot Password?'.";
     }
     return err?.message || "Authentication failed. Please try again.";
+  }
+
+  function passwordProblem(p) {
+    if (p.length < 10) return "Use at least 10 characters.";
+    if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) return "Include at least one letter and one number.";
+    return "";
   }
 
   window.emailSignIn = async function() {
@@ -2974,9 +3111,10 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
       fb.textContent = "Please enter your First Name and Surname.";
       return;
     }
-    if (!email || pass.length < 6) {
+    const pwProblem = passwordProblem(pass);
+    if (!email || pwProblem) {
       fb.style.color = "#f87171";
-      fb.textContent = "Please enter a valid email and a password of at least 6 characters.";
+      fb.textContent = !email ? "Please enter a valid email address." : pwProblem;
       return;
     }
 
@@ -2987,6 +3125,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       await updateProfile(cred.user, { displayName: fullName });
+      sendEmailVerification(cred.user).catch(() => {});
 
       academicProfile.firstName = first;
       academicProfile.middleName = middle;
@@ -3021,10 +3160,16 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     try {
       await sendPasswordResetEmail(auth, email);
       fb.style.color = "var(--primary)";
-      fb.textContent = "✅ Password reset link sent to " + email + ". Check your inbox or spam folder.";
+      fb.textContent = "✅ If an account exists for that email, a reset link has been sent. Check your inbox or spam folder.";
     } catch (e) {
-      fb.style.color = "#f87171";
-      fb.textContent = formatFirebaseAuthError(e);
+      const c = e?.code || "";
+      if (c.includes("invalid-email") || c.includes("too-many-requests")) {
+        fb.style.color = "#f87171";
+        fb.textContent = formatFirebaseAuthError(e);
+      } else {
+        fb.style.color = "var(--primary)";
+        fb.textContent = "✅ If an account exists for that email, a reset link has been sent. Check your inbox or spam folder.";
+      }
     }
   };
 
@@ -3034,7 +3179,9 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
       await signInWithPopup(auth, provider);
       clearSensitiveInputs();
       closeAuthModal();
-    } catch {
+    } catch (e) {
+      const c = e?.code || "";
+      if (c.includes("popup-closed-by-user") || c.includes("cancelled-popup-request")) return;
       await signInWithRedirect(auth, provider);
     }
   };
@@ -3049,6 +3196,9 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
   getRedirectResult(auth).catch(() => {});
 
   onAuthStateChanged(auth, user => {
+    const prevUser = currentUser;
+    stopCloudListeners();
+    if (prevUser && (!user || prevUser.uid !== user.uid)) resetCloudState();
     currentUser = user;
     clearSensitiveInputs();
     const dot = document.getElementById("syncDot");
@@ -3067,46 +3217,49 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
       document.getElementById("drawerLogoutBtn").style.display = "inline-flex";
       document.getElementById("drawerLoginBtn").style.display = "none";
       document.getElementById("accountStatusDetail").textContent = `Synced to HAD SUPER INTELLIGENT Cloud as ${label} (${maskEmailAddress(user.email)})`;
+      if (!user.emailVerified && user.providerData[0]?.providerId === "password") {
+        document.getElementById("accountStatusDetail").textContent += " — Please verify your email (check your inbox) to unlock full usage.";
+      }
 
       setDoc(doc(db, "users", user.uid), { email: user.email || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
 
-      onSnapshot(doc(db, "users", user.uid, "academicProfile", "main"), snap => {
+      cloudUnsubs.push(onSnapshot(doc(db, "users", user.uid, "academicProfile", "main"), snap => {
         if (snap.exists()) {
           academicProfile = { ...academicProfile, ...snap.data() };
           applyProfileToUI();
         }
-      });
+      }));
 
-      onSnapshot(collection(db, "users", user.uid, "chats"), snap => {
+      cloudUnsubs.push(onSnapshot(collection(db, "users", user.uid, "chats"), snap => {
         savedChatSessions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderDrawerChatHistory();
-      });
+      }));
 
-      onSnapshot(collection(db, "users", user.uid, "documents"), snap => {
+      cloudUnsubs.push(onSnapshot(collection(db, "users", user.uid, "documents"), snap => {
         uploadedDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         refreshDocSelectors();
         updateAnalyticsUI();
-      });
+      }));
 
-      onSnapshot(collection(db, "users", user.uid, "cbtResults"), snap => {
+      cloudUnsubs.push(onSnapshot(collection(db, "users", user.uid, "cbtResults"), snap => {
         cbtResults = snap.docs.map(d => d.data());
         updateAnalyticsUI();
-      });
+      }));
 
-      onSnapshot(doc(db, "users", user.uid, "learningProgress", "flags"), snap => {
+      cloudUnsubs.push(onSnapshot(doc(db, "users", user.uid, "learningProgress", "flags"), snap => {
         if (snap.exists()) {
           learningProgress = snap.data();
           renderSkillsList();
           renderExcelLessons();
           updateAnalyticsUI();
         }
-      });
+      }));
 
-      onSnapshot(collection(db, "users", user.uid, "studyPlan"), snap => {
+      cloudUnsubs.push(onSnapshot(collection(db, "users", user.uid, "studyPlan"), snap => {
         studyPlan = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderStudyPlan();
         updateAnalyticsUI();
-      });
+      }));
     } else {
       dot.classList.add("local");
       txt.textContent = "Local Mode • Tap 👤 to Sync";
