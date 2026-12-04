@@ -16,12 +16,90 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const {
+      action = "chat",
+      text = "",
+      voiceName = "Aoede",
       messages = [],
       mode = "HAD SUPER INTELLIGENT",
       customInstructions = "",
       image = null
     } = body;
 
+    // =========================================================================
+    // A. NEURAL HUMAN VOICE SYNTHESIS (Real Human Prosody, Zero Robotic Sound)
+    // =========================================================================
+    if (action === "tts") {
+      const cleanSpeech = String(text || "").replace(/\*/g, "").trim().slice(0, 1200);
+      if (!cleanSpeech) {
+        return res.status(400).json({ error: "No text provided for speech." });
+      }
+
+      const ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash"];
+      let lastTtsError = "Neural voice unavailable.";
+
+      for (const ttsModel of ttsModels) {
+        const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 11000);
+
+        try {
+          const ttsRes = await fetch(ttsUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: "user",
+                  parts: [
+                    {
+                      text: `Read the following naturally like a warm, expressive, real human being having a friendly conversation:\n\n${cleanSpeech}`
+                    }
+                  ]
+                }
+              ],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName: voiceName || "Aoede"
+                    }
+                  }
+                }
+              }
+            })
+          });
+          clearTimeout(timer);
+          const ttsData = await ttsRes.json();
+
+          if (!ttsRes.ok) {
+            lastTtsError = ttsData?.error?.message || `HTTP ${ttsRes.status}`;
+            continue;
+          }
+
+          const parts = ttsData?.candidates?.[0]?.content?.parts || [];
+          const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+          if (audioPart) {
+            return res.status(200).json({
+              audioBase64: audioPart.inlineData.data,
+              mimeType: audioPart.inlineData.mimeType || "audio/pcm;rate=24000",
+              modelUsed: ttsModel
+            });
+          }
+          lastTtsError = "No audio returned.";
+        } catch (e) {
+          clearTimeout(timer);
+          lastTtsError = e?.name === "AbortError" ? "Voice timeout" : (e?.message || "TTS error");
+        }
+      }
+
+      return res.status(502).json({ error: lastTtsError });
+    }
+
+    // =========================================================================
+    // B. STANDARD & LIVE CONVERSATION TEXT ENGINE
+    // =========================================================================
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages provided." });
     }
@@ -31,33 +109,16 @@ export default async function handler(req, res) {
     const isCanvasTask = modeLower.includes("canvas") || modeLower.includes("architect");
     const isFastVoiceOrFlash = (modeLower.includes("flash") || modeLower.includes("voice")) && !isJsonTask;
 
-    // 1. Primary + Free-Tier Compatible Model Queue (ordered fastest -> strongest)
-    let candidateModels = [
-      "gemini-3.5-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-4-hydrogen",
-      "gemini-4-neon",
-      "gemini-2.5-flash-lite",
-      "gemini-2.5-flash",
-      "gemini-2.0-flash"
-    ];
+    const candidateModels = isFastVoiceOrFlash
+      ? ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+      : ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"];
 
-    if (!isFastVoiceOrFlash) {
-      candidateModels = [
-        "gemini-4-hydrogen",
-        "gemini-4-neon",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash-lite",
-        "gemini-2.5-flash",
-        "gemini-2.0-flash"
-      ];
-    }
-
-    // 2. Build Clean System Prompt
     const formattingDirective = isJsonTask
       ? "Return ONLY valid JSON matching the requested schema. Do not include markdown fences or extra commentary."
       : isCanvasTask
       ? "Output complete, self-contained single-file HTML starting with <!DOCTYPE html> and ending with </html>."
+      : isFastVoiceOrFlash
+      ? "Speak naturally like a real human being—warm, conversational, clear, and concise (2 to 3 short sentences) with natural contractions and zero markdown, bullets, or asterisks."
       : "Format responses cleanly with clear headings, numbered steps, and concise paragraphs. Never use raw asterisk (*) characters.";
 
     const systemText = [
@@ -68,17 +129,17 @@ export default async function handler(req, res) {
       customInstructions
     ].filter(Boolean).join("\n\n");
 
-    // 3. Normalize Conversation Turns
+    // Normalize & merge consecutive same-role turns
     const normalized = [];
     for (const msg of messages) {
       const role = msg.role === "assistant" || msg.role === "model" ? "model" : "user";
-      const text = String(msg.content || "").trim();
-      if (!text) continue;
+      const msgText = String(msg.content || "").trim();
+      if (!msgText) continue;
       const prev = normalized[normalized.length - 1];
       if (prev && prev.role === role) {
-        prev.text += "\n\n" + text;
+        prev.text += "\n\n" + msgText;
       } else {
-        normalized.push({ role, text });
+        normalized.push({ role, text: msgText });
       }
     }
     while (normalized.length > 0 && normalized[0].role !== "user") {
@@ -101,22 +162,13 @@ export default async function handler(req, res) {
       return { role: item.role, parts };
     });
 
-    // Helper to call generateContent cleanly without invalid config flags
     async function tryModel(modelId) {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const generationConfig = {
-        temperature: isJsonTask ? 0.35 : isCanvasTask ? 0.5 : 0.65,
-        maxOutputTokens: isFastVoiceOrFlash ? 600 : 8192
+        temperature: isJsonTask ? 0.35 : isCanvasTask ? 0.5 : 0.7,
+        maxOutputTokens: isFastVoiceOrFlash ? 400 : 8192
       };
-      if (isJsonTask) {
-        generationConfig.responseMimeType = "application/json";
-      }
-
-      const payload = {
-        systemInstruction: { parts: [{ text: systemText }] },
-        contents,
-        generationConfig
-      };
+      if (isJsonTask) generationConfig.responseMimeType = "application/json";
 
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), isFastVoiceOrFlash ? 8000 : 16000);
@@ -125,7 +177,11 @@ export default async function handler(req, res) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemText }] },
+            contents,
+            generationConfig
+          })
         });
         clearTimeout(timer);
         const data = await apiRes.json();
@@ -146,6 +202,7 @@ export default async function handler(req, res) {
         } else if (isCanvasTask && reply.includes("<!DOCTYPE html")) {
           reply = reply.replace(/^```html\s*/i, "").replace(/```$/g, "").trim();
         } else {
+          // Strip stray asterisks outside fenced code blocks
           reply = reply
             .split(/(```[\s\S]*?```)/g)
             .map((chunk, i) => (i % 2 === 1 ? chunk : chunk.replace(/\*/g, "")))
@@ -158,7 +215,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // 4. Try Candidate Models First
     let lastError = "Unable to connect to AI model.";
     for (const modelId of candidateModels) {
       const result = await tryModel(modelId);
@@ -170,13 +226,12 @@ export default async function handler(req, res) {
         });
       }
       lastError = `${modelId}: ${result.error}`;
-      // Stop immediately if the API key itself is invalid or quota is completely exhausted
       if (result.error.includes("API key not valid") || result.error.includes("API_KEY_INVALID")) {
         return res.status(401).json({ error: "Invalid GEMINI_API_KEY in Vercel Settings." });
       }
     }
 
-    // 5. Auto-Discover Active Models on This API Key if Hardcoded Names Changed
+    // Auto-discover active models on this API key if hardcoded model names change
     try {
       const listRes = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
