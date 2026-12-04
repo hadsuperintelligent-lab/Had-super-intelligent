@@ -141,7 +141,7 @@
     .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; border: none; }
     .btn-accent { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.35); color: var(--accent); }
     .btn-purple { background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.35); color: var(--purple); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); color: #f87171; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
     .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
@@ -194,7 +194,7 @@
     .bnav-btn.active { color: var(--primary); }
     .bnav-icon { font-size: 18px; }
 
-    /* UPGRADED AI CHAT BOX & RICH FORMATTING */
+    /* AI CHAT BOX & RICH FORMATTING */
     .chat-box { display: flex; flex-direction: column; gap: 13px; min-height: 280px; max-height: 55dvh; overflow-y: auto; padding: 4px 2px; }
     .msg { max-width: 94%; padding: 12px 14px; border-radius: 16px; font-size: 14px; line-height: 1.58; word-break: break-word; }
     .msg.user {
@@ -225,7 +225,6 @@
     }
     .ai-msg-time { color: var(--muted); font-size: 10.5px; }
 
-    /* Clean Rich Elements inside AI Reply */
     .ai-rich-body p { margin: 0 0 9px; }
     .ai-rich-body p:last-child { margin-bottom: 0; }
     .ai-rich-h {
@@ -306,13 +305,15 @@
 
     /* Modal & Segmented Tabs */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 110;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); z-index: 110;
       display: none; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(5px);
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto;
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
     .tab-bar {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
@@ -324,6 +325,125 @@
       color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; }
+
+    /* ATTRACTIVE LIVE VOICE STUDIO & ANIMATED PLASMA ORB */
+    .voice-studio-modal {
+      background: radial-gradient(circle at 50% 22%, #0e2442 0%, #081122 62%, #050a14 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #f8fafc;
+    }
+    .voice-orb-stage {
+      position: relative; width: 170px; height: 170px; margin: 14px auto 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .voice-ring {
+      position: absolute; inset: 8px; border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      transition: all 0.3s ease;
+    }
+    .voice-ring-outer {
+      position: absolute; inset: -6px; border-radius: 50%;
+      border: 1px dashed rgba(16, 185, 129, 0.3);
+    }
+    .voice-orb {
+      position: relative; width: 118px; height: 118px; border-radius: 50%; border: none;
+      background: radial-gradient(circle at 30% 28%, #7dd3fc 0%, #0284c7 38%, #0f172a 85%);
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.45), inset 0 0 22px rgba(255, 255, 255, 0.35);
+      color: #fff; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .voice-orb:active { transform: scale(0.95); }
+
+    /* Orb States: Listening, Thinking, Speaking */
+    .voice-orb-stage.listening .voice-orb {
+      background: radial-gradient(circle at 30% 28%, #6ee7b7 0%, #10b981 45%, #064e3b 90%);
+      box-shadow: 0 0 42px rgba(16, 185, 129, 0.72), inset 0 0 24px rgba(255, 255, 255, 0.45);
+      animation: orbPulse 1.4s infinite ease-in-out;
+    }
+    .voice-orb-stage.listening .voice-ring {
+      border-color: rgba(16, 185, 129, 0.65);
+      animation: ringExpand 1.4s infinite ease-out;
+    }
+
+    .voice-orb-stage.thinking .voice-orb {
+      background: radial-gradient(circle at 30% 28%, #c4b5fd 0%, #7c3aed 48%, #1e1b4b 90%);
+      box-shadow: 0 0 38px rgba(167, 139, 250, 0.65);
+      animation: orbSpinGlow 1.1s infinite linear;
+    }
+    .voice-orb-stage.thinking .voice-ring-outer {
+      border-color: rgba(167, 139, 250, 0.75);
+      animation: spinSlow 2.2s infinite linear;
+    }
+
+    .voice-orb-stage.speaking .voice-orb {
+      background: radial-gradient(circle at 32% 26%, #bae6fd 0%, #38bdf8 38%, #10b981 78%, #042f2e 100%);
+      box-shadow: 0 0 54px rgba(56, 189, 248, 0.85), 0 0 24px rgba(16, 185, 129, 0.65);
+      animation: orbSpeakBounce 0.65s infinite alternate ease-in-out;
+    }
+    .voice-orb-stage.speaking .voice-ring {
+      border-color: rgba(56, 189, 248, 0.8);
+      animation: ringExpand 0.9s infinite ease-out;
+    }
+
+    .eq-bars {
+      display: flex; align-items: center; justify-content: center; gap: 4px; height: 24px;
+    }
+    .eq-bar {
+      width: 4px; height: 6px; border-radius: 99px; background: #ffffff;
+      transition: height 0.15s ease;
+    }
+    .voice-orb-stage.speaking .eq-bar:nth-child(1) { animation: eqWave 0.45s infinite alternate ease-in-out 0.0s; }
+    .voice-orb-stage.speaking .eq-bar:nth-child(2) { animation: eqWave 0.38s infinite alternate ease-in-out 0.1s; }
+    .voice-orb-stage.speaking .eq-bar:nth-child(3) { animation: eqWave 0.52s infinite alternate ease-in-out 0.2s; }
+    .voice-orb-stage.speaking .eq-bar:nth-child(4) { animation: eqWave 0.41s infinite alternate ease-in-out 0.15s; }
+    .voice-orb-stage.speaking .eq-bar:nth-child(5) { animation: eqWave 0.48s infinite alternate ease-in-out 0.05s; }
+
+    .voice-orb-stage.listening .eq-bar:nth-child(2),
+    .voice-orb-stage.listening .eq-bar:nth-child(4) { height: 14px; }
+    .voice-orb-stage.listening .eq-bar:nth-child(3) { height: 20px; }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    @keyframes orbSpeakBounce {
+      0% { transform: scale(0.98); }
+      100% { transform: scale(1.09); }
+    }
+    @keyframes orbSpinGlow {
+      0% { filter: hue-rotate(0deg); transform: scale(1.02); }
+      100% { filter: hue-rotate(45deg); transform: scale(1.04); }
+    }
+    @keyframes ringExpand {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes eqWave {
+      0% { height: 5px; }
+      100% { height: 22px; }
+    }
+
+    /* Choose Voice List (Juniper, Bubbie, Spruce, Maple, Cove, Breeze, Sol, Ember) */
+    .voice-list-card {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px; overflow: hidden; margin-top: 8px; text-align: left;
+    }
+    .voice-option-row {
+      width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      color: #f8fafc; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; font-family: inherit;
+    }
+    .voice-option-row:last-child { border-bottom: none; }
+    .voice-option-row:active { background: rgba(56, 189, 248, 0.12); }
+    .voice-option-left { display: flex; align-items: center; gap: 12px; }
+    .voice-check { width: 18px; font-weight: 900; color: var(--primary); font-size: 15px; }
+    .voice-name { font-size: 15px; font-weight: 700; }
+    .voice-desc { font-size: 11.5px; color: #94a3b8; }
 
     .badge {
       display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -348,10 +468,10 @@
       </div>
     </div>
     <button class="icon-btn" id="themeToggleBtn" title="Switch Light/Dark Mode">🌓</button>
-    <button class="icon-btn" id="authBtn" title="HAD Account">👤</button>
+    <button class="icon-btn" id="authBtn" title="Account & Security">👤</button>
   </header>
 
-  <!-- SLIDE-OUT NAVIGATION DRAWER -->
+  <!-- SLIDE-OUT NAVIGATION DRAWER WITH LOG OUT -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="navDrawer">
     <div style="padding:14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
@@ -368,9 +488,14 @@
       <button class="btn btn-primary btn-block btn-sm" onclick="startNewChatSession()">+ New AI Chat Session</button>
     </div>
     <div class="drawer-list" id="drawerNavList"></div>
-    <div style="padding:10px; border-top:1px solid var(--border); max-height:170px; overflow-y:auto;">
+    <div style="padding:10px; border-top:1px solid var(--border); max-height:130px; overflow-y:auto;">
       <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px;">RECENT AI CHATS</div>
       <div id="drawerChatHistoryList" style="font-size:12px; color:var(--muted);">No saved chats yet.</div>
+    </div>
+    <!-- DEDICATED ACCOUNT / LOG OUT FOOTER IN DRAWER -->
+    <div style="padding:10px; border-top:1px solid var(--border); background:var(--card);">
+      <button class="btn btn-danger btn-block btn-sm" id="drawerLogoutBtn" style="display:none;" onclick="doSignOut()">🚪 Log Out</button>
+      <button class="btn btn-primary btn-block btn-sm" id="drawerLoginBtn" onclick="closeDrawer(); openAuthModal('signin')">🔐 Sign In / Create Account</button>
     </div>
   </aside>
 
@@ -384,8 +509,9 @@
         <p class="card-sub" id="homeSubText" style="margin-bottom:12px;">Global All-in-One AI Platform combining Deep Reasoning, Interactive Canvas Artifacts, Research Lab, CBT Examination Centre, Data Sandbox, and PDF Document Intelligence.</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="navigateTo('tutor')">🌐 Open AI Workspace</button>
+          <button class="btn btn-accent" onclick="openLiveVoiceStudio()">🎙️ Live Voice</button>
           <button class="btn btn-purple" onclick="navigateTo('canvas')">🎨 Canvas & Artifacts</button>
-          <button class="btn btn-accent" onclick="navigateTo('cbt')">📝 Start CBT Exam</button>
+          <button class="btn" onclick="navigateTo('cbt')">📝 Start CBT Exam</button>
           <button class="btn" onclick="navigateTo('documents')">📄 Analyze PDF / Docs</button>
         </div>
       </div>
@@ -911,9 +1037,9 @@
         <div class="card-title"><span>⚙️ Preferences & Cloud Account</span></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn" onclick="toggleTheme()">🌓 Switch Light / Dark Mode</button>
-          <button class="btn btn-accent" onclick="openAuthModal('signin')">🔐 Sign In</button>
-          <button class="btn btn-primary" onclick="openAuthModal('signup')">📝 Create Account</button>
-          <button class="btn btn-danger" id="signOutBtn" style="display:none;" onclick="doSignOut()">Sign Out</button>
+          <button class="btn btn-accent" id="settingsSignInBtn" onclick="openAuthModal('signin')">🔐 Sign In</button>
+          <button class="btn btn-primary" id="settingsSignUpBtn" onclick="openAuthModal('signup')">📝 Create Account</button>
+          <button class="btn btn-danger" id="signOutBtn" style="display:none;" onclick="doSignOut()">🚪 Log Out</button>
         </div>
         <p class="card-sub" style="margin-top:10px; margin-bottom:0;" id="accountStatusDetail">Signed in locally. Sign in or create an account to sync your workspace across devices.</p>
       </div>
@@ -930,73 +1056,133 @@
   </nav>
 </div>
 
-<!-- UPGRADED AUTH MODAL WITH SIGN IN & CREATE ACCOUNT -->
+<!-- ACCOUNT & AUTH MODAL (NEVER EXPOSES CREDENTIALS WHEN SIGNED IN) -->
 <div class="modal-backdrop" id="authModal">
   <div class="modal">
     <div class="card-title">
       <span style="display:flex; align-items:center; gap:8px;">
         <span class="brand-badge" style="min-width:40px; height:28px; font-size:11.5px;">HAD</span>
-        <span id="authModalHeading">HAD SUPER INTELLIGENT Sync</span>
+        <span id="authModalHeading">HAD SUPER INTELLIGENT Account</span>
       </span>
       <button class="icon-btn" onclick="closeAuthModal()">✕</button>
     </div>
 
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tabSignInBtn" onclick="switchAuthTab('signin')">Sign In</button>
-      <button class="tab-btn" id="tabSignUpBtn" onclick="switchAuthTab('signup')">Create Account</button>
-    </div>
-
-    <p class="card-sub" id="authModalSub" style="margin-bottom:8px;">Sign in to sync your HAD SUPER INTELLIGENT profile, documents, CBT scores, and AI chats worldwide.</p>
-
-    <div id="signUpNameFields" style="display:none;">
-      <div class="grid-2">
-        <div>
-          <label>First Name *</label>
-          <input type="text" id="authFirstName" placeholder="First Name" autocomplete="given-name" />
+    <!-- SIGNED-IN SECURE ACCOUNT VIEW (SHOWN WHEN USER IS ALREADY SIGNED IN) -->
+    <div id="signedInAccountPanel" style="display:none; padding-top:4px;">
+      <div style="padding:14px; background:var(--bg-elev); border:1px solid rgba(16,185,129,0.3); border-radius:14px; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <span class="badge">● Active Cloud Sync</span>
+          <span style="font-size:11.5px; color:var(--muted);">Protected Session</span>
         </div>
-        <div>
-          <label>Middle Name</label>
-          <input type="text" id="authMiddleName" placeholder="Middle Name" autocomplete="additional-name" />
-        </div>
+        <div style="font-size:16px; font-weight:800; margin-bottom:3px;" id="signedInNameDisplay">HAD Member</div>
+        <div style="font-size:13px; color:var(--accent);" id="signedInMaskedEmail">user@hadsuperintelligent.ai</div>
       </div>
-      <label>Surname (Last Name) *</label>
-      <input type="text" id="authSurname" placeholder="Surname" autocomplete="family-name" />
-    </div>
-
-    <label>Email Address *</label>
-    <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" />
-
-    <label>Password *</label>
-    <div style="display:flex; gap:6px;">
-      <input type="password" id="authPass" placeholder="Minimum 6 characters" autocomplete="current-password" />
-      <button type="button" class="icon-btn" onclick="togglePassVisibility()" title="Show/Hide Password">👁️</button>
-    </div>
-
-    <div id="signInActionWrap" style="margin-top:12px;">
-      <button class="btn btn-primary btn-block" id="btnDoSignIn" onclick="emailSignIn()">Sign In to HAD SUPER INTELLIGENT</button>
-      <div style="text-align:right; margin-top:7px;">
-        <button type="button" style="background:none; border:none; color:var(--accent); font-size:12px; cursor:pointer; padding:0;" onclick="resetUserPassword()">Forgot Password?</button>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary btn-block" onclick="closeAuthModal(); navigateTo('settings')">⚙️ Edit Profile & AI Memory</button>
+        <button class="btn btn-danger btn-block" onclick="doSignOut()">🚪 Log Out of Account</button>
       </div>
     </div>
 
-    <div id="signUpActionWrap" style="display:none; margin-top:12px;">
-      <button class="btn btn-primary btn-block" id="btnDoSignUp" onclick="emailSignUp()">Create My HAD Account</button>
-    </div>
+    <!-- SIGNED-OUT LOGIN / REGISTER VIEW -->
+    <div id="signedOutAuthPanel">
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tabSignInBtn" onclick="switchAuthTab('signin')">Sign In</button>
+        <button class="tab-btn" id="tabSignUpBtn" onclick="switchAuthTab('signup')">Create Account</button>
+      </div>
 
-    <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="googleSignIn()">Continue with Google</button>
-    <div id="authFeedbackMsg" style="font-size:12.5px; margin-top:9px; line-height:1.4;"></div>
+      <p class="card-sub" id="authModalSub" style="margin-bottom:8px;">Sign in to sync your HAD SUPER INTELLIGENT profile, documents, CBT scores, and AI chats worldwide.</p>
+
+      <div id="signUpNameFields" style="display:none;">
+        <div class="grid-2">
+          <div>
+            <label>First Name *</label>
+            <input type="text" id="authFirstName" placeholder="First Name" autocomplete="off" />
+          </div>
+          <div>
+            <label>Middle Name</label>
+            <input type="text" id="authMiddleName" placeholder="Middle Name" autocomplete="off" />
+          </div>
+        </div>
+        <label>Surname (Last Name) *</label>
+        <input type="text" id="authSurname" placeholder="Surname" autocomplete="off" />
+      </div>
+
+      <label>Email Address *</label>
+      <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="off" />
+
+      <label>Password *</label>
+      <div style="display:flex; gap:6px;">
+        <input type="password" id="authPass" placeholder="Minimum 6 characters" autocomplete="new-password" />
+        <button type="button" class="icon-btn" onclick="togglePassVisibility()" title="Show/Hide Password">👁️</button>
+      </div>
+
+      <div id="signInActionWrap" style="margin-top:12px;">
+        <button class="btn btn-primary btn-block" id="btnDoSignIn" onclick="emailSignIn()">Sign In to HAD SUPER INTELLIGENT</button>
+        <div style="text-align:right; margin-top:7px;">
+          <button type="button" style="background:none; border:none; color:var(--accent); font-size:12px; cursor:pointer; padding:0;" onclick="resetUserPassword()">Forgot Password?</button>
+        </div>
+      </div>
+
+      <div id="signUpActionWrap" style="display:none; margin-top:12px;">
+        <button class="btn btn-primary btn-block" id="btnDoSignUp" onclick="emailSignUp()">Create My HAD Account</button>
+      </div>
+
+      <button class="btn btn-accent btn-block" style="margin-top:10px;" onclick="googleSignIn()">Continue with Google</button>
+      <div id="authFeedbackMsg" style="font-size:12.5px; margin-top:9px; line-height:1.4;"></div>
+    </div>
   </div>
 </div>
 
-<!-- LIVE VOICE CONVERSATION MODAL -->
+<!-- UPGRADED ATTRACTIVE LIVE VOICE STUDIO MODAL WITH 8 OPTIONAL VOICES -->
 <div class="modal-backdrop" id="liveVoiceModal">
-  <div class="modal" style="text-align:center;">
-    <div class="card-title"><span>🎙️ HAD SUPER INTELLIGENT Live Voice</span><button class="icon-btn" onclick="closeLiveVoice()">✕</button></div>
-    <p class="card-sub" id="liveVoiceStatus">Tap Speak to talk with HAD SUPER INTELLIGENT hands-free.</p>
-    <div style="margin:18px 0;">
-      <button class="btn btn-primary" style="width:84px; height:84px; border-radius:50%; font-size:28px;" id="liveVoiceTrigger">🎙️</button>
+  <div class="modal voice-studio-modal" style="text-align:center;">
+    <!-- MAIN LIVE ORB VIEW -->
+    <div id="liveVoiceMainView">
+      <div class="card-title">
+        <button class="icon-btn" onclick="openVoicePickerView()" title="Choose Voice">🎛️</button>
+        <span style="font-size:15px; font-weight:800;">HAD Live Voice • <span id="activeVoiceBadge" style="color:var(--accent);">Sol</span></span>
+        <button class="icon-btn" onclick="closeLiveVoice()">✕</button>
+      </div>
+
+      <p class="card-sub" id="liveVoiceStatus" style="color:#cbd5e1; margin-bottom:4px;">Tap the glowing orb to speak with HAD.</p>
+
+      <!-- ANIMATED PLASMA ORB & SOUNDWAVE VISUALIZER -->
+      <div class="voice-orb-stage" id="voiceOrbStage">
+        <div class="voice-ring-outer"></div>
+        <div class="voice-ring"></div>
+        <button class="voice-orb" id="liveVoiceTrigger" aria-label="Tap to Speak">
+          <div class="eq-bars">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+          <span style="font-size:11px; font-weight:800; letter-spacing:0.6px; margin-top:4px;" id="orbActionLabel">TAP TO SPEAK</span>
+        </button>
+      </div>
+
+      <div id="liveVoiceTranscript" style="font-size:13.5px; color:#e2e8f0; min-height:54px; max-height:145px; overflow-y:auto; padding:10px 12px; background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.16); border-radius:14px; line-height:1.5; text-align:left;">
+        Ready. Tap the orb above and ask anything—HAD responds in seconds with natural voice.
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-accent" onclick="openVoicePickerView()">🗣️ Voice: <span id="activeVoiceBtnLabel">Sol</span></button>
+        <button class="btn btn-sm" id="replayLastVoiceBtn" onclick="replayLastVoiceReply()" style="display:none;">🔊 Replay</button>
+        <button class="btn btn-sm btn-danger" onclick="stopLiveSpeech()">⏹ Stop</button>
+      </div>
     </div>
-    <div id="liveVoiceTranscript" style="font-size:13px; color:var(--muted); min-height:48px;"></div>
+
+    <!-- CHOOSE VOICE VIEW (Juniper, Bubbie, Spruce, Maple, Cove, Breeze, Sol, Ember) -->
+    <div id="chooseVoiceView" style="display:none;">
+      <div class="card-title">
+        <button class="icon-btn" onclick="closeVoicePickerView()">‹</button>
+        <span style="font-size:16px; font-weight:800;">Choose Voice</span>
+        <span style="width:38px;"></span>
+      </div>
+      <div style="text-align:left; font-size:12px; font-weight:700; color:#94a3b8; margin:6px 0 4px 4px;">American English</div>
+      <div class="voice-list-card" id="voiceOptionsContainer"></div>
+    </div>
   </div>
 </div>
 
@@ -1032,6 +1218,173 @@
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   }
+
+  /* ============================================================================
+     8 OPTIONAL VOICES FROM SCREENSHOT (Juniper, Bubbie, Spruce, Maple, Cove, Breeze, Sol, Ember)
+  ============================================================================ */
+  const HAD_VOICES = [
+    { id: "Juniper", desc: "Open & upbeat", gender: "female", pitch: 1.12, rate: 1.03, preferNames: ["Samantha", "Ava", "Zira", "Google US English"] },
+    { id: "Bubbie", desc: "Bright & expressive", gender: "female", pitch: 1.22, rate: 1.06, preferNames: ["Nicky", "Victoria", "Allison", "Samantha"] },
+    { id: "Spruce", desc: "Calm & grounded", gender: "male", pitch: 0.88, rate: 0.96, preferNames: ["Daniel", "Alex", "Aaron", "David"] },
+    { id: "Maple", desc: "Cheerful & clear", gender: "female", pitch: 1.08, rate: 1.02, preferNames: ["Karen", "Moira", "Tessa", "Samantha"] },
+    { id: "Cove", desc: "Composed & direct", gender: "male", pitch: 0.94, rate: 1.00, preferNames: ["Alex", "Fred", "Arthur", "Google UK English Male"] },
+    { id: "Breeze", desc: "Animated & earnest", gender: "female", pitch: 1.15, rate: 1.04, preferNames: ["Allison", "Fiona", "Samantha", "Google US English"] },
+    { id: "Sol", desc: "Savvy & relaxed", gender: "female", pitch: 1.02, rate: 1.00, preferNames: ["Ava", "Samantha", "Serena", "Google US English"] },
+    { id: "Ember", desc: "Confident & optimistic", gender: "male", pitch: 0.98, rate: 1.02, preferNames: ["Aaron", "Daniel", "Alex", "Mark"] }
+  ];
+
+  let selectedVoiceId = localStorage.getItem("had_voice_id") || "Sol";
+  let lastLiveReplyText = "";
+  let speechUnlocked = false;
+
+  function unlockIosSpeech() {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const primer = new SpeechSynthesisUtterance(" ");
+      primer.volume = 0;
+      window.speechSynthesis.speak(primer);
+      speechUnlocked = true;
+    } catch (e) {}
+  }
+
+  function resolveBestSystemVoice(voicePreset) {
+    if (!("speechSynthesis" in window)) return null;
+    const all = window.speechSynthesis.getVoices() || [];
+    if (!all.length) return null;
+    const enVoices = all.filter(v => (v.lang || "").toLowerCase().startsWith("en"));
+    const pool = enVoices.length ? enVoices : all;
+    for (const targetName of voicePreset.preferNames) {
+      const match = pool.find(v => v.name.toLowerCase().includes(targetName.toLowerCase()));
+      if (match) return match;
+    }
+    return pool[0];
+  }
+
+  function speakAttractiveVoice(text, onStartCb = null, onEndCb = null) {
+    const clean = stripAsterisksPlain(text).slice(0, 1000);
+    if (!clean || !("speechSynthesis" in window)) {
+      if (onEndCb) onEndCb();
+      return;
+    }
+
+    try {
+      window.speechSynthesis.cancel();
+    } catch (e) {}
+
+    const preset = HAD_VOICES.find(v => v.id === selectedVoiceId) || HAD_VOICES[6];
+    const utter = new SpeechSynthesisUtterance(clean);
+    const sysVoice = resolveBestSystemVoice(preset);
+    if (sysVoice) utter.voice = sysVoice;
+    utter.lang = "en-US";
+    utter.pitch = preset.pitch;
+    utter.rate = preset.rate;
+    utter.volume = 1.0;
+
+    let started = false;
+    utter.onstart = () => {
+      started = true;
+      if (onStartCb) onStartCb();
+    };
+    utter.onend = () => {
+      if (onEndCb) onEndCb();
+    };
+    utter.onerror = () => {
+      if (onEndCb) onEndCb();
+    };
+
+    window.speechSynthesis.speak(utter);
+
+    // Watchdog in case iOS Safari pauses speechSynthesis queue
+    setTimeout(() => {
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+      if (!started && onStartCb) {
+        onStartCb();
+      }
+    }, 250);
+  }
+
+  function renderVoiceOptions() {
+    const container = document.getElementById("voiceOptionsContainer");
+    if (!container) return;
+    container.innerHTML = HAD_VOICES.map(v => {
+      const isSelected = v.id === selectedVoiceId;
+      return `
+        <button type="button" class="voice-option-row" onclick="selectHadVoice('${v.id}')">
+          <div class="voice-option-left">
+            <span class="voice-check">${isSelected ? "✓" : ""}</span>
+            <div>
+              <div class="voice-name">${v.id}</div>
+              <div class="voice-desc">${v.desc}</div>
+            </div>
+          </div>
+          <span style="font-size:12px; color:#38bdf8;">▶ Preview</span>
+        </button>
+      `;
+    }).join("");
+    document.getElementById("activeVoiceBadge").textContent = selectedVoiceId;
+    document.getElementById("activeVoiceBtnLabel").textContent = selectedVoiceId;
+  }
+
+  window.selectHadVoice = function(voiceId) {
+    unlockIosSpeech();
+    selectedVoiceId = voiceId;
+    localStorage.setItem("had_voice_id", voiceId);
+    renderVoiceOptions();
+    const preset = HAD_VOICES.find(v => v.id === voiceId);
+    speakAttractiveVoice(`Hi! I am ${voiceId}, ${preset ? preset.desc.toLowerCase() : "ready to assist you"} on HAD Super Intelligent.`);
+  };
+
+  window.openVoicePickerView = function() {
+    unlockIosSpeech();
+    renderVoiceOptions();
+    document.getElementById("liveVoiceMainView").style.display = "none";
+    document.getElementById("chooseVoiceView").style.display = "block";
+  };
+
+  window.closeVoicePickerView = function() {
+    document.getElementById("chooseVoiceView").style.display = "none";
+    document.getElementById("liveVoiceMainView").style.display = "block";
+  };
+
+  function setOrbState(state, statusText, buttonLabel) {
+    const stage = document.getElementById("voiceOrbStage");
+    stage.classList.remove("listening", "thinking", "speaking");
+    if (state) stage.classList.add(state);
+    if (statusText) document.getElementById("liveVoiceStatus").textContent = statusText;
+    if (buttonLabel) document.getElementById("orbActionLabel").textContent = buttonLabel;
+  }
+
+  window.openLiveVoiceStudio = function() {
+    unlockIosSpeech();
+    renderVoiceOptions();
+    closeVoicePickerView();
+    setOrbState("", "Tap the glowing orb to speak with HAD.", "TAP TO SPEAK");
+    document.getElementById("liveVoiceModal").classList.add("open");
+  };
+
+  window.closeLiveVoice = function() {
+    try { window.speechSynthesis?.cancel(); } catch (e) {}
+    setOrbState("", "Tap the glowing orb to speak with HAD.", "TAP TO SPEAK");
+    document.getElementById("liveVoiceModal").classList.remove("open");
+  };
+
+  window.stopLiveSpeech = function() {
+    try { window.speechSynthesis?.cancel(); } catch (e) {}
+    setOrbState("", "Stopped. Tap the orb to speak again.", "TAP TO SPEAK");
+  };
+
+  window.replayLastVoiceReply = function() {
+    if (!lastLiveReplyText) return;
+    unlockIosSpeech();
+    speakAttractiveVoice(
+      lastLiveReplyText,
+      () => setOrbState("speaking", `${selectedVoiceId} is speaking...`, "SPEAKING"),
+      () => setOrbState("", "Tap the orb to ask a follow-up.", "TAP TO SPEAK")
+    );
+  };
 
   /* ============================================================================
      RICH AI FORMATTER — REMOVES ALL RAW '*' AND '#' SYMBOLS & STYLES OUTPUT
@@ -1314,13 +1667,19 @@
     document.getElementById("canvasCodeEditor").value = DEFAULT_CANVAS_HTML;
     runCanvasPreview();
 
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    renderVoiceOptions();
     renderVocab();
     renderSkillsList();
     renderExcelLessons();
     renderEpiSandbox();
     renderLibrary();
     renderProgressSection();
-    appendChatBubble("ai", "Welcome to HAD SUPER INTELLIGENT — your worldwide AI workspace. Choose any Reasoning Engine (Flash, Deep Thinking, Deep Research, or Canvas Architect), select a domain or AI Gem, or upload any document to begin.");
+    appendChatBubble("ai", "Welcome to HAD SUPER INTELLIGENT — your worldwide AI workspace. Choose any Reasoning Engine (Flash, Deep Thinking, Deep Research, or Canvas Architect), select a domain or AI Gem, or tap Live Voice to talk hands-free.");
   }
 
   window.navigateTo = function(secId) {
@@ -1337,10 +1696,10 @@
     document.getElementById("navDrawer").classList.add("open");
     document.getElementById("drawerBackdrop").classList.add("open");
   }
-  function closeDrawer() {
+  window.closeDrawer = function() {
     document.getElementById("navDrawer").classList.remove("open");
     document.getElementById("drawerBackdrop").classList.remove("open");
-  }
+  };
   document.getElementById("openDrawerBtn").onclick = openDrawer;
   document.getElementById("closeDrawerBtn").onclick = closeDrawer;
   document.getElementById("drawerBackdrop").onclick = closeDrawer;
@@ -1442,7 +1801,10 @@
       const readBtn = document.createElement("button");
       readBtn.className = "btn btn-sm";
       readBtn.textContent = "🔊 Listen";
-      readBtn.onclick = () => speakText(cleanText);
+      readBtn.onclick = () => {
+        unlockIosSpeech();
+        speakAttractiveVoice(cleanText);
+      };
 
       const copyBtn = document.createElement("button");
       copyBtn.className = "btn btn-sm";
@@ -1662,14 +2024,6 @@
     document.getElementById("imagePreviewBar").style.display = "none";
   };
 
-  function speakText(t) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(stripAsterisksPlain(t).slice(0, 1200));
-    u.rate = 0.98;
-    window.speechSynthesis.speak(u);
-  }
-
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   document.getElementById("micBtn").onclick = function() {
     if (!SpeechRec) return alert("Voice dictation is not supported in this browser.");
@@ -1681,30 +2035,56 @@
     rec.start();
   };
 
-  document.getElementById("liveVoiceBtn").onclick = () => document.getElementById("liveVoiceModal").classList.add("open");
-  window.closeLiveVoice = () => {
-    window.speechSynthesis?.cancel();
-    document.getElementById("liveVoiceModal").classList.remove("open");
-  };
+  /* LIVE VOICE TRIGGER — UNLOCKS iOS AUDIO IMMEDIATELY ON TAP + USES FAST FLASH MODE */
+  document.getElementById("liveVoiceBtn").onclick = openLiveVoiceStudio;
   document.getElementById("liveVoiceTrigger").onclick = function() {
-    if (!SpeechRec) return alert("Speech recognition unavailable on this device.");
+    // 1. Unlock iOS SpeechSynthesis inside direct user click gesture BEFORE any async call
+    unlockIosSpeech();
+
+    if (!SpeechRec) {
+      alert("Speech recognition is unavailable on this browser. Please use Safari on iPhone or Chrome.");
+      return;
+    }
+
     const rec = new SpeechRec();
     rec.lang = "en-US";
-    document.getElementById("liveVoiceStatus").textContent = "Listening... Speak clearly now.";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    setOrbState("listening", `Listening (${selectedVoiceId})... Speak now`, "LISTENING...");
+
     rec.onresult = async e => {
       const spoken = e.results[0][0].transcript;
-      document.getElementById("liveVoiceTranscript").textContent = "You: " + spoken;
-      document.getElementById("liveVoiceStatus").textContent = "Thinking...";
+      document.getElementById("liveVoiceTranscript").innerHTML = `<strong style="color:#38bdf8;">You:</strong> ${escapeHtml(spoken)}<br><span style="color:#94a3b8;">Thinking...</span>`;
+      setOrbState("thinking", "Generating instant response...", "THINKING...");
+
       try {
-        const reply = await callBackendAI([{ role: "user", content: spoken }], "Live Voice Assistant", "Keep spoken responses clear, warm, concise (under 90 words), and natural.");
+        // Route to HAD FLASH for fast 1-second spoken reply
+        const reply = await callBackendAI(
+          [{ role: "user", content: spoken }],
+          "HAD FLASH",
+          `You are HAD SUPER INTELLIGENT (${selectedVoiceId} voice persona). Respond in 1 to 3 crisp, natural, engaging spoken sentences (under 55 words) with no bullet points, markdown, or asterisks.`
+        );
         const clean = stripAsterisksPlain(reply);
-        document.getElementById("liveVoiceTranscript").textContent = "HAD: " + clean;
-        document.getElementById("liveVoiceStatus").textContent = "Speaking reply...";
-        speakText(clean);
+        lastLiveReplyText = clean;
+        document.getElementById("replayLastVoiceBtn").style.display = "inline-flex";
+        document.getElementById("liveVoiceTranscript").innerHTML =
+          `<strong style="color:#38bdf8;">You:</strong> ${escapeHtml(spoken)}<br><strong style="color:#10b981;">${selectedVoiceId}:</strong> ${escapeHtml(clean)}`;
+
+        speakAttractiveVoice(
+          clean,
+          () => setOrbState("speaking", `${selectedVoiceId} is speaking...`, "SPEAKING"),
+          () => setOrbState("", "Tap the orb to continue talking.", "TAP TO SPEAK")
+        );
       } catch {
-        document.getElementById("liveVoiceStatus").textContent = "Connection interrupted. Tap microphone to retry.";
+        setOrbState("", "Connection interrupted. Tap the orb to retry.", "TAP TO SPEAK");
       }
     };
+
+    rec.onerror = () => {
+      setOrbState("", "Didn't catch that. Tap the orb and speak clearly.", "TAP TO SPEAK");
+    };
+
     rec.start();
   };
 
@@ -1781,7 +2161,7 @@
           <strong style="color:var(--primary);">${v.term}</strong>
           <div style="font-size:12.5px; color:var(--muted);">${v.def}</div>
         </div>
-        <button class="btn btn-sm" onclick="speakText('${v.term}. ${v.def}')">🔊</button>
+        <button class="btn btn-sm" onclick="speakAttractiveVoice('${v.term}. ${v.def}')">🔊</button>
       </div>
     `).join("");
   }
@@ -2406,6 +2786,13 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     return [first, middle, surname].map(s => (s || "").trim()).filter(Boolean).join(" ");
   }
 
+  function maskEmailAddress(email) {
+    if (!email || !email.includes("@")) return "Protected Account";
+    const [local, domain] = email.split("@");
+    const visible = local.slice(0, 2);
+    return `${visible}${"*".repeat(Math.max(3, local.length - 2))}@${domain}`;
+  }
+
   window.saveAcademicProfile = async function() {
     const first = document.getElementById("profFirstName").value.trim();
     const middle = document.getElementById("profMiddleName").value.trim();
@@ -2445,11 +2832,24 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     document.getElementById("homeGreeting").textContent = fullName
       ? `Welcome, ${fullName}`
       : "Welcome to HAD SUPER INTELLIGENT";
-    document.getElementById("drawerUserLabel").textContent = `${academicProfile.department} • ${academicProfile.level}`;
+    document.getElementById("drawerUserLabel").textContent = fullName || `${academicProfile.department} • ${academicProfile.level}`;
     if (academicProfile.theme) document.documentElement.setAttribute("data-theme", academicProfile.theme);
   }
 
-  /* AUTH MODAL WITH SIGN IN & CREATE ACCOUNT */
+  /* ============================================================================
+     SECURE ACCOUNT & AUTH MODAL (HIDES CREDENTIALS WHEN SIGNED IN)
+  ============================================================================ */
+  function clearSensitiveInputs() {
+    const emailEl = document.getElementById("authEmail");
+    const passEl = document.getElementById("authPass");
+    if (emailEl) emailEl.value = "";
+    if (passEl) {
+      passEl.value = "";
+      passEl.type = "password";
+    }
+    document.getElementById("authFeedbackMsg").textContent = "";
+  }
+
   window.switchAuthTab = function(mode) {
     const isSignUp = mode === "signup";
     document.getElementById("tabSignInBtn").classList.toggle("active", !isSignUp);
@@ -2465,10 +2865,27 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
   };
 
   window.openAuthModal = function(mode = "signin") {
-    switchAuthTab(mode);
+    clearSensitiveInputs();
+    if (currentUser) {
+      // User is already signed in -> show Secure Account & Log Out view ONLY (never login/password form)
+      document.getElementById("signedInAccountPanel").style.display = "block";
+      document.getElementById("signedOutAuthPanel").style.display = "none";
+      document.getElementById("authModalHeading").textContent = "Account & Cloud Sync";
+      const displayName = currentUser.displayName || academicProfile.name || currentUser.email?.split("@")[0] || "HAD Member";
+      document.getElementById("signedInNameDisplay").textContent = displayName;
+      document.getElementById("signedInMaskedEmail").textContent = maskEmailAddress(currentUser.email);
+    } else {
+      document.getElementById("signedInAccountPanel").style.display = "none";
+      document.getElementById("signedOutAuthPanel").style.display = "block";
+      switchAuthTab(mode);
+    }
     document.getElementById("authModal").classList.add("open");
   };
-  window.closeAuthModal = () => document.getElementById("authModal").classList.remove("open");
+
+  window.closeAuthModal = () => {
+    clearSensitiveInputs();
+    document.getElementById("authModal").classList.remove("open");
+  };
   document.getElementById("authBtn").onclick = () => window.openAuthModal("signin");
 
   window.togglePassVisibility = function() {
@@ -2502,6 +2919,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     btn.textContent = "Signing In...";
     try {
       await signInWithEmailAndPassword(auth, email, pass);
+      clearSensitiveInputs();
       closeAuthModal();
     } catch (e) {
       fb.style.color = "#f87171";
@@ -2550,6 +2968,7 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
         email, firstName: first, middleName: middle, surname, fullName, createdAt: serverTimestamp()
       }, { merge: true });
 
+      clearSensitiveInputs();
       closeAuthModal();
     } catch (e) {
       fb.style.color = "#f87171";
@@ -2582,18 +3001,25 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
+      clearSensitiveInputs();
       closeAuthModal();
     } catch {
       await signInWithRedirect(auth, provider);
     }
   };
 
-  window.doSignOut = () => signOut(auth);
+  window.doSignOut = async function() {
+    clearSensitiveInputs();
+    closeAuthModal();
+    closeDrawer();
+    await signOut(auth);
+  };
 
   getRedirectResult(auth).catch(() => {});
 
   onAuthStateChanged(auth, user => {
     currentUser = user;
+    clearSensitiveInputs();
     const dot = document.getElementById("syncDot");
     const txt = document.getElementById("syncText");
     if (user) {
@@ -2605,7 +3031,11 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
         applyProfileToUI();
       }
       document.getElementById("signOutBtn").style.display = "inline-flex";
-      document.getElementById("accountStatusDetail").textContent = `Synced to HAD SUPER INTELLIGENT Cloud as ${label} (${user.email || user.uid})`;
+      document.getElementById("settingsSignInBtn").style.display = "none";
+      document.getElementById("settingsSignUpBtn").style.display = "none";
+      document.getElementById("drawerLogoutBtn").style.display = "inline-flex";
+      document.getElementById("drawerLoginBtn").style.display = "none";
+      document.getElementById("accountStatusDetail").textContent = `Synced to HAD SUPER INTELLIGENT Cloud as ${label} (${maskEmailAddress(user.email)})`;
 
       setDoc(doc(db, "users", user.uid), { email: user.email || "", lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
 
@@ -2650,6 +3080,10 @@ Return ONLY a valid JSON array with no markdown fences, where each item is:
       dot.classList.add("local");
       txt.textContent = "Local Mode • Tap 👤 to Sync";
       document.getElementById("signOutBtn").style.display = "none";
+      document.getElementById("settingsSignInBtn").style.display = "inline-flex";
+      document.getElementById("settingsSignUpBtn").style.display = "inline-flex";
+      document.getElementById("drawerLogoutBtn").style.display = "none";
+      document.getElementById("drawerLoginBtn").style.display = "inline-flex";
       document.getElementById("accountStatusDetail").textContent = "Working in Local Mode. Tap Sign In or Create Account to save to HAD SUPER INTELLIGENT Cloud.";
     }
   });
