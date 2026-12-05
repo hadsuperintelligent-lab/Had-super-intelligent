@@ -289,6 +289,33 @@ body.light-theme .seg button.on{background:linear-gradient(135deg,#e8e3ff,#d9f4f
 .opt-bad{border-color:var(--liq-danger);background:rgba(255,107,134,.14)}
 .explain{font-size:13px;color:var(--liq-text-muted);margin:4px 0 14px}
 
+/* rich text: headings, lists, tables and maths */
+.msg-body.rich{white-space:normal}
+.rp{margin:6px 0;line-height:1.65}
+.rh{font-weight:800;margin:14px 0 6px;line-height:1.3}
+.rh1{font-size:19px}.rh2{font-size:17px}
+.rh3,.rh4{font-size:15.5px;color:var(--liq-emerald)}
+.rli{display:flex;gap:8px;margin:5px 0;line-height:1.6}
+.rb{flex-shrink:0;color:var(--liq-violet);font-weight:800;min-width:16px}
+.rhr{border:0;border-top:1px solid var(--liq-border);margin:12px 0}
+.cite{font-size:.78em;color:var(--liq-cyan);background:rgba(34,211,238,.12);border-radius:8px;padding:1px 7px;white-space:nowrap;font-weight:600}
+.rcode{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:rgba(255,255,255,.09);padding:1px 6px;border-radius:6px}
+.rpre{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:rgba(0,0,0,.35);border:1px solid var(--liq-border);border-radius:12px;padding:12px;overflow-x:auto;white-space:pre;margin:8px 0}
+.rtw{overflow-x:auto;margin:8px 0}
+.rtable{border-collapse:collapse;width:100%;font-size:13.5px}
+.rtable th,.rtable td{border:1px solid var(--liq-border);padding:7px 9px;text-align:left}
+.rtable th{background:rgba(139,123,255,.16)}
+.math{font-family:"STIX Two Math","Times New Roman",Cambria,serif;font-size:1.06em;white-space:nowrap}
+.math-block{display:block;text-align:center;margin:10px 0;overflow-x:auto}
+.math .upr{font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.frac .fn{border-bottom:1.5px solid currentColor;padding:0 4px 1px}
+.frac .fd{padding:1px 4px 0}
+.ss{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1;font-size:.72em;margin-right:1px}
+.ss sup,.ss sub{position:static;vertical-align:baseline;line-height:1.1;font-size:1em}
+.sqrt{border-top:1.5px solid currentColor;padding:0 2px;margin-left:1px}
+.lv-caption .rp,#liveVoiceTranscript .rp{margin:0}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 </style>
@@ -443,12 +470,12 @@ body.light-theme .seg button.on{background:linear-gradient(135deg,#e8e3ff,#d9f4f
         <button class="btn-primary" style="padding:10px 18px;" onclick="analyzeDocumentText()">Analyze Document</button>
       </div>
       <textarea id="docTextInput" class="liquid-textarea" style="width:100%;height:140px;margin-bottom:12px;" placeholder="Paste document or PDF text here..."></textarea>
-      <div id="docAnalysisOutput" class="msg-body" style="font-size:14px;"></div>
+      <div id="docAnalysisOutput" class="msg-body rich" style="font-size:14px;"></div>
       <div style="display:flex;gap:8px;margin-top:14px;">
         <input type="text" id="docQuestionInput" class="liquid-input" style="flex:1;min-width:0;" placeholder="Ask a question about this document..." onkeydown="if(event.key==='Enter') askDoc()" />
         <button class="btn-primary" style="padding:11px 16px;" onclick="askDoc()">Ask</button>
       </div>
-      <div id="docQaOutput" class="msg-body" style="font-size:14px;margin-top:10px;"></div>
+      <div id="docQaOutput" class="msg-body rich" style="font-size:14px;margin-top:10px;"></div>
     </div>
   </section>
 
@@ -929,7 +956,7 @@ function renderChatMessages() {
     return `
       <div class="msg-bubble ai">
         <div class="msg-meta"><span>${escapeHtml(m.mode || "Step-by-Step")}</span><span class="time">${escapeHtml(m.time || "")}</span></div>
-        <div class="msg-body" id="ai-msg-${idx}">${escapeHtml(sanitizeText(m.content))}</div>
+        <div class="msg-body rich" id="ai-msg-${idx}">${renderRich(m.content)}</div>
         <div class="msg-actions">
           <button onclick="speakMessage(${idx})">🔊 Listen</button>
           <button onclick="copyMessage(${idx})">📋 Copy</button>
@@ -968,7 +995,16 @@ async function extractPdfText(file, maxChars = 40000) {
   for (let i = 1; i <= pdf.numPages && out.length < maxChars; i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
-    out += content.items.map(it => it.str).join(" ") + "\n\n";
+    const rows = [];
+    let line = "", lastY = null;
+    content.items.forEach((it) => {
+      const y = it.transform ? it.transform[5] : 0;
+      if (lastY !== null && Math.abs(y - lastY) > 3) { rows.push(line.trim()); line = ""; }
+      line += it.str + (it.hasEOL ? " " : "");
+      lastY = y;
+    });
+    rows.push(line.trim());
+    out += rows.join("\n") + "\n\n";
   }
   return out.trim();
 }
@@ -1052,7 +1088,7 @@ async function sendChatMessage(customPrompt = null) {
     const hint = buildStyleHint();
     if (hint) { const last = apiMessages[apiMessages.length - 1]; if (last && last.role === "user") last.content += "\n\n" + hint; }
     const data = await callHadApi({ action: "chat", mode, messages: apiMessages, image: imgPayload });
-    appState.messages[appState.messages.length - 1].content = sanitizeText(data.reply);
+    appState.messages[appState.messages.length - 1].content = String(data.reply || "").trim();
     if (appState.settings.autoSpeak) speakText(data.reply);
   } catch (err) {
     appState.messages[appState.messages.length - 1].content = sanitizeText(err.message);
@@ -1102,7 +1138,7 @@ function stopSpeaking() {
 }
 
 function cleanForSpeech(raw) {
-  return sanitizeText(raw)
+  return sanitizeText(prepSpeech(raw))
     .replace(/```[\s\S]*?```/g, " code omitted. ")
     .replace(/https?:\/\/\S+/g, " link ")
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
@@ -1326,7 +1362,7 @@ function triggerLiveVoiceTurn() {
       const reply = sanitizeText(data.reply);
       liveHistory.push({ role: "assistant", content: reply });
       statusEl.textContent = "HAD Speaking...";
-      transEl.textContent = reply;
+      transEl.innerHTML = renderRich(reply);
       if (data.audioBase64) { stopSpeaking(); await playBase64Audio(data.audioBase64, data.mimeType); }
       else await speakText(reply, { strict: true });
     } catch (err) {
@@ -1629,8 +1665,9 @@ async function analyzeDocumentText() {
       action: "chat", mode: "HAD RESEARCH LAB",
       messages: [{ role: "user", content: `Provide a structured executive summary, key findings, and actionable insights for this document:\n\n${text.slice(0, 30000)}` }]
     });
-    out.textContent = sanitizeText(data.reply);
-    saveDocToLibrary(text, sanitizeText(data.reply));
+    const md = String(data.reply || "").trim();
+    out.innerHTML = renderRich(md);
+    saveDocToLibrary(text, md);
     appState.stats.docsCount += 1;
     saveState();
     renderDashboardStats();
@@ -1776,7 +1813,7 @@ async function lvAsk(question, silentBusy = false) {
       image: frame
     });
     const reply = sanitizeText(data.reply);
-    cap.textContent = reply;
+    cap.innerHTML = renderRich(reply);
     if (lvVoiceOn) lvSpeak(reply);
   } catch (err) {
     cap.textContent = sanitizeText(err.message);
@@ -1827,6 +1864,136 @@ function toggleLvAuto() {
   lvAutoTimer = setInterval(() => {
     lvAsk("Describe what you see right now in one short sentence. Mention what changed if anything.", true);
   }, 10000);
+}
+
+/* ===== RICH TEXT RENDERER: markdown + LaTeX maths shown properly ===== */
+const MATH_RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?=\S)([^$\n]*?\S)\$/g;
+const TEX_SYM = { alpha:"α",beta:"β",gamma:"γ",delta:"δ",epsilon:"ε",varepsilon:"ε",zeta:"ζ",eta:"η",theta:"θ",iota:"ι",kappa:"κ",lambda:"λ",mu:"μ",nu:"ν",xi:"ξ",pi:"π",rho:"ρ",sigma:"σ",tau:"τ",phi:"φ",varphi:"φ",chi:"χ",psi:"ψ",omega:"ω",Gamma:"Γ",Delta:"Δ",Theta:"Θ",Lambda:"Λ",Pi:"Π",Sigma:"Σ",Phi:"Φ",Psi:"Ψ",Omega:"Ω",times:"×",cdot:"·",div:"÷",pm:"±",mp:"∓",approx:"≈",neq:"≠",ne:"≠",leq:"≤",le:"≤",geq:"≥",ge:"≥",infty:"∞",rightarrow:"→",to:"→",leftarrow:"←",Rightarrow:"⇒",Leftarrow:"⇐",leftrightarrow:"↔",rightleftharpoons:"⇌",propto:"∝",degree:"°",circ:"°",sum:"∑",int:"∫",partial:"∂",nabla:"∇",ldots:"…",dots:"…",cdots:"⋯",hbar:"ħ",ell:"ℓ",in:"∈",angle:"∠",perp:"⊥",parallel:"∥",therefore:"∴",because:"∵",equiv:"≡",sim:"∼",ll:"≪",gg:"≫",uparrow:"↑",downarrow:"↓" };
+const SPEECH_WORDS = { times:"times",cdot:"times",div:"divided by",pm:"plus or minus",approx:"approximately",neq:"not equal to",leq:"less than or equal to",geq:"greater than or equal to",rightarrow:"gives",to:"gives",infty:"infinity",degree:"degrees",circ:"degrees",left:"",right:"",quad:"",qquad:"",propto:"proportional to",Delta:"delta",sum:"the sum of",int:"the integral of" };
+
+function texToHtml(t) {
+  let i = 0;
+  function readName() { const m = /^[a-zA-Z]+/.exec(t.slice(i)); if (m) { i += m[0].length; return m[0]; } return t[i++] || ""; }
+  function readGroup() {
+    while (t[i] === " ") i++;
+    if (t[i] === "{") {
+      let d = 1, j = i + 1;
+      while (j < t.length && d) { if (t[j] === "{") d++; else if (t[j] === "}") d--; j++; }
+      const inner = t.slice(i + 1, d ? j : j - 1);
+      i = j;
+      return texToHtml(inner);
+    }
+    if (t[i] === "\\") { i++; return command(readName()); }
+    const ch = t[i++];
+    return ch === undefined ? "" : escapeHtml(ch);
+  }
+  function command(n) {
+    switch (n) {
+      case "frac": case "dfrac": case "tfrac": { const a = readGroup(), b = readGroup(); return `<span class="frac"><span class="fn">${a}</span><span class="fd">${b}</span></span>`; }
+      case "sqrt": { if (t[i] === "[") { const j = t.indexOf("]", i); i = j + 1; } return `√<span class="sqrt">${readGroup()}</span>`; }
+      case "text": case "mathrm": case "textrm": case "operatorname": case "mbox": case "ce": return `<span class="upr">${readGroup()}</span>`;
+      case "mathbf": case "textbf": case "boldsymbol": return `<b>${readGroup()}</b>`;
+      case "mathit": case "textit": case "emph": return `<i>${readGroup()}</i>`;
+      case "overline": case "bar": return `<span style="text-decoration:overline">${readGroup()}</span>`;
+      case "vec": return `${readGroup()}⃗`;
+      case "hat": case "tilde": case "mathcal": case "mathbb": return readGroup();
+      case "left": case "right": if (t[i] === ".") i++; return "";
+      case "quad": case "qquad": return "\u2003";
+      case ",": case ";": case ":": case "!": return "\u2009";
+      case " ": return " ";
+      case "ln": case "log": case "sin": case "cos": case "tan": case "exp": case "lim": case "min": case "max": return `<span class="upr">${n}</span>`;
+      case "%": case "$": case "#": case "&": case "_": case "{": case "}": return escapeHtml(n);
+      case "\\": return "<br>";
+      default: return TEX_SYM[n] !== undefined ? TEX_SYM[n] : escapeHtml(n);
+    }
+  }
+  let out = "";
+  while (i < t.length) {
+    const c = t[i];
+    if (c === "\\") { i++; out += command(readName()); }
+    else if (c === "^" || c === "_") {
+      let sup = "", sub = "";
+      while (t[i] === "^" || t[i] === "_") { const k = t[i++]; const g = readGroup(); if (k === "^") sup = g; else sub = g; }
+      out += sup && sub ? `<span class="ss"><sup>${sup}</sup><sub>${sub}</sub></span>` : sup ? `<sup>${sup}</sup>` : `<sub>${sub}</sub>`;
+    }
+    else if (c === "{") { out += readGroup(); }
+    else if (c === "~") { out += "\u00a0"; i++; }
+    else { out += escapeHtml(c); i++; }
+  }
+  return out;
+}
+
+function inlineMd(s) {
+  return s
+    .replace(/`([^`\n]+)`/g, (m, c) => `<span class="rcode">${c}</span>`)
+    .replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>")
+    .replace(/__([^_\n]+?)__/g, "<b>$1</b>")
+    .replace(/(^|[\s(])\*(?!\s)([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, "$1<i>$2</i>")
+    .replace(/\[((?:Pages?|p\.)[^\]]*)\]/gi, '<span class="cite">$1</span>');
+}
+
+function renderTable(rows) {
+  const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map(c => inlineMd(c.trim()));
+  const head = cells(rows[0]);
+  const body = rows.slice(2).map(cells);
+  return `<div class="rtw"><table class="rtable"><thead><tr>${head.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function renderRich(raw) {
+  let src = String(raw || "").replace(/\r/g, "");
+  const codes = [], maths = [];
+  src = src.replace(/```[a-zA-Z]*\n?([\s\S]*?)```/g, (m, c) => { codes.push(c.replace(/\n$/, "")); return "\n\u0000C" + (codes.length - 1) + "\u0000\n"; });
+  src = src.replace(MATH_RE, (m, a, b, c, d) => { maths.push({ e: a ?? b ?? c ?? d, disp: a !== undefined || b !== undefined }); return "\u0000M" + (maths.length - 1) + "\u0000"; });
+  const lines = escapeHtml(src).split("\n");
+  let html = "", para = [];
+  const flush = () => { if (para.length) { html += `<div class="rp">${para.map(inlineMd).join("<br>")}</div>`; para = []; } };
+  const indentOf = (sp) => Math.min(Math.floor(sp.length / 2), 4) * 16;
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    if (!ln.trim()) { flush(); continue; }
+    let m;
+    if (/^\u0000C\d+\u0000$/.test(ln.trim())) { flush(); html += `<pre class="rpre">${ln.trim()}</pre>`; continue; }
+    if ((m = ln.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*$/))) { flush(); html += `<div class="rh rh${Math.min(m[1].length, 4)}">${inlineMd(m[2])}</div>`; continue; }
+    if (/^\s*([-*_])\1{2,}\s*$/.test(ln)) { flush(); html += '<hr class="rhr">'; continue; }
+    if (ln.trim().startsWith("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      flush();
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) { rows.push(lines[i]); i++; }
+      i--;
+      html += renderTable(rows);
+      continue;
+    }
+    if ((m = ln.match(/^(\s*)([-*•])\s+(.*)$/))) { flush(); html += `<div class="rli" style="margin-left:${indentOf(m[1])}px"><span class="rb">•</span><span>${inlineMd(m[3])}</span></div>`; continue; }
+    if ((m = ln.match(/^(\s*)(\d+)[.)]\s+(.*)$/))) { flush(); html += `<div class="rli" style="margin-left:${indentOf(m[1])}px"><span class="rb">${m[2]}.</span><span>${inlineMd(m[3])}</span></div>`; continue; }
+    para.push(ln.trim());
+  }
+  flush();
+  return html
+    .replace(/\u0000M(\d+)\u0000/g, (m, n) => { const x = maths[n]; const h = texToHtml(x.e.trim()); return x.disp ? `<div class="math math-block">${h}</div>` : `<span class="math">${h}</span>`; })
+    .replace(/\u0000C(\d+)\u0000/g, (m, n) => escapeHtml(codes[n]));
+}
+
+function stripMd(s) {
+  return String(s || "").replace(MATH_RE, (m, a, b, c, d) => " " + (a ?? b ?? c ?? d).replace(/\\[a-zA-Z]+/g, "").replace(/[{}^_]/g, "") + " ").replace(/[#*`>|]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function mathToSpeech(e) {
+  return " " + e
+    .replace(/\\(?:text|mathrm|textrm|mathbf)\{([^{}]*)\}/g, "$1")
+    .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, " $1 over $2 ")
+    .replace(/\\sqrt\{([^{}]*)\}/g, " square root of $1 ")
+    .replace(/\^\{([^{}]*)\}|\^(\S)/g, (m, a, b) => " to the power " + (a ?? b) + " ")
+    .replace(/_\{([^{}]*)\}|_(\S)/g, (m, a, b) => " sub " + (a ?? b) + " ")
+    .replace(/\\([a-zA-Z]+)/g, (m, n) => SPEECH_WORDS[n] !== undefined ? SPEECH_WORDS[n] : n)
+    .replace(/\+/g, " plus ").replace(/=/g, " equals ").replace(/(^|[\s(])-(?=\d)/g, "$1minus ")
+    .replace(/[{}\\$]/g, " ") + " ";
+}
+
+function prepSpeech(raw) {
+  return String(raw || "")
+    .replace(/```[\s\S]*?```/g, " code omitted. ")
+    .replace(MATH_RE, (m, a, b, c, d) => mathToSpeech(a ?? b ?? c ?? d))
+    .replace(/\[(?:Pages?|p\.)[^\]]*\]/gi, "");
 }
 
 /* ===== settings, library and saved items ===== */
@@ -1881,7 +2048,7 @@ function renderHistory() {
       .map(c => histRow(`${c.topic} · ${c.pct}%`, `${fmtDate(c.date)} · ${c.correct}/${c.total} correct · ${c.level}`, `reviewCbt('${c.id}')`, `deleteCbt('${c.id}')`));
   } else if (histTab === "docs") {
     rows = appState.docsLib.filter(c => has(c.name) || has(c.summary))
-      .map(c => histRow(c.name, `${fmtDate(c.updated)} · ${c.summary.slice(0, 70)}`, `openDoc('${c.id}')`, `deleteDoc('${c.id}')`));
+      .map(c => histRow(c.name, `${fmtDate(c.updated)} · ${stripMd(c.summary).slice(0, 70)}`, `openDoc('${c.id}')`, `deleteDoc('${c.id}')`));
   } else {
     rows = appState.canvases.filter(c => has(c.title))
       .map(c => histRow(c.title, fmtDate(c.updated), `openCanvas('${c.id}')`, `deleteCanvas('${c.id}')`));
@@ -1906,7 +2073,7 @@ function openDoc(id) {
   currentDocId = d.id;
   currentDocName = d.name;
   $("docTextInput").value = d.text;
-  $("docAnalysisOutput").textContent = d.summary;
+  $("docAnalysisOutput").innerHTML = renderRich(d.summary);
   $("docQaOutput").textContent = "";
 }
 
@@ -1918,7 +2085,7 @@ async function askDoc() {
   out.textContent = "Thinking...";
   try {
     const data = await callHadApi({ action: "chat", mode: "HAD RESEARCH LAB", messages: [{ role: "user", content: `Document:\n${text.slice(0, 30000)}\n\nAnswer this question using only the document: ${q}` }] });
-    out.textContent = sanitizeText(data.reply);
+    out.innerHTML = renderRich(String(data.reply || ""));
     $("docQuestionInput").value = "";
   } catch (err) { out.textContent = sanitizeText(err.message); }
 }
