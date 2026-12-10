@@ -1,4 +1,8 @@
-// api/chat.js — HAD SUPER INTELLIGENT Multi-Quota & Low-Latency Handler
+// api/chat.js — HAD SUPER INTELLIGENT Multi-Quota & Low-Latency Handler (with monitoring)
+// Changes in this version: request IDs, structured logs (no chat text, no emails, no keys),
+// clear error codes, a total time budget per request, and friendly error messages.
+
+import { randomUUID } from "node:crypto";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyCSdXaDFd-ckfLe2zMd8EFVVRfbBiA-AJM";
@@ -11,6 +15,42 @@ const FREE_MODEL_TERTIARY = "gemini-3.8-flash";
 const FREE_MODEL_QUATERNARY = "gemini-3.5-flash";
 const TTS_MODEL_REALTIME = "gemini-3.8-flash-lite-tts";
 
+// Total time allowed for all model attempts in one request (milliseconds).
+// If your Vercel plan stops functions after 10 seconds, raise the limit in vercel.json (see notes).
+const BUDGET_TEXT_MS = Number(process.env.AI_BUDGET_MS) || 40000;
+const BUDGET_VOICE_MS = 9000;
+
+/* ---------- logging ---------- */
+function logEvent(kind, data = {}) {
+  try {
+    console.log(JSON.stringify({ kind, t: new Date().toISOString(), ...data }));
+  } catch {}
+}
+
+class AiError extends Error {
+  constructor(message, code, status, attempts = []) {
+    super(message);
+    this.code = code;
+    this.status = status;
+    this.attempts = attempts;
+  }
+}
+
+function classifyFailure(attempts) {
+  const st = attempts.map(a => a.status);
+  if (st.length && st.every(s => s === 400)) {
+    return { code: "BAD_REQUEST", status: 400, msg: "The AI could not read that request. The file may be too large or in an unsupported format." };
+  }
+  if (st.some(s => s === 429)) {
+    return { code: "AI_BUSY", status: 429, msg: "The AI is very busy right now. Please wait a few seconds and try again." };
+  }
+  if (st.some(s => s === 408)) {
+    return { code: "AI_TIMEOUT", status: 503, msg: "The AI took too long to answer. Please try again." };
+  }
+  return { code: "AI_UNAVAILABLE", status: 503, msg: "The AI is temporarily unavailable. Please try again in a moment." };
+}
+
+/* ---------- rate limit ---------- */
 const rateBuckets = new Map();
 function checkRateLimit(key, maxPerMin = 40) {
   const now = Date.now();
@@ -183,20 +223,40 @@ async function generateTextReply({ messages, mode, customInstructions, image, is
       ? [TEXT_MODEL_PRO, FREE_MODEL_PRIMARY, FREE_MODEL_SECONDARY, FREE_MODEL_QUATERNARY, FREE_MODEL_TERTIARY]
       : [TEXT_MODEL_FAST, FREE_MODEL_PRIMARY, FREE_MODEL_SECONDARY, FREE_MODEL_QUATERNARY, FREE_MODEL_TERTIARY];
 
-  let lastError = "AI engine error";
+  const deadline = Date.now() + (isVoiceTurn ? BUDGET_VOICE_MS : BUDGET_TEXT_MS);
+  const perModelMs = isVoiceTurn ? 4200 : 16000;
+  const attempts = [];
+  let lastMessage = "";
 
   for (const model of modelChain) {
-    const res = await callGeminiModel(model, payload, isVoiceTurn ? 4200 : 16000);
+    const remaining = deadline - Date.now() - 200;
+    if (remaining < 1500) {
+      attempts.push({ model, status: 408, note: "time budget used up" });
+      break;
+    }
+    const started = Date.now();
+    const res = await callGeminiModel(model, payload, Math.min(perModelMs, remaining));
+    const ms = Date.now() - started;
+
     if (res.ok) {
+      if (res.data?.promptFeedback?.blockReason) {
+        throw new AiError("The AI could not answer that request.", "BLOCKED", 400, [...attempts, { model, status: 200, ms, note: "blocked" }]);
+      }
       const rawReply = res.data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
       if (rawReply) {
-        return sanitizeOutputText(rawReply);
+        attempts.push({ model, status: 200, ms });
+        return { reply: sanitizeOutputText(rawReply), model, attempts };
       }
+      attempts.push({ model, status: 204, ms, note: "empty reply" });
+      continue;
     }
-    lastError = res.data?.error?.message || `AI engine error (${res.status})`;
+    attempts.push({ model, status: res.status, ms });
+    lastMessage = res.data?.error?.message || "";
   }
 
-  throw new Error(sanitizeOutputText(lastError));
+  const info = classifyFailure(attempts);
+  logEvent("ai_failed", { code: info.code, attempts, detail: String(lastMessage).slice(0, 200) });
+  throw new AiError(info.msg, info.code, info.status, attempts);
 }
 
 async function synthesizeNeuralAudio(text, voiceName = "Aoede", timeoutMs = 4200) {
@@ -237,17 +297,24 @@ async function synthesizeNeuralAudio(text, voiceName = "Aoede", timeoutMs = 4200
       body: JSON.stringify(payload)
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      logEvent("tts_failed", { status: response.status });
+      return null;
+    }
     const data = await response.json().catch(() => ({}));
     const parts = data?.candidates?.[0]?.content?.parts || [];
     const audioPart = parts.find(p => p.inlineData?.data);
-    if (!audioPart) return null;
+    if (!audioPart) {
+      logEvent("tts_failed", { status: 200, note: "no audio in reply" });
+      return null;
+    }
 
     return {
       audioBase64: audioPart.inlineData.data,
       mimeType: audioPart.inlineData.mimeType || "audio/pcm;rate=24000"
     };
-  } catch {
+  } catch (err) {
+    logEvent("tts_failed", { status: 0, note: err?.name === "AbortError" ? "timeout" : "network" });
     return null;
   } finally {
     clearTimeout(timer);
@@ -255,22 +322,42 @@ async function synthesizeNeuralAudio(text, voiceName = "Aoede", timeoutMs = 4200
 }
 
 export default async function handler(req, res) {
+  const requestId = randomUUID().slice(0, 8);
+  const started = Date.now();
+  res.setHeader("x-request-id", requestId);
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Expose-Headers", "x-request-id");
 
   if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed. Use POST." });
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed. Use POST.", code: "METHOD", requestId });
+
+  let action = "?";
+  let auth = "guest";
+  const done = (status, extra = {}) =>
+    logEvent("request", { id: requestId, action, status, ms: Date.now() - started, auth, ...extra });
 
   if (!GEMINI_API_KEY) {
+    logEvent("server_config", { id: requestId, problem: "GEMINI_API_KEY is not set" });
     return res.status(500).json({
-      error: "Server configuration incomplete: GEMINI_API_KEY is not set in Vercel Environment Variables."
+      error: "The server is not set up correctly yet. Please tell the app owner.",
+      code: "SERVER_CONFIG",
+      requestId
     });
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    let body;
+    try {
+      body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    } catch {
+      done(400, { code: "BAD_JSON" });
+      return res.status(400).json({ error: "The request was not understood. Please try again.", code: "BAD_JSON", requestId });
+    }
+
     const verifiedUser = await verifyFirebaseIdToken(req.headers.authorization);
+    if (verifiedUser) auth = "user";
 
     const clientIp =
       (req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
@@ -278,40 +365,47 @@ export default async function handler(req, res) {
       "anonymous";
     const rateKey = verifiedUser ? `uid:${verifiedUser.uid}` : `ip:${clientIp}`;
 
+    const { action: bodyAction = "chat", text, voiceName, messages, mode, customInstructions, image } = body;
+    action = String(bodyAction).slice(0, 20);
+
     if (!checkRateLimit(rateKey, verifiedUser ? 60 : 30)) {
+      done(429, { code: "RATE_LIMIT" });
       return res.status(429).json({
-        error: "Too many requests. Please pause a few seconds and try again."
+        error: "Too many requests. Please pause a few seconds and try again.",
+        code: "RATE_LIMIT",
+        requestId
       });
     }
 
-    const { action = "chat", text, voiceName, messages, mode, customInstructions, image } = body;
-
     if (action === "tts") {
       if (!text || !String(text).trim()) {
-        return res.status(400).json({ error: "Text is required for TTS synthesis." });
+        done(400, { code: "NO_TEXT" });
+        return res.status(400).json({ error: "Text is required for TTS synthesis.", code: "NO_TEXT", requestId });
       }
       const audio = await synthesizeNeuralAudio(text, voiceName, 5500);
+      done(200, { audio: Boolean(audio) });
       if (!audio) return res.status(200).json({ audioBase64: null, fallback: true });
       return res.status(200).json(audio);
     }
 
     if (action === "live_turn") {
-      const reply = await generateTextReply({
+      const result = await generateTextReply({
         messages,
         mode: mode || "HAD LIVE VOICE",
         customInstructions,
         image: null,
         isVoiceTurn: true
       });
-      const audio = await synthesizeNeuralAudio(reply, voiceName, 3800);
+      const audio = await synthesizeNeuralAudio(result.reply, voiceName, 3800);
+      done(200, { model: result.model, attempts: result.attempts.length, audio: Boolean(audio) });
       return res.status(200).json({
-        reply,
+        reply: result.reply,
         audioBase64: audio?.audioBase64 || null,
         mimeType: audio?.mimeType || null
       });
     }
 
-    const reply = await generateTextReply({
+    const result = await generateTextReply({
       messages,
       mode,
       customInstructions,
@@ -319,10 +413,19 @@ export default async function handler(req, res) {
       isVoiceTurn: false
     });
 
-    return res.status(200).json({ reply });
+    done(200, { model: result.model, attempts: result.attempts.length });
+    return res.status(200).json({ reply: result.reply });
   } catch (err) {
+    if (err instanceof AiError) {
+      done(err.status, { code: err.code, attempts: err.attempts });
+      return res.status(err.status).json({ error: err.message, code: err.code, requestId });
+    }
+    logEvent("server_error", { id: requestId, action, message: String(err?.message || err).slice(0, 300) });
+    done(500, { code: "SERVER_ERROR" });
     return res.status(500).json({
-      error: sanitizeOutputText(err?.message || "HAD SUPER INTELLIGENT encountered an unexpected server error.")
+      error: "Something went wrong on the server. Please try again.",
+      code: "SERVER_ERROR",
+      requestId
     });
   }
 }
